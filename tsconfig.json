@@ -1,0 +1,46 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": [
+      "node"
+    ],
+    "verbatimModuleSyntax": false,
+    "forceConsistentCasingInFileNames": true,
+    "allowJs": true,
+    "checkJs": false,
+    "paths": {
+      "@theme/global": [
+        "./tests/stubs/theme-global.ts"
+      ],
+      "@theme/price-range": [
+        "./theme/assets/price-range.js"
+      ],
+      "@theme/keeb": [
+        "./theme/assets/keeb.js"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "scripts",
+    "tests",
+    "e2e",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ]
+}
