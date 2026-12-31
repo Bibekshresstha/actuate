@@ -3,7 +3,7 @@
    three.js lives in actuate-3d.js and is imported only when a stage is about to show.
    With reduced motion, Save-Data or no WebGL it never loads: the poster image stays,
    and every stage keeps a text equivalent in the page. */
-import { defineElement, prefersReducedMotion, reportUnlessLeaving } from '@theme/global';
+import { defineElement, keyLabel, prefersReducedMotion, reportUnlessLeaving } from '@theme/global';
 
 /* ---------- When may 3D run ---------- */
 let webgl;
@@ -255,13 +255,6 @@ const handleize = (value = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const keyLabel = (code, key) => {
-  if (key && key.length === 1 && key !== ' ') return key.toUpperCase();
-  if (code.startsWith('Key')) return code.slice(3);
-  if (code.startsWith('Digit')) return code.slice(5);
-  return code.replace(/(Left|Right)$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
-};
-
 /* ---------- Type-to-test ---------- */
 class TypeTest extends StageElement {
   setup() {
@@ -309,9 +302,12 @@ class TypeTest extends StageElement {
       if (kind) this.pullFromForm(kind);
     };
     this.picker?.addEventListener('change', this.onPick);
-    // The form may have changed before this module arrived.
+    // Either side may have changed before this module arrived. A switch picked in the test
+    // itself (its checked radio is no longer the default) goes to the form; else the form leads.
+    const own = this.querySelector('input[data-switch]:checked');
     const picked = this.picker?.querySelector(`input[data-option-position="${this.dataset.switchOption}"]:checked`);
-    if (picked) this.pullFromForm(this.switchIn(picked));
+    if (own && !own.defaultChecked) this.pushToForm(own.value);
+    else if (picked) this.pullFromForm(this.switchIn(picked));
     this.onSound = () => {
       this.sound = !this.sound;
       this.soundButton.setAttribute('aria-pressed', String(this.sound));

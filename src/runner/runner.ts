@@ -214,7 +214,11 @@ export class Runner {
     const context = this.buildContext(url, route, useCart ? cart : emptyCart());
     if (special === 'suggest-section') this.addPredictiveSearch(context);
     if (special === 'recommendations') this.addRecommendations(context);
-    const cache = useCart ? CACHE_PRIVATE : CACHE_PUBLIC;
+    // `sections=` is how the theme renders the cart (drawer, count bubble). The CDN keys on the
+    // URL alone, so a cart-free answer to one shopper must never be shared with the next: those
+    // are always private. `section_id=` renders (filters, search) don't depend on the cart and
+    // stay shareable when there is no cart.
+    const cache = useCart || sectionsParam ? CACHE_PRIVATE : CACHE_PUBLIC;
 
     if (sectionsParam) {
       const names = sectionsParam.split(',').map((name) => name.trim()).filter(Boolean).slice(0, 5);

@@ -106,6 +106,58 @@ test('type-to-test answers each key with its name', async ({ page }) => {
   await expect(test.locator('[data-readout]')).toHaveText('Space');
 });
 
+/** Holds keeb.js and three.js like a slow network until `release()`; the page itself is not held. */
+async function holdTypeTestModules(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => /\/(keeb|actuate-3d|three\.min)\.js$/.test(url.pathname),
+    async (route) => {
+      await held;
+      await route.continue().catch(() => undefined);
+    },
+  );
+  const defined = () => page.evaluate(() => Boolean(customElements.get('type-test')));
+  return { release, defined };
+}
+
+test('type-to-test answers keys at once on a slow network, before its module arrives', async ({ page }) => {
+  const modules = await holdTypeTestModules(page);
+  await page.goto('/products/detent-tactile');
+  const test = page.locator('type-test');
+  await test.scrollIntoViewIfNeeded();
+  const field = test.getByRole('textbox');
+  await field.click();
+  await field.press('KeyQ');
+  await expect(test.locator('[data-readout]')).toHaveText('Q');
+  await field.press('Space');
+  await expect(test.locator('[data-readout]')).toHaveText('Space');
+  expect(await modules.defined()).toBe(false);
+  modules.release();
+  await expect.poll(modules.defined).toBe(true);
+  await field.press('KeyW');
+  await expect(test.locator('[data-readout]')).toHaveText('W');
+});
+
+test('on a board, a switch picked in the type test before its module arrives reaches the form', async ({ page }) => {
+  const modules = await holdTypeTestModules(page);
+  // keeb.js is a module script on board pages, so DOMContentLoaded waits for it: don't wait either.
+  await page.goto('/products/datum-65', { waitUntil: 'commit' });
+  const test = page.locator('type-test');
+  const field = test.getByRole('textbox');
+  await field.scrollIntoViewIfNeeded();
+  await field.click();
+  await field.press('KeyA');
+  await expect(test.locator('[data-readout]')).toHaveText('A');
+  await test.locator('label', { hasText: 'Tactile' }).click();
+  await expect(test.locator('input[value="tactile"]')).toBeChecked();
+  expect(await modules.defined()).toBe(false);
+  modules.release();
+  await expect.poll(modules.defined).toBe(true);
+  await expect(test.locator('input[value="tactile"]')).toBeChecked();
+  await expect(page.locator('.product__info variant-picker [data-option-current="2"]')).toHaveText('Tactile');
+});
+
 test('filters by price with the range slider', async ({ page, isMobile }) => {
   await page.goto('/collections/all');
   const filter = page.getByRole('button', { name: /^Filter/ });
@@ -360,4 +412,37 @@ test('+ then Close and reload keeps the new amount', async ({ page }) => {
   await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
   await page.locator('#CartLink').click();
   await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+});
+
+test('+ then Close and reload keeps the new amount even when the change lands after the next page renders', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  // On the live demo each request can reach another server instance: the change sent by the page
+  // that leaves can land after the next page has drawn its cart from the old cookie. Here the next
+  // page takes 200 ms to arrive (as over a real network, so the old page is still running when its
+  // change goes out), and the old page's cart requests are held until the new page has drawn its
+  // cart, then let through.
+  await page.route('**/collections/keycaps', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await route.continue().catch(() => undefined);
+  });
+  let oldPage = true;
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) oldPage = false;
+  });
+  await page.route(/\/cart\/(change|update)\.js$/, async (route) => {
+    if (oldPage) await released;
+    await route.continue().catch(() => undefined);
+  });
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('button', { name: 'Close' }).click();
+  await page.reload();
+  await expect(page.locator('#CartDrawer .cart-line')).toHaveCount(3); // the new page has drawn its cart
+  release();
+  await page.locator('#CartLink').click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  await expect(page.locator('.header .cart-count')).toHaveText('4');
+  await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('actuate:cart-pending'))).toBeNull();
 });

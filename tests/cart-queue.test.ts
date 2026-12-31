@@ -131,6 +131,54 @@ describe('cart queue (drawer and cart page)', () => {
     expect(queue.wanted('100:0')).toBeUndefined();
   });
 
+  it('keeps each change for the next page from the tap until the server confirms it', async () => {
+    const server = fakeServer(['Puller Pair', 'Switch Tester 9']);
+    const kept = new Map<string, number>();
+    const memory = {
+      keep: (key: string, quantity: number) => void kept.set(key, quantity),
+      settle: (key: string, quantity?: number) => {
+        if (quantity === undefined || kept.get(key) === quantity) kept.delete(key);
+      },
+    };
+    const queue = new CartQueue(server.send, { memory });
+    const puller = server.key('Puller Pair');
+    const tester = server.key('Switch Tester 9');
+
+    queue.set(puller, 2);
+    expect(Object.fromEntries(kept)).toEqual({ [puller]: 2 }); // kept before any request goes
+    queue.flush();
+    queue.set(puller, 3); // a newer tap while 2 is in flight
+    queue.remove(tester);
+    await vi.advanceTimersByTimeAsync(45); // 2 confirmed: 3 is still to come, so it stays kept
+    expect(Object.fromEntries(kept)).toEqual({ [puller]: 3, [tester]: 0 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(kept.size).toBe(0);
+    expect(server.state()).toEqual(['Puller Pair x3']);
+  });
+
+  it('keeps a change cut off by the page leaving, and forgets one that really failed', async () => {
+    const kept = new Map<string, number>();
+    const memory = {
+      keep: (key: string, quantity: number) => void kept.set(key, quantity),
+      settle: (key: string) => void kept.delete(key),
+    };
+    let leavingNow = true;
+    const queue = new CartQueue(
+      async () => {
+        throw new TypeError('Failed to fetch');
+      },
+      { memory, leaving: async () => leavingNow },
+    );
+    queue.set('100:0', 2);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(Object.fromEntries(kept)).toEqual({ '100:0': 2 }); // the next page applies it
+
+    leavingNow = false;
+    queue.set('101:0', 4);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(kept.has('101:0')).toBe(false);
+  });
+
   it('tells subscribers about every change and lets them unsubscribe', async () => {
     const queue = new CartQueue(async () => undefined);
     let calls = 0;

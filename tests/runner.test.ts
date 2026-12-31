@@ -123,6 +123,21 @@ describe('rendering the theme', () => {
     expect(await page.text()).not.toContain('class="cart-count"');
   });
 
+  it('never lets the CDN share a sections= render, even one made without a cart', async () => {
+    // The CDN keys on the URL alone: an empty-cart render cached here would be served to a
+    // shopper whose cart has items, so the drawer would show the wrong cart after a reload.
+    for (const path of ['/?sections=cart-drawer', '/products/detent-tactile?sections=cart-drawer,cart-icon-bubble']) {
+      const response = await get(path);
+      expect(response.headers.get('cache-control'), path).toContain('no-store');
+      expect(response.headers.get('vercel-cdn-cache-control'), path).toBeNull();
+    }
+    expect((await get('/products/detent-tactile')).headers.get('vercel-cdn-cache-control')).toContain('s-maxage');
+    // Filter and search renders (section_id=) don't read the cart, so they stay shareable.
+    const facets = await get('/collections/keycaps?section_id=main-collection');
+    expect(facets.status).toBe(200);
+    expect(facets.headers.get('vercel-cdn-cache-control')).toContain('s-maxage');
+  });
+
   it('gives cached pages an early cart count and a drawer loading line, but not the cart page', async () => {
     const html = await (await get('/collections/keyboards')).text();
     expect(html).toContain('data-demo-cart');

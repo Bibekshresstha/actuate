@@ -1,6 +1,6 @@
 /* Cart lines (drawer and cart page): quantity steppers, remove links and the gift note.
    Loaded when the cart first becomes visible. */
-import { cart, defineElement, keepCartChanges, toast } from '@theme/global';
+import { cart, defineElement, failedByLeaving, pendingCart, toast } from '@theme/global';
 
 /**
  * Cart changes, one request at a time, each naming its line by key.
@@ -13,12 +13,20 @@ import { cart, defineElement, keepCartChanges, toast } from '@theme/global';
 export class CartQueue {
   /**
    * @param {(key: string, quantity: number) => Promise<unknown>} send
-   * @param {{ delay?: number, onError?: (error: unknown, key: string) => void }} [options]
+   * @param {{
+   *   delay?: number,
+   *   onError?: (error: unknown, key: string) => void,
+   *   memory?: { keep(key: string, quantity: number): void, settle(key: string, quantity?: number): void },
+   *   leaving?: (error: unknown) => Promise<boolean>,
+   * }} [options] `memory` keeps unconfirmed changes for the next page; `leaving` says whether a
+   *   failure came from the page going away (then the change is kept for the next page to apply).
    */
-  constructor(send, { delay = 350, onError = () => {} } = {}) {
+  constructor(send, { delay = 350, onError = () => {}, memory = null, leaving = async () => false } = {}) {
     this.send = send;
     this.delay = delay;
     this.onError = onError;
+    this.memory = memory;
+    this.leaving = leaving;
     /** key -> quantity waiting for the timer */
     this.pending = new Map();
     /** key -> quantity the server hasn't confirmed yet (waiting or in flight) */
@@ -43,6 +51,7 @@ export class CartQueue {
     if (this.removing.has(key)) return;
     this.pending.set(key, quantity);
     this.unconfirmed.set(key, quantity);
+    this.memory?.keep(key, quantity);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.flush(), this.delay);
     this.notify();
@@ -52,6 +61,7 @@ export class CartQueue {
     if (this.removing.has(key)) return this.chain;
     this.pending.set(key, 0);
     this.unconfirmed.set(key, 0);
+    this.memory?.keep(key, 0);
     return this.flush();
   }
 
@@ -73,9 +83,14 @@ export class CartQueue {
     let failed = false;
     try {
       await this.send(key, quantity);
+      this.memory?.settle(key, quantity);
     } catch (error) {
       failed = true;
       this.onError(error, key);
+      // A request cut off by leaving stays kept for the next page; a real failure is forgotten.
+      this.leaving(error).then((left) => {
+        if (!left && !this.unconfirmed.has(key)) this.memory?.settle(key);
+      });
     }
     if (!this.pending.has(key) && (failed || this.unconfirmed.get(key) === quantity)) this.unconfirmed.delete(key);
     // The same variant added again later gets the same key, so a finished removal frees it.
@@ -96,6 +111,8 @@ export class CartQueue {
 
 /** One queue for the page: the drawer and the cart page change the same cart. */
 export const queue = new CartQueue((key, quantity) => cart.change(key, quantity), {
+  memory: pendingCart,
+  leaving: failedByLeaving,
   onError(error) {
     toast(error instanceof Error ? error.message : String(error));
     // Show the cart as the server has it, not as the failed change left it on screen.
@@ -104,11 +121,8 @@ export const queue = new CartQueue((key, quantity) => cart.change(key, quantity)
 });
 
 if (globalThis.window) {
-  // Leaving the page before a change is confirmed (closing the drawer and reloading, a link
-  // outside the cart): send it with keepalive and let the next page replay it.
-  addEventListener('pagehide', () => {
-    if (queue.busy) keepCartChanges(Object.fromEntries(queue.unconfirmed));
-  });
+  // Unconfirmed changes are already kept (queue memory); global.js sends them at pagehide and
+  // the next page applies them. Hiding the page sends what is still waiting for its timer.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') queue.flush();
   });
@@ -125,8 +139,10 @@ class CartItems extends HTMLElement {
     this.onRendered = () => this.paint();
     document.addEventListener('cart:rendered', this.onRendered);
     this.dialog = this.closest('dialog');
+    // Closing sends waiting taps at once: `dialog:close` comes with the click, `cancel` with Escape,
+    // `close` (a task later) covers any other way the dialog closes.
     this.onClose = () => queue.flush();
-    this.dialog?.addEventListener('close', this.onClose);
+    for (const type of ['dialog:close', 'cancel', 'close']) this.dialog?.addEventListener(type, this.onClose);
 
     this.addEventListener('click', (event) => this.onClick(event));
     this.addEventListener('change', (event) => {
@@ -163,7 +179,7 @@ class CartItems extends HTMLElement {
   disconnectedCallback() {
     this.unsubscribe?.();
     document.removeEventListener('cart:rendered', this.onRendered);
-    this.dialog?.removeEventListener('close', this.onClose);
+    for (const type of ['dialog:close', 'cancel', 'close']) this.dialog?.removeEventListener(type, this.onClose);
   }
 
   onClick(event) {

@@ -158,37 +158,74 @@ export const cart = {
     }),
 };
 
-/* Changes the server hadn't confirmed when the shopper left (closed the drawer and reloaded, say):
-   sent once more with keepalive, and kept for the next page to replay. Quantities are absolute and
-   lines are named by key, so a change that did land is not applied twice. */
+/* Cart changes the server hasn't confirmed, kept in this tab's sessionStorage from the tap on
+   (not only at pagehide, whose timing differs by browser and comes after in-flight requests may
+   already have been cut off). A change still in flight when the shopper leaves (closing the
+   drawer and reloading, a link out of the cart) is applied again by the next page. Quantities
+   are absolute and lines are named by key, so applying a change that did land changes nothing. */
 const PENDING_CART = 'actuate:cart-pending';
-export function keepCartChanges(updates) {
-  if (!updates || Object.keys(updates).length === 0) return;
+const PENDING_FOR_MS = 15000;
+function readPending() {
   try {
-    sessionStorage.setItem(PENDING_CART, JSON.stringify({ at: Date.now(), updates }));
+    const saved = JSON.parse(sessionStorage.getItem(PENDING_CART) || 'null');
+    if (saved?.updates && Date.now() - saved.at < PENDING_FOR_MS) return saved.updates;
   } catch {
-    // private mode with storage off: the keepalive request below still goes
+    // storage off (private mode): nothing kept, nothing to replay
   }
+  return {};
+}
+function writePending(updates) {
+  try {
+    if (Object.keys(updates).length) sessionStorage.setItem(PENDING_CART, JSON.stringify({ at: Date.now(), updates }));
+    else sessionStorage.removeItem(PENDING_CART);
+  } catch {
+    // storage off: the keepalive requests still go
+  }
+}
+export const pendingCart = {
+  /** Remembers that the line `key` should end at `quantity`. */
+  keep(key, quantity) {
+    writePending({ ...readPending(), [key]: quantity });
+  },
+  /** Forgets `key` once the server holds `quantity`; with no quantity, forgets it whatever it was. */
+  settle(key, quantity) {
+    const updates = readPending();
+    if (!(key in updates) || (quantity !== undefined && updates[key] !== quantity)) return;
+    delete updates[key];
+    writePending(updates);
+  },
+};
+
+// Leaving with changes unconfirmed: send them all at once with keepalive, so they reach the cart
+// even when no page follows (the tab is closed) and even if a request ahead of them never answers.
+addEventListener('pagehide', () => {
+  const updates = readPending();
+  if (!Object.keys(updates).length) return;
   fetch(`${root}cart/update.js`, {
     method: 'POST',
     keepalive: true,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ updates }),
   }).catch(() => undefined);
-}
+});
 
+/* The next page (or this one back from the back-forward cache) applies what is still unconfirmed,
+   by key with the absolute quantity, and renders the cart sections and count from those answers:
+   the page's own cart render may have been made before the change landed. */
 function replayCartChanges() {
-  let saved;
-  try {
-    saved = JSON.parse(sessionStorage.getItem(PENDING_CART) || 'null');
-    sessionStorage.removeItem(PENDING_CART);
-  } catch {
-    return;
+  const updates = readPending();
+  writePending(updates); // drops an expired marker
+  for (const [key, quantity] of Object.entries(updates)) {
+    cart.change(key, quantity).then(
+      () => pendingCart.settle(key, quantity),
+      async (error) => {
+        if (await failedByLeaving(error)) return; // kept for the page after this one
+        pendingCart.settle(key);
+        // A removal whose line is already gone did land; anything else is worth a console line.
+        if (quantity !== 0) console.warn('Actuate: could not replay a cart change.', error);
+      },
+    );
   }
-  if (!saved?.updates || !(Date.now() - saved.at < 15000)) return;
-  cart.update({ updates: saved.updates }).catch((error) =>
-    reportUnlessLeaving(error, (real) => console.warn('Actuate: could not replay a cart change.', real)),
-  );
 }
 replayCartChanges();
 
@@ -217,6 +254,9 @@ export function openDialog(dialog, opener) {
 
 export function closeDialog(dialog) {
   if (!dialog || !dialog.open) return;
+  // Before closing: the dialog's own `close` event comes a task later (after a reload that
+  // follows straight away has already begun), so work that must start now listens to this one.
+  dialog.dispatchEvent(new CustomEvent('dialog:close'));
   dialog.close();
 }
 
@@ -298,6 +338,23 @@ class ProductForm extends HTMLElement {
   }
 }
 defineElement('product-form', ProductForm);
+
+/* ---------- Type-to-test, before its module arrives ----------
+   keeb.js (3D and sound) loads when the section nears the viewport. On a slow network a
+   keyboard or screen reader user can be typing before it lands, so the text answer starts
+   here, with no wait for any module; keeb.js takes over once it defines <type-test>. */
+export const keyLabel = (code, key) => {
+  if (key && key.length === 1 && key !== ' ') return key.toUpperCase();
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  return code.replace(/(Left|Right)$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+};
+document.addEventListener('keydown', (event) => {
+  if (event.repeat || customElements.get('type-test')) return;
+  const field = event.target.closest?.('type-test [data-type-field]');
+  const readout = field?.closest('type-test').querySelector('[data-readout]');
+  if (readout) readout.textContent = keyLabel(event.code, event.key);
+});
 
 /* ---------- Lazy section modules ---------- */
 
