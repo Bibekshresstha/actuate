@@ -95,6 +95,123 @@ test('the sticky bar appears once the buy buttons are passed, even by a jump, an
   await page.waitForLoadState('networkidle');
 });
 
+/** What a shopper sees on the first screen of a product page; the sticky bar's room doesn't count. */
+async function firstScreen(page: Page, addIn: 'form' | 'form or bar') {
+  return page.evaluate((addIn) => {
+    const bar = document.querySelector('sticky-add') as HTMLElement & { inert: boolean };
+    const barUp = bar.classList.contains('is-visible') && !bar.inert;
+    const floor = barUp ? innerHeight - bar.offsetHeight : innerHeight;
+    const within = (selector: string) => {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return Boolean(box) && box!.top >= 0 && box!.bottom <= floor + 0.5 && box!.left >= 0 && box!.right <= innerWidth + 0.5;
+    };
+    return {
+      name: within('h1.product__title'),
+      price: within('[data-product-price]'),
+      addToCart: within('[data-add-button]') || (addIn === 'form or bar' && barUp),
+      sideways: document.documentElement.scrollWidth > innerWidth,
+    };
+  }, addIn);
+}
+
+const firstScreens = [
+  [750, 342, 'iPhone 13 on its side', 'form or bar'],
+  [863, 360, 'Pixel 7 on its side', 'form or bar'],
+  [989, 700, 'a small laptop window', 'form'],
+  [810, 1080, 'iPad upright', 'form'],
+  [768, 1024, 'iPad mini upright', 'form'],
+] as const;
+
+for (const [width, height, label, addIn] of firstScreens) {
+  test(`at ${width}×${height} (${label}) the name, price and Add to cart are on a product's first screen @engines`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const handle of ['datum-65', 'detent-tactile', 'workstation-keycaps', 'puller-pair']) {
+      await page.goto(`/products/${handle}`);
+      await expect.poll(() => firstScreen(page, addIn), { message: handle }).toEqual({ name: true, price: true, addToCart: true, sideways: false });
+    }
+  });
+}
+
+test('on a phone on its side the add bar is up from the start, follows the picker and adds the build @engines', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/products/datum-65');
+  const bar = page.locator('sticky-add');
+  await expect(bar).not.toHaveClass(/is-visible/);
+  await page.setViewportSize({ width: 750, height: 342 }); // turned on its side
+  await expect(bar).toHaveClass(/is-visible/);
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await expect(bar.locator('.sticky-add__title')).toHaveText('Datum 65');
+  await expect(bar.locator('[data-sticky-variant]')).toHaveText('Warm Grey / Linear / Workstation');
+  await expect(bar.locator('[data-sticky-price]')).toHaveText('$219.00');
+  await choose(page, 'Switches', 'Tactile');
+  await expect(bar.locator('[data-sticky-variant]')).toHaveText('Warm Grey / Tactile / Workstation');
+  // The bar steps aside while the form's own Add to cart is wholly on screen, and comes back after.
+  await page.locator('[data-add-button]').scrollIntoViewIfNeeded();
+  await expect(bar).not.toHaveClass(/is-visible/);
+  await page.evaluate('window.scrollTo(0, 0)');
+  await expect(bar).toHaveClass(/is-visible/);
+  await bar.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.locator('#CartDrawer .cart-line')).toHaveCount(1);
+  await expect(page.locator('#CartDrawer .cart-line')).toContainText('Tactile');
+  await page.waitForLoadState('networkidle');
+});
+
+test('a product with no options shows no variant line in the add bar', async ({ page }) => {
+  await page.setViewportSize({ width: 750, height: 342 });
+  await page.goto('/products/switch-tester-9');
+  const bar = page.locator('sticky-add');
+  await expect(bar.locator('.sticky-add__title')).toHaveText('Switch Tester 9');
+  await expect(bar.locator('[data-sticky-variant]')).toHaveCount(0);
+});
+
+for (const [width, height, mode] of [
+  [1366, 900, 'shown below the buttons'],
+  [750, 342, 'up from the start on a phone on its side'],
+] as const) {
+  test(`the add bar (${mode}) follows the last of several moves a busy phone reports at once`, async ({ page }) => {
+    // A busy main thread hands an observer several entries in one call; only the last is current.
+    await page.addInitScript(() => {
+      const Native = window.IntersectionObserver;
+      window.IntersectionObserver = class extends Native {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          let held: IntersectionObserverEntry[] = [];
+          super((entries, observer) => {
+            if (!held.length) {
+              setTimeout(() => {
+                const all = held;
+                held = [];
+                callback(all, observer);
+              }, 150);
+            }
+            held.push(...entries);
+          }, options);
+        }
+      };
+    });
+    await page.setViewportSize({ width, height });
+    await page.goto('/products/vernier-75');
+    const bar = page.locator('sticky-add');
+    const short = width === 750;
+    // Where the bar should be up, and where the form's own buttons are in full view.
+    const away = short ? 0 : await page.evaluate<number>(`document.querySelector('[data-sticky-source]').getBoundingClientRect().bottom + scrollY + 600`);
+    const atButtons = await page.evaluate<number>(`document.querySelector('[data-add-button]').getBoundingClientRect().top + scrollY - 120`);
+    await page.evaluate((y) => window.scrollTo(0, y), away);
+    await expect(bar).toHaveClass(/is-visible/);
+    await page.evaluate(
+      async ([there, back]) => {
+        const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        window.scrollTo(0, there);
+        await frames();
+        window.scrollTo(0, back);
+        await frames();
+      },
+      [atButtons, away],
+    );
+    await page.waitForTimeout(500);
+    expect(await bar.getAttribute('class')).toMatch(/is-visible/);
+  });
+}
+
 test('type-to-test answers each key with its name', async ({ page }) => {
   await page.goto('/products/detent-tactile');
   const test = page.locator('type-test');

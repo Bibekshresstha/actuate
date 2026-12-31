@@ -29,7 +29,7 @@
             product: product,
             variant: current_variant,
             section_id: section.id,
-            sizes: '(min-width: 990px) 56vw, 100vw',
+            sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, 100vw',
             preload: true,
             loading: 'eager'
           -%}
@@ -41,7 +41,7 @@
                 | image_url: width: 1600
                 | image_tag:
                   class: 'variant-poster',
-                  sizes: '(min-width: 990px) 56vw, 100vw',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, 100vw',
                   widths: '352, 540, 720, 960, 1200, 1600',
                   loading: 'eager',
                   preload: true,
@@ -208,7 +208,12 @@
     <sticky-add class="sticky-add color-{{ section.settings.color_scheme }}" hidden>
       <div class="sticky-add__text">
         <p class="sticky-add__title">{{ product.title }}</p>
-        <p class="text-sm" data-sticky-price>{% render 'price', product: product, variant: current_variant %}</p>
+        <p class="sticky-add__line text-sm">
+          {%- unless product.has_only_default_variant -%}
+            <span class="sticky-add__variant" data-sticky-variant>{{ current_variant.title }}</span>
+          {%- endunless -%}
+          <span data-sticky-price>{% render 'price', product: product, variant: current_variant %}</span>
+        </p>
       </div>
       <button type="submit" form="{{ form_id }}" class="button button--small" data-sticky-button{% unless current_variant.available %} aria-disabled="true"{% endunless %}>
         {{- 'products.product.add_to_cart' | t -}}

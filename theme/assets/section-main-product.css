@@ -272,14 +272,38 @@
 .sticky-add.is-visible {
   transform: none;
 }
+/* Room for the bar: a focused field or link is scrolled clear of it, and the footer's last
+   line can still be read above it. */
+:root:has(sticky-add:not([hidden])) {
+  scroll-padding-bottom: 5.5rem;
+}
+:root:has(sticky-add:not([hidden])) .footer {
+  padding-bottom: calc(1.5rem + 5.5rem);
+}
 .sticky-add__text {
   min-width: 0;
 }
-.sticky-add__title {
-  font-weight: 600;
+.sticky-add__title,
+.sticky-add__variant {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.sticky-add__title {
+  font-weight: 600;
+}
+/* The build on the left, cut short if it must; the price always whole. */
+.sticky-add__line {
+  display: flex;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.sticky-add__variant {
+  min-width: 0;
+  color: var(--color-muted);
+}
+.sticky-add__line [data-sticky-price] {
+  flex: none;
 }
 
 @media (min-width: 750px) {
@@ -289,15 +313,92 @@
     overflow: visible;
   }
 }
-@media (min-width: 990px) {
+
+/* Two columns from 750 px (and on phones on their side): the stage beside the build sheet,
+   so the name, price and buttons share the first screen with the photo. The stage is never
+   taller than the screen: its width follows the height left under the header, less the room
+   for the drag hint and the 3D / AR row when the page has them. */
+@media (min-width: 750px), (min-width: 600px) and (max-height: 500px) {
   .product {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
   }
+  .product__stage {
+    --stage-room: calc(2rem + var(--hint-room, 0rem) + var(--actions-room, 0rem));
+  }
+  .product__stage:has(.board-stage__hint) {
+    --hint-room: 1.75rem;
+  }
+  .product__stage:has(.product__stage-actions) {
+    --actions-room: 3.5rem;
+  }
+  .product__stage > .media,
+  .product__stage .board-stage__box {
+    width: 100%;
+    max-width: max(14rem, calc((100vh - var(--header-height) - var(--stage-room)) * var(--ratio, 4 / 3)));
+    max-width: max(14rem, calc((100svh - var(--header-height) - var(--stage-room)) * var(--ratio, 4 / 3)));
+    margin-inline: auto;
+  }
+  .product__title {
+    font-size: var(--step-3);
+  }
+  .product__info {
+    gap: 1.25rem;
+  }
+  .product__info .breadcrumbs ol {
+    margin-bottom: 0.5rem;
+  }
+}
+/* Tall enough for the stage to stay in view beside the sheet as it scrolls. */
+@media (min-width: 750px) and (min-height: 501px) {
   .product__media {
     position: sticky;
     top: calc(var(--header-height) + 1rem);
   }
+}
+@media (min-width: 990px) {
+  .product {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .product__title {
+    font-size: var(--step-4);
+  }
+  .product__info {
+    gap: 1.5rem;
+  }
+  .product__info .breadcrumbs ol {
+    margin-bottom: 1.25rem;
+  }
+}
+/* Phones on their side: a narrower stage, a tighter sheet so the name and price clear the
+   sticky add bar, which is up from the start here (product.js), and room left for that bar. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .product-page {
+    padding-top: min(var(--pad-top, var(--section-gap)), 0.75rem);
+  }
+  .product {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .product__stage {
+    --stage-room: calc(5.75rem + var(--hint-room, 0rem) + var(--actions-room, 0rem));
+  }
+  .product__title {
+    font-size: var(--step-2);
+  }
+  .product__title-block {
+    gap: 0.25rem;
+  }
+  .product__info {
+    gap: 0.75rem;
+  }
+  .product__info .breadcrumbs ol {
+    margin-bottom: 0;
+  }
+  .sticky-add {
+    padding-block: 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 990px) {
   .sticky-add {
     inset: auto 1rem 1rem auto;
     width: min(26rem, calc(100vw - 2rem));

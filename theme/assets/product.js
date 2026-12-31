@@ -92,6 +92,7 @@ class VariantPicker extends HTMLElement {
     for (const node of scope.querySelectorAll('[data-option-current]')) {
       node.textContent = variant.options[Number(node.dataset.optionCurrent) - 1] || '';
     }
+    for (const node of scope.querySelectorAll('[data-sticky-variant]')) node.textContent = variant.options.join(' / ');
     this.swapPoster(variant.image);
     this.announce(variant);
 
@@ -306,29 +307,47 @@ document.addEventListener('click', (event) => {
 });
 
 /* ---------- Sticky add bar ---------- */
+/* Matches the short-screen rules in section-main-product.css (phones on their side). */
+const SHORT_SCREEN = '(min-width: 600px) and (max-height: 500px)';
+
 class StickyAdd extends HTMLElement {
   connectedCallback() {
-    const source = document.querySelector('[data-sticky-source]');
-    if (!source || !('IntersectionObserver' in window)) return;
+    this.source = document.querySelector('[data-sticky-source]');
+    if (!this.source || !('IntersectionObserver' in window)) return;
     this.hidden = false;
     this.inert = true;
-    // Shown once the main buy buttons have scrolled away above, so the action stays in reach.
-    // The root reaches far below the screen, so "not intersecting" can only mean "above it":
-    // on phones the buttons start below the fold, and a fling or a jump link that carries
-    // them straight past the screen would otherwise never cross a threshold.
+    this.short = window.matchMedia(SHORT_SCREEN);
+    this.onTurn = () => this.watch();
+    this.short.addEventListener?.('change', this.onTurn);
+    this.watch();
+  }
+
+  /* Elsewhere it is shown once the main buy buttons have scrolled away above, so the action
+     stays in reach. That root reaches far below the screen, so "not intersecting" can only
+     mean "above it": on phones the buttons start below the fold, and a fling or a jump link
+     that carries them straight past the screen would otherwise never cross a threshold.
+     On a short screen the buttons start a screen or two down, so the bar is there from the
+     start and steps aside only while the whole Add to cart button is on screen. */
+  watch() {
+    this.observer?.disconnect();
+    const short = this.short.matches;
+    const target = (short && this.source.querySelector('[data-add-button]')) || this.source;
     this.observer = new IntersectionObserver(
-      ([entry]) => {
-        const away = !entry.isIntersecting;
+      (entries) => {
+        // A jump can queue several entries for the one target before this runs: the last is now.
+        const entry = entries[entries.length - 1];
+        const away = short ? entry.intersectionRatio < 0.98 : !entry.isIntersecting;
         this.classList.toggle('is-visible', away);
         this.inert = !away;
       },
-      { rootMargin: '0px 0px 100000px 0px' },
+      short ? { threshold: [0, 0.98] } : { rootMargin: '0px 0px 100000px 0px' },
     );
-    this.observer.observe(source);
+    this.observer.observe(target);
   }
 
   disconnectedCallback() {
     this.observer?.disconnect();
+    this.short?.removeEventListener?.('change', this.onTurn);
   }
 }
 defineElement('sticky-add', StickyAdd);
