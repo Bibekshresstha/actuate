@@ -69,6 +69,18 @@ describe('AJAX Cart API', () => {
     expect(((await cleared.json()) as { item_count: number }).item_count).toBe(0);
   });
 
+  it('changes lines by key through /cart/change.js, so a removal can not move a later change (QA B1)', async () => {
+    const items = [sampleVariant('puller-pair'), sampleVariant('switch-tester-9'), sampleVariant('stabilizer-set')].map((id) => ({ id, quantity: 1 }));
+    const added = await postJson('/cart/add.js', { items });
+    const keys = ((await added.json()) as { items: Array<{ key: string }> }).items.map((item) => item.key);
+    const removed = await postJson('/cart/change.js', { id: keys[0], quantity: 0 }, cookieOf(added));
+    const changed = await postJson('/cart/change.js', { id: keys[1], quantity: 2 }, cookieOf(removed));
+    const body = (await changed.json()) as { items: Array<{ handle: string; quantity: number }> };
+    expect(body.items.map((item) => `${item.handle} x${item.quantity}`)).toEqual(['switch-tester-9 x2', 'stabilizer-set x1']);
+    // A change to a line that is gone is a 400, as on Shopify.
+    expect((await postJson('/cart/change.js', { id: keys[0], quantity: 2 }, cookieOf(changed))).status).toBe(400);
+  });
+
   it('adds a whole desk setup in one request and renders the requested sections', async () => {
     const items = [
       { id: board, quantity: 1 },

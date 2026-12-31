@@ -250,7 +250,9 @@ a:hover {
    the padding grows the tap area without moving the text around it. */
 a.link,
 .breadcrumbs a,
-.footer__credit a {
+.footer__credit a,
+.footer__policies a,
+.newsletter__note a {
   padding-block: max(0px, calc((24px - 1em) / 2));
 }
 
@@ -1222,6 +1224,19 @@ details[open] > .menu-drawer__link .nav__chevron {
 .footer__bottom a {
   color: inherit;
 }
+.footer__policies ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Inline-block, so a wrapped row keeps the whole 24 px tap box and rows of links never overlap. */
+.footer__policies a {
+  display: inline-block;
+  text-underline-offset: 0.2em;
+}
 @media (min-width: 990px) {
   .footer__grid {
     grid-template-columns: 2fr repeat(var(--footer-cols, 3), minmax(0, 1fr));
@@ -1328,6 +1343,45 @@ details[open] > .menu-drawer__link .nav__chevron {
 .page-body {
   display: grid;
   gap: 2rem;
+}
+/* Policy pages: Shopify writes this markup itself (there is no policy template), so the theme styles it. */
+.shopify-policy__container {
+  width: 100%;
+  max-width: calc(var(--page-width) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: var(--section-gap) var(--gutter);
+}
+.shopify-policy__title {
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-text);
+}
+.shopify-policy__body .rte {
+  max-width: 64ch;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+.shopify-policy__body .rte > * + * {
+  margin-top: 1em;
+}
+.shopify-policy__body .rte h2 {
+  font-size: var(--step-3);
+  margin-top: 1.6em;
+}
+.shopify-policy__body .rte ul,
+.shopify-policy__body .rte ol {
+  padding-left: 1.2em;
+}
+.shopify-policy__body .rte li + li {
+  margin-top: 0.35em;
+}
+.shopify-policy__body .rte a {
+  color: var(--color-accent-text);
+  text-underline-offset: 0.18em;
+}
+.shopify-policy__body .rte code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
 }
 .article__head {
   display: grid;

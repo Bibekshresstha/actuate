@@ -146,6 +146,21 @@ export function changeLine(
   return { ...state, lines };
 }
 
+/**
+ * An image path as an absolute URL, as the Cart API gives it: "/cdn/shop/files/x.webp" on the shop's
+ * host, or a protocol-relative "//host/x" with the shop's scheme. `site` is the shop origin
+ * (JSON.stringify passes a key instead, which is ignored).
+ */
+export function absoluteUrl(src: string, site?: unknown): string {
+  if (/^https?:\/\//.test(src)) return src;
+  // Shopify is always https; the local dev server may be plain http.
+  const origin = typeof site === 'string' && /^https?:\/\//.test(site) ? new URL(site) : null;
+  const protocol = origin?.protocol ?? 'https:';
+  if (src.startsWith('//')) return `${protocol}${src}`;
+  if (origin) return `${protocol}//${origin.host}${src.startsWith('/') ? '' : '/'}${src}`;
+  return src;
+}
+
 /** /cart/update.js: { updates: {variantId|key: qty} | [qty...], note, attributes }. */
 export function updateCart(
   state: CartState,
@@ -265,14 +280,16 @@ export class LineItemDrop extends Drop {
     return this.product.options.map((name, index) => ({ name, value: this.variant.options[index] ?? '' }));
   }
   get url_to_remove(): string {
-    return `/cart/change?line=${this.index}&quantity=0`;
+    return `/cart/change?id=${encodeURIComponent(this.key)}&quantity=0`;
   }
   get has_components(): boolean {
     return false;
   }
 
-  toJSON() {
+  /** As /cart.js prints a line; `site` makes image URLs absolute (https://<host>/cdn/...), as Shopify's are. */
+  toJSON(site?: unknown) {
     const image = this.image;
+    const imageSrc = image ? absoluteUrl(image.src, site) : null;
     return {
       id: this.id,
       properties: this.properties,
@@ -298,9 +315,9 @@ export class LineItemDrop extends Drop {
       final_line_price: this.final_line_price,
       url: this.url,
       featured_image: image
-        ? { aspect_ratio: image.aspect_ratio, alt: image.alt, height: image.height, url: `https:${image.src.replace(/^https?:/, '')}`, width: image.width }
+        ? { aspect_ratio: image.aspect_ratio, alt: image.alt, height: image.height, url: imageSrc, width: image.width }
         : null,
-      image: image ? `https:${image.src.replace(/^https?:/, '')}` : null,
+      image: imageSrc,
       handle: this.product.handle,
       requires_shipping: true,
       product_type: this.product.type,
@@ -366,7 +383,7 @@ export class CartDrop extends Drop {
     return this.items.length === 0;
   }
 
-  toJSON() {
+  toJSON(site?: unknown) {
     return {
       token: this.token,
       note: this.note || null,
@@ -376,7 +393,7 @@ export class CartDrop extends Drop {
       total_discount: 0,
       total_weight: 0,
       item_count: this.item_count,
-      items: this.items.map((item) => item.toJSON()),
+      items: this.items.map((item) => item.toJSON(site)),
       requires_shipping: this.requires_shipping,
       currency: this.currency.iso_code,
       items_subtotal_price: this.items_subtotal_price,

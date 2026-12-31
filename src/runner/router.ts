@@ -8,6 +8,7 @@ export type PageRoute =
   | { kind: 'cart' }
   | { kind: 'search' }
   | { kind: 'page'; handle: string }
+  | { kind: 'policy'; handle: string }
   | { kind: 'blog'; handle: string; tag: string | null }
   | { kind: 'article'; blog: string; handle: string }
   | { kind: 'password' }
@@ -83,6 +84,8 @@ export function matchRoute(method: string, pathname: string): Route {
   if (match) return { type: 'page', route: { kind: 'collection', handle: match[1] } };
   match = new RegExp(`^/pages/${HANDLE}$`).exec(path);
   if (match) return { type: 'page', route: { kind: 'page', handle: match[1] } };
+  match = new RegExp(`^/policies/${HANDLE}$`).exec(path);
+  if (match) return { type: 'page', route: { kind: 'policy', handle: match[1] } };
   match = new RegExp(`^/blogs/${HANDLE}/tagged/([^/]+)$`).exec(path);
   if (match) return { type: 'page', route: { kind: 'blog', handle: match[1], tag: decode(match[2]) } };
   match = new RegExp(`^/blogs/${HANDLE}/${HANDLE}$`).exec(path);

@@ -161,3 +161,93 @@ describe('rendering the theme', () => {
     expect(await (await get('/robots.txt')).text()).toContain(`Sitemap: ${BASE}/sitemap.xml`);
   });
 });
+
+describe('image URLs like Shopify (protocol-relative on the shop host)', () => {
+  const host = new URL(BASE).host;
+
+  it('prints an absolute og:image on a product', async () => {
+    const html = await (await get('/products/datum-65')).text();
+    const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? '';
+    expect(og.startsWith(`https://${host}/`)).toBe(true);
+    expect(og).toMatch(/\/cdn\/shop\/files\/[^"]+\.webp/);
+    expect(html.match(/<meta property="og:image:secure_url" content="([^"]+)"/)?.[1]).toBe(og);
+  });
+
+  it('keeps srcset, preload links and the home share image working', async () => {
+    const product = await (await get('/products/datum-65')).text();
+    const srcset = product.match(/<img [^>]*srcset="([^"]+)"/)?.[1] ?? '';
+    const candidates = srcset.split(',').map((part) => part.trim().split(' ')[0]);
+    expect(candidates.length).toBeGreaterThan(1);
+    for (const url of candidates) expect(url).toMatch(new RegExp(`^//${host}/cdn/shop/files/[^\\s]+\\.webp`));
+    const preload = product.match(/<link rel="preload" as="image"[^>]*>/)?.[0] ?? '';
+    expect(preload).toContain(`//${host}/cdn/shop/files/`);
+    expect(product).not.toMatch(/https:\/cdn|https:\/\/\/|="\/\/\/|\[object Object\]/);
+
+    const home = await (await get('/')).text();
+    expect(home.match(/<meta property="og:image" content="([^"]+)"/)?.[1]).toMatch(new RegExp(`^https://${host}/og\\.png`));
+  });
+
+  it('gives absolute image URLs in the Cart API', async () => {
+    const added = await postJson('/cart/add.js', { items: [{ id: sampleVariant('puller-pair'), quantity: 1 }] });
+    const cart = (await (await get('/cart.js', cookieOf(added))).json()) as { items: Array<{ image: string; url: string }> };
+    expect(cart.items[0].image.startsWith(`https://${host}/cdn/shop/files/`)).toBe(true);
+  });
+});
+
+describe('store policies', () => {
+  it('serves the demo privacy, refund, shipping and terms pages in the theme layout', async () => {
+    for (const [handle, title] of [
+      ['privacy-policy', 'Privacy policy'],
+      ['refund-policy', 'Refund policy'],
+      ['shipping-policy', 'Shipping policy'],
+      ['terms-of-service', 'Terms of service'],
+    ]) {
+      const response = await get(`/policies/${handle}`);
+      const html = await response.text();
+      expect(response.status, handle).toBe(200);
+      expect(html).toContain(`<div class="shopify-policy__title"><h1>${title}</h1></div>`);
+      expect(html).toContain('Tilde Works is a demo shop');
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html).toContain('id="main"');
+      expect(html).toContain(`<link rel="canonical" href="${BASE}/policies/${handle}">`);
+    }
+    const privacy = await (await get('/policies/privacy-policy')).text();
+    expect(privacy).toMatch(/<meta name="description" content="Tilde Works is a demo shop\./);
+    expect((await get('/policies/cookie-policy')).status).toBe(404);
+  });
+
+  it('lists the policies in the footer and links the privacy policy under the newsletter form', async () => {
+    const html = await (await get('/')).text();
+    const footer = html.slice(html.indexOf('class="footer__policies"'));
+    for (const handle of ['privacy-policy', 'refund-policy', 'shipping-policy', 'terms-of-service']) {
+      expect(footer).toContain(`href="/policies/${handle}"`);
+    }
+    expect(html).toMatch(/<p class="newsletter__note">[^<]*<a href="\/policies\/privacy-policy">Read the privacy policy<\/a>/);
+  });
+});
+
+describe('cart lines are named by key', () => {
+  it('prints line keys on the steppers and remove links, and removes by key without JavaScript', async () => {
+    const added = await postJson('/cart/add.js', {
+      items: [
+        { id: sampleVariant('puller-pair'), quantity: 1 },
+        { id: sampleVariant('switch-tester-9'), quantity: 1 },
+      ],
+    });
+    const cookie = cookieOf(added);
+    const html = await (await get('/cart', cookie)).text();
+    // The drawer and the page both list the lines.
+    const keys = [...new Set([...html.matchAll(/<li class="cart-line" data-line-key="([^"]+)"/g)].map((match) => match[1]))];
+    expect(keys).toHaveLength(2);
+    expect(html).not.toContain('data-line-quantity');
+    expect(html).toContain(`data-remove-line="${keys[0]}"`);
+    const href = html.match(new RegExp(`<a href="([^"]+)"[^>]*data-remove-line="${keys[0]}"`))?.[1] ?? '';
+    expect(href).toBe(`/cart/change?id=${encodeURIComponent(keys[0])}&quantity=0`);
+    // Accessible names read naturally: "Remove Puller Pair".
+    expect(html).toMatch(/data-remove-line="[^"]+"[^>]*>[^<]*<span class="visually-hidden"> Puller Pair<\/span>/);
+
+    const removed = await get(href, cookie);
+    const cart = (await (await get('/cart.js', cookieOf(removed))).json()) as { items: Array<{ handle: string }> };
+    expect(cart.items.map((item) => item.handle)).toEqual(['switch-tester-9']);
+  });
+});

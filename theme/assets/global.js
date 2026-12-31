@@ -8,6 +8,22 @@ const root = routes.root.endsWith('/') ? routes.root : `${routes.root}/`;
 
 export const prefersReducedMotion = () => !document.documentElement.classList.contains('motion');
 
+// Safari and Firefox reject fetches and imports still in flight when the page navigates away.
+let leaving = false;
+addEventListener('pagehide', () => {
+  leaving = true;
+});
+addEventListener('pageshow', (event) => {
+  leaving = false;
+  if (event.persisted) replayCartChanges();
+});
+export const isLeaving = () => leaving;
+
+/** A fetch that failed because the page is going away (or the request was cancelled), not a bug to report. */
+export function isQuietFetchError(error) {
+  return error?.name === 'AbortError' || (leaving && (error instanceof TypeError || error?.name === 'SyntaxError'));
+}
+
 export function defineElement(name, constructor) {
   if (!customElements.get(name)) customElements.define(name, constructor);
 }
@@ -55,39 +71,96 @@ export function applySections(sections) {
     }
   }
   if (focusedId && document.activeElement === document.body) document.getElementById(focusedId)?.focus();
+  document.dispatchEvent(new CustomEvent('cart:rendered'));
 }
 
-async function cartRequest(path, body) {
-  const sections = cartSectionIds();
-  const response = await fetch(`${root}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ ...body, sections: sections.join(','), sections_url: window.location.pathname }),
+/* Every cart request waits for the one before it: two changes in flight at once can land in
+   either order, and the later response would re-render the cart without the other change. */
+let cartTail = Promise.resolve();
+function serial(task) {
+  const result = cartTail.then(task, task);
+  cartTail = result.catch(() => undefined);
+  return result;
+}
+
+function cartRequest(path, body, { render = true } = {}) {
+  return serial(async () => {
+    const sections = render ? cartSectionIds() : [];
+    const response = await fetch(`${root}${path}`, {
+      method: 'POST',
+      // keepalive: a change sent just before the shopper leaves still reaches the cart.
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(render ? { ...body, sections: sections.join(','), sections_url: window.location.pathname } : body),
+    });
+    const json = await response.json();
+    if (!response.ok || json.status) {
+      throw new Error(json.description || json.message || strings.cartError || 'Cart error');
+    }
+    if (render) {
+      applySections(json.sections);
+      bumpCount();
+    }
+    document.dispatchEvent(new CustomEvent('cart:updated', { detail: json }));
+    return json;
   });
-  const json = await response.json();
-  if (!response.ok || json.status) {
-    throw new Error(json.description || json.message || strings.cartError || 'Cart error');
-  }
-  applySections(json.sections);
-  bumpCount();
-  document.dispatchEvent(new CustomEvent('cart:updated', { detail: json }));
-  return json;
 }
 
 export const cart = {
   add: (items) => cartRequest('cart/add.js', { items }),
-  change: (line, quantity) => cartRequest('cart/change.js', { line, quantity }),
-  update: (body) => cartRequest('cart/update.js', body),
-  /** Re-renders the cart sections without changing anything (used by `cart:refresh`). */
-  async refresh() {
-    const sections = cartSectionIds();
-    if (!sections.length) return;
-    const response = await fetch(`${window.location.pathname}?sections=${sections.join(',')}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (response.ok) applySections(await response.json());
-  },
+  /** Changes one line, named by its key (`item.key`), never by its position. */
+  change: (key, quantity) => cartRequest('cart/change.js', { id: key, quantity }),
+  update: (body, options) => cartRequest('cart/update.js', body, options),
+  /** Re-renders the cart sections without changing anything (used by `cart:refresh`). Best effort. */
+  refresh: () =>
+    serial(async () => {
+      const sections = cartSectionIds();
+      if (!sections.length) return;
+      try {
+        const response = await fetch(`${window.location.pathname}?sections=${sections.join(',')}`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (response.ok) applySections(await response.json());
+      } catch (error) {
+        // The page keeps the cart it was rendered with; only a real bug is worth a console line.
+        if (!(error instanceof TypeError || isQuietFetchError(error))) throw error;
+      }
+    }),
 };
+
+/* Changes the server hadn't confirmed when the shopper left (closed the drawer and reloaded, say):
+   sent once more with keepalive, and kept for the next page to replay. Quantities are absolute and
+   lines are named by key, so a change that did land is not applied twice. */
+const PENDING_CART = 'actuate:cart-pending';
+export function keepCartChanges(updates) {
+  if (!updates || Object.keys(updates).length === 0) return;
+  try {
+    sessionStorage.setItem(PENDING_CART, JSON.stringify({ at: Date.now(), updates }));
+  } catch {
+    // private mode with storage off: the keepalive request below still goes
+  }
+  fetch(`${root}cart/update.js`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ updates }),
+  }).catch(() => undefined);
+}
+
+function replayCartChanges() {
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(PENDING_CART) || 'null');
+    sessionStorage.removeItem(PENDING_CART);
+  } catch {
+    return;
+  }
+  if (!saved?.updates || !(Date.now() - saved.at < 15000)) return;
+  cart.update({ updates: saved.updates }).catch((error) => {
+    if (!isQuietFetchError(error)) console.warn('Actuate: could not replay a cart change.', error);
+  });
+}
+replayCartChanges();
 
 function bumpCount() {
   const count = document.querySelector('.cart-count');
@@ -98,7 +171,11 @@ function bumpCount() {
 }
 
 // Public hook: apps (and the demo runner) dispatch this after changing the cart themselves.
-document.addEventListener('cart:refresh', () => cart.refresh());
+document.addEventListener('cart:refresh', () => {
+  cart.refresh().catch((error) => {
+    if (!isQuietFetchError(error)) console.error(error);
+  });
+});
 
 /* ---------- Dialogs: menu drawer, cart drawer, search ---------- */
 
@@ -197,14 +274,6 @@ defineElement('product-form', ProductForm);
 /* ---------- Lazy section modules ---------- */
 
 const loaded = new Set();
-// Safari and Firefox reject imports still in flight when the page navigates away.
-let leaving = false;
-addEventListener('pagehide', () => {
-  leaving = true;
-});
-addEventListener('pageshow', () => {
-  leaving = false;
-});
 function load(url) {
   if (!url || loaded.has(url)) return;
   loaded.add(url);

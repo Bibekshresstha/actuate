@@ -9,9 +9,22 @@
     # Keycaps, desk mats and tools have nothing to press, so the test stays off their pages.
     assign off_here = true
   endif
+  # The switch to start on: a switch's own type on its page, else the switch the board's chosen
+  # variant comes with (so the test matches the board above it), else the one picked here.
   assign default_switch = section.settings.default_switch
   if product.metafields.keeb.switch_type != blank
     assign default_switch = product.metafields.keeb.switch_type.value | downcase
+  elsif board
+    for option in board.options_with_values
+      assign option_name = option.name | downcase
+      if option_name contains 'switch'
+        assign chosen_switch = option.selected_value | handle
+        if 'linear,tactile,clicky' contains chosen_switch
+          assign default_switch = chosen_switch
+        endif
+        break
+      endif
+    endfor
   endif
   assign poster = section.settings.image | default: board.featured_media.preview_image
   assign field_id = 'TypeField-' | append: section.id
@@ -159,6 +172,7 @@
       "type": "select",
       "id": "default_switch",
       "label": "t:sections.type_test.settings.default_switch.label",
+      "info": "t:sections.type_test.settings.default_switch.info",
       "options": [
         {
           "value": "linear",

@@ -3,7 +3,7 @@
    three.js lives in actuate-3d.js and is imported only when a stage is about to show.
    With reduced motion, Save-Data or no WebGL it never loads: the poster image stays,
    and every stage keeps a text equivalent in the page. */
-import { defineElement, prefersReducedMotion } from '@theme/global';
+import { defineElement, isLeaving, prefersReducedMotion } from '@theme/global';
 
 /* ---------- When may 3D run ---------- */
 let webgl;
@@ -119,7 +119,7 @@ class StageElement extends HTMLElement {
       }
       this.controller = controller;
     } catch (error) {
-      console.warn('Actuate: 3D stage fell back to its poster.', error);
+      if (!isLeaving()) console.warn('Actuate: 3D stage fell back to its poster.', error);
       this.fallback();
     } finally {
       this.starting = false;

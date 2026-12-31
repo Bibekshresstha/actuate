@@ -75,7 +75,7 @@ export class ModelDrop extends Drop {
   }
 }
 
-export type ImageUrlInfo = { image: ImageDrop | null; width: number | null; height: number | null; crop: string | null };
+export type ImageUrlInfo = { image: ImageDrop | null; width: number | null; height: number | null; crop: string | null; host?: string | null };
 
 /** What `image_url` returns: a URL that still knows its image, so `image_tag` can size it. */
 export class ImageUrlDrop extends Drop {

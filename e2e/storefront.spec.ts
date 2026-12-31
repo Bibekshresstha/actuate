@@ -237,3 +237,80 @@ test('the gift card page shows the code, the QR code and the balance', async ({ 
   await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
   await expect(page.getByText('$65.00')).toBeVisible();
 });
+
+/* ---------- Cart drawer: quick changes (QA B1, B2) ---------- */
+
+/** Puts the three small parts QA used in the cart, then opens the drawer from the header like a shopper. */
+async function drawerWithParts(page: Page) {
+  const ids = await Promise.all(
+    ['puller-pair', 'switch-tester-9', 'stabilizer-set'].map(async (handle) => {
+      const product = (await (await page.request.get(`/products/${handle}.js`)).json()) as { variants: Array<{ id: number }> };
+      return product.variants[0].id;
+    }),
+  );
+  await page.request.post('/cart/add.js', { data: { items: ids.map((id) => ({ id, quantity: 1 })) } });
+  await page.goto('/collections/keycaps');
+  await expect(page.locator('.header .cart-count')).toHaveText('3');
+  await page.locator('#CartLink').click();
+  const drawer = page.getByRole('dialog', { name: 'Your cart' });
+  await expect(drawer.locator('.cart-line')).toHaveCount(3);
+  return drawer;
+}
+
+/** The cart as the server has it. */
+async function serverCart(page: Page) {
+  const cart = (await (await page.request.get('/cart.js')).json()) as { items: Array<{ product_title: string; quantity: number }> };
+  return cart.items.map((item) => `${item.product_title} x${item.quantity}`);
+}
+
+test('+ on one line, then Remove on another right away, changes the lines that were tapped', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  await drawer.getByRole('button', { name: 'One more Switch Tester 9' }).click();
+  await drawer.getByRole('link', { name: 'Remove Puller Pair', exact: true }).click();
+  await expect(drawer.locator('.cart-line')).toHaveCount(2);
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Switch Tester 9/ })).toHaveValue('2');
+  await expect.poll(() => serverCart(page)).toEqual(['Switch Tester 9 x2', 'Plate Stabilizer Set x1']);
+});
+
+test('+ then Remove on the same line removes it without a failed request', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  const failed: string[] = [];
+  page.on('response', (response) => {
+    if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+  });
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('link', { name: 'Remove Puller Pair', exact: true }).click();
+  await expect(drawer.locator('.cart-line')).toHaveCount(2);
+  // Focus moves to the next line instead of falling to the page.
+  await expect(drawer.getByRole('link', { name: 'Switch Tester 9', exact: true })).toBeFocused();
+  await page.waitForTimeout(600); // past the stepper's wait: nothing else is sent
+  await expect.poll(() => serverCart(page)).toEqual(['Switch Tester 9 x1', 'Plate Stabilizer Set x1']);
+  expect(failed).toEqual([]);
+});
+
+test('+ then View cart straight away shows the new amount', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('link', { name: 'View cart' }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByRole('main').getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  expect(await serverCart(page)).toContain('Puller Pair x2');
+});
+
+test('+ then Check out straight away checks out the new amount', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('button', { name: 'Check out' }).click();
+  await expect(page).toHaveURL(/\/pages\/demo-checkout/);
+  expect(await serverCart(page)).toContain('Puller Pair x2');
+});
+
+test('+ then Close and reload keeps the new amount', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('button', { name: 'Close' }).click();
+  await page.reload();
+  await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
+  await page.locator('#CartLink').click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+});

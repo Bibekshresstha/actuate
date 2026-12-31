@@ -38,7 +38,6 @@ export function demoHead({ preloads, shopName, currency, cartPage }: HeadOptions
   }).replace(/</g, '\\u003c');
   return [
     `<script>window.Shopify=${shopify};${LOAD_FEATURES}</script>`,
-    '<link rel="preconnect" href="https://cdn.shopify.com">',
     ...preloads,
     `<style>${BAR_CSS}</style>`,
     cartPage ? '' : `<script>${CART_REFRESH}</script>`,

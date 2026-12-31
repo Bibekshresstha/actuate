@@ -43,7 +43,12 @@
         {%- if form.errors -%}
           <p class="newsletter__error" id="NewsletterError-{{ section.id }}">{{ 'newsletter.error' | t }}</p>
         {%- endif -%}
-        <p class="newsletter__note">{{ 'newsletter.note' | t }}</p>
+        <p class="newsletter__note">
+          {{- 'newsletter.note' | t -}}
+          {%- if shop.privacy_policy != blank %}
+            <a href="{{ shop.privacy_policy.url }}">{{ 'newsletter.privacy' | t }}</a>
+          {%- endif -%}
+        </p>
       {%- endif -%}
     {%- endform -%}
   </div>

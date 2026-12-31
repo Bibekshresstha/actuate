@@ -176,9 +176,9 @@
                       | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 85vw', widths: '540, 720, 960, 1200', alt: media.alt
                     }}
                   </div>
-                  <button type="button" class="button button--secondary button--small product-model__load" data-model-load>
-                    {% render 'icon', name: 'cube' %}{{ 'products.product.view_3d' | t }}
-                    <span class="visually-hidden">: {{ media.alt | escape }}</span>
+                  <button type="button" class="button button--secondary button--small product-model__load" data-model-load aria-label="{{ 'products.product.view_3d_named' | t: product: product.title }}">
+                    {%- render 'icon', name: 'cube' -%}
+                    {{- 'products.product.view_3d' | t -}}
                   </button>
                   <template>{{ media | model_viewer_tag: image_size: '1024x', reveal: 'interaction', toggleable: true }}</template>
                 </product-model>

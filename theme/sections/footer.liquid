@@ -39,6 +39,17 @@
 
     <div class="footer__bottom">
       <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+      {%- if section.settings.show_policies and shop.policies.size > 0 -%}
+        <nav class="footer__policies" aria-label="{{ 'general.footer.policies' | t }}">
+          <ul role="list">
+            {%- for policy in shop.policies -%}
+              {%- if policy != blank -%}
+                <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
       {%- if section.settings.credit != blank -%}
         <div class="footer__credit">{{ section.settings.credit }}</div>
       {%- endif -%}
@@ -71,6 +82,13 @@
       "id": "credit",
       "label": "t:sections.footer.settings.credit.label",
       "info": "t:sections.footer.settings.credit.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "t:sections.footer.settings.show_policies.label",
+      "info": "t:sections.footer.settings.show_policies.info",
+      "default": true
     },
     {
       "type": "checkbox",

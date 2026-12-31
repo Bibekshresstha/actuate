@@ -2,7 +2,7 @@
 <noscript>{{ 'section-cart.css' | asset_url | stylesheet_tag }}</noscript>
 <dialog class="drawer drawer--right cart-drawer color-{{ section.settings.color_scheme }}" id="CartDrawer" aria-labelledby="CartDrawerTitle">
   <div class="drawer__head">
-    <h2 class="drawer__title" id="CartDrawerTitle">{{ 'cart.general.title' | t }}</h2>
+    <h2 class="drawer__title" id="CartDrawerTitle" tabindex="-1" data-cart-heading>{{ 'cart.general.title' | t }}</h2>
     <button type="button" class="icon-button" data-close-dialog>
       {% render 'icon', name: 'close' %}
       <span class="visually-hidden">{{ 'general.close' | t }}</span>

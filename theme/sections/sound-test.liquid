@@ -19,8 +19,9 @@
             {%- endif -%}
             <div class="sound-test__actions">
               <button type="button" class="button button--secondary button--small sound-test__play" data-sample="{{ block.settings.type }}" disabled>
-                {% render 'icon', name: 'play' %}{{ 'sections.sound_test.play' | t }}
-                <span class="visually-hidden">: {{ block.settings.title }}</span>
+                {%- render 'icon', name: 'play' -%}
+                {{- 'sections.sound_test.play' | t -}}
+                <span class="visually-hidden"> {{ block.settings.title }}</span>
                 <span class="sound-test__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
               </button>
               {%- if product -%}

@@ -12,7 +12,7 @@
 {%- liquid
   assign keeb = product.metafields.keeb
   assign kind = product.type
-  assign spec = blank
+  assign spec = ''
   if keeb.layout != blank
     assign spec = keeb.layout.value | append: ' · ' | append: keeb.mount.value | append: ' · ' | append: keeb.key_count.value | append: ' keys'
   endif
@@ -62,7 +62,7 @@
         {%- comment -%} A board has several options to choose, so the card leads to them instead of adding a guess. {%- endcomment -%}
         <a class="link card__quick" href="{{ product.url }}">
           {{- 'products.card.configure' | t -}}
-          <span class="visually-hidden">: {{ product.title }}</span>
+          <span class="visually-hidden"> {{ product.title }}</span>
         </a>
       {%- elsif quick_add and first.available -%}
         <product-form class="card__quick">
@@ -70,14 +70,31 @@
           {%- form 'product', product, id: form_id -%}
             <input type="hidden" name="id" value="{{ first.id }}">
             <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="link">
-              {%- if product.variants.size > 1 -%}
-                {%- assign option_label = first.options.first | split: ' (' | first | split: ' —' | first | downcase -%}
-                {{ 'products.card.add_option' | t: option: option_label }}
-              {%- else -%}
-                {{ 'products.product.add_to_cart' | t }}
-              {%- endif -%}
-              <span class="visually-hidden">, {{ product.title }}</span>
+            {%- comment -%}
+              The label names what goes in the cart. A colour on its own ("Add warm grey") says too little,
+              so it takes the product's noun, the last word of its title: "Add warm grey deskmat". Other
+              labels name the product for screen readers too ("Add 35 switches, Ferrule Linear"): an
+              aria-label, because a visually hidden span can't start with a comma without a stray space.
+            {%- endcomment -%}
+            {%- liquid
+              assign quick_name = ''
+              if product.variants.size > 1
+                assign option_name = product.options.first | downcase
+                assign option_label = first.options.first | split: ' (' | first | split: ' —' | first | downcase
+                if option_name contains 'colo' or option_name contains 'finish'
+                  assign noun = product.title | split: ' ' | last | downcase
+                  assign quick_label = 'products.card.add_colour' | t: colour: option_label, product: noun
+                else
+                  assign quick_label = 'products.card.add_option' | t: option: option_label
+                  assign quick_name = 'products.card.add_option_named' | t: option: option_label, product: product.title
+                endif
+              else
+                assign quick_label = 'products.product.add_to_cart' | t
+                assign quick_name = 'products.card.add_to_cart_named' | t: product: product.title
+              endif
+            -%}
+            <button type="submit" class="link"{% if quick_name != blank %} aria-label="{{ quick_name }}"{% endif %}>
+              {{- quick_label -}}
             </button>
           {%- endform -%}
         </product-form>

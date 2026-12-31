@@ -5,18 +5,22 @@
 {%- enddoc -%}
 <ul class="cart-lines" role="list" data-cart-part="lines">
   {%- for item in cart.items -%}
+    {%- comment -%}
+      Ids and data attributes use the line key, never the line number: a removal moves the lines
+      below it up, so a number would point at another line by the time a change or a focus lands.
+    {%- endcomment -%}
     {%- liquid
-      assign line = forloop.index
-      assign input_id = id_prefix | append: '-qty-' | append: line
+      assign line_id = id_prefix | append: '-' | append: item.key | handle
+      assign input_id = line_id | append: '-qty'
     -%}
-    <li class="cart-line">
+    <li class="cart-line" data-line-key="{{ item.key }}">
       <a href="{{ item.url }}" class="cart-line__media media" tabindex="-1" aria-hidden="true">
         {%- if item.image -%}
           {{ item.image | image_url: width: 240 | image_tag: sizes: '6rem', widths: '120, 180, 240', loading: 'lazy', alt: '' }}
         {%- endif -%}
       </a>
       <div class="cart-line__info">
-        <a href="{{ item.url }}" class="cart-line__title">{{ item.product.title }}</a>
+        <a href="{{ item.url }}" class="cart-line__title" id="{{ line_id }}-title">{{ item.product.title }}</a>
         {%- for option in item.options_with_values -%}
           {%- assign product_option = item.product.options_by_name[option.name] -%}
           {%- if product_option.values.size > 1 -%}
@@ -43,16 +47,16 @@
               min="0"
               max="99"
               value="{{ item.quantity }}"
-              data-line-quantity="{{ line }}"
+              data-line-key="{{ item.key }}"
             >
             <button type="button" data-step="1" id="{{ input_id }}-plus">
               {% render 'icon', name: 'plus' %}
               <span class="visually-hidden">{{ 'cart.line.increase' | t: title: item.product.title }}</span>
             </button>
           </div>
-          <a href="{{ item.url_to_remove }}" class="link link--quiet text-sm" data-remove-line="{{ line }}">
+          <a href="{{ item.url_to_remove }}" class="link link--quiet text-sm" data-remove-line="{{ item.key }}">
             {{- 'cart.line.remove' | t -}}
-            <span class="visually-hidden">: {{ item.product.title }}</span>
+            <span class="visually-hidden"> {{ item.product.title }}</span>
           </a>
         </div>
       </div>

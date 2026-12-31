@@ -37,6 +37,10 @@
     grid-template-columns: 8rem minmax(0, 1fr) auto;
   }
 }
+.cart-line.is-removing {
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
 .cart-line__media {
   --ratio: 4 / 3;
 }
@@ -132,6 +136,11 @@
   gap: 0.5rem;
   margin-bottom: 1rem;
   font-size: var(--step--1);
+}
+/* In the drawer the meter sits between the head and the scrolling lines, so it takes the drawer's gutter. */
+.cart-drawer .shipping-progress {
+  margin-bottom: 0;
+  padding: 0.75rem var(--gutter) 0;
 }
 .shipping-progress__text {
   display: flex;

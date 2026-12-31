@@ -38,8 +38,17 @@ export type ShimEnvironment = {
   assetContent: (filename: string) => string | null;
 };
 
-/** Per-render state the filters write to (preloads collected for content_for_header). */
-export type RenderState = { preloads: string[] };
+/**
+ * Per-render state the filters write to (preloads collected for content_for_header), and the
+ * shop's host, which image URLs carry like Shopify's (//<shop host>/cdn/shop/files/...).
+ */
+export type RenderState = { preloads: string[]; host?: string };
+
+/** A root-relative URL made protocol-relative on the shop's host, as Shopify's image_url prints. */
+export function onHost(src: string, host: string | null | undefined): string {
+  if (!host || !src.startsWith('/') || src.startsWith('//')) return src;
+  return `//${host}${src}`;
+}
 
 function renderState(self: FilterThis | undefined): RenderState | null {
   const state = self?.context?.globals as { __state?: RenderState } | undefined;
@@ -68,14 +77,14 @@ function imageFrom(input: unknown): ImageDrop | null {
  * each one at these widths as <name>-<width>.webp, and image URLs pick the next size up.
  */
 export const LOCAL_WIDTHS = [352, 540, 720, 960, 1200, 1600, 1920, 2400];
-const LOCAL_IMAGE = /^\/cdn\/shop\/files\/([^?]+)\.webp$/;
+const LOCAL_IMAGE = /^((?:\/\/[^/]+)?)\/cdn\/shop\/files\/([^?]+)\.webp$/;
 
 export function localSized(src: string, width: number | null | undefined, max: number): string {
   const match = LOCAL_IMAGE.exec(src);
   if (!match || !width) return src;
   const target = Math.min(width, max);
   const size = LOCAL_WIDTHS.find((candidate) => candidate >= target && candidate < max);
-  return size ? `/cdn/shop/files/${match[1]}-${size}.webp` : src;
+  return size ? `${match[1]}/cdn/shop/files/${match[2]}-${size}.webp` : src;
 }
 
 function withParams(src: string, params: Record<string, string | number | null | undefined>, max = Infinity): string {
@@ -122,7 +131,7 @@ export function outputSize(
   return { width: image.width, height: image.height };
 }
 
-export function imageUrl(input: unknown, named: Record<string, unknown>): ImageUrlDrop | string {
+export function imageUrl(input: unknown, named: Record<string, unknown>, host?: string | null): ImageUrlDrop | string {
   const image = imageFrom(input);
   const src = image?.src ?? (typeof input === 'string' ? input : '');
   if (!src) return '';
@@ -131,7 +140,7 @@ export function imageUrl(input: unknown, named: Record<string, unknown>): ImageU
   const crop = typeof named.crop === 'string' ? named.crop : null;
   const size = outputSize(image, width, height, width && height ? crop : null);
   const url = withParams(src, { width, height, crop: width && height ? crop : null }, image?.width ?? Infinity);
-  return new ImageUrlDrop(url, { image, width: size.width, height: size.height, crop });
+  return new ImageUrlDrop(onHost(url, host), { image, width: size.width, height: size.height, crop, host: host ?? null });
 }
 
 export function imageTag(input: unknown, named: Record<string, unknown>, state: RenderState | null): string {
@@ -161,7 +170,7 @@ export function imageTag(input: unknown, named: Record<string, unknown>, state: 
             params.height = Math.round(width * ratio);
             params.crop = drop?.info.crop ?? null;
           }
-          return `${withParams(baseSrc, params, image?.width ?? Infinity)} ${width}w`;
+          return `${onHost(withParams(baseSrc, params, image?.width ?? Infinity), drop?.info.host)} ${width}w`;
         })
         .join(', ');
     }
@@ -341,16 +350,18 @@ export function registerShopifyFilters(engine: Liquid, environment: ShimEnvironm
   const reg = (name: string, fn: (this: FilterThis, input: unknown, ...args: FilterArg[]) => unknown) =>
     engine.registerFilter(name, fn as never);
 
-  reg('image_url', (input, ...args) => imageUrl(input, splitArgs(args).named));
+  reg('image_url', function (input, ...args) {
+    return imageUrl(input, splitArgs(args).named, renderState(this)?.host);
+  });
   reg('image_tag', function (input, ...args) {
     return imageTag(input, splitArgs(args).named, renderState(this));
   });
   // <model-viewer> as Shopify prints it; the element itself loads with Shopify.loadFeatures('model-viewer-ui').
-  reg('model_viewer_tag', (input, ...args) => {
+  reg('model_viewer_tag', function (input, ...args) {
     if (!(input instanceof ModelDrop)) return '';
     const named = splitArgs(args).named;
     const posterWidth = typeof named.image_size === 'string' ? Number.parseInt(named.image_size, 10) || 1024 : 1024;
-    const poster = imageUrl(input.preview_image, { width: posterWidth });
+    const poster = imageUrl(input.preview_image, { width: posterWidth }, renderState(this)?.host);
     const attributes: Record<string, unknown> = {
       src: input.sources[0]?.url,
       'camera-controls': 'true',

@@ -155,6 +155,10 @@
           "label": "Credit line",
           "info": "A short line beside the copyright, such as a theme or studio credit."
         },
+        "show_policies": {
+          "label": "Show policy links",
+          "info": "Lists the policies written in Settings > Policies, such as the privacy and refund policies."
+        },
         "show_powered_by": {
           "label": "Show \"Powered by Shopify\""
         }
@@ -1199,6 +1203,7 @@
         },
         "default_switch": {
           "label": "Switch selected first",
+          "info": "Used when the board has no switch option. On a board with one, the test starts on the switch of the variant shown.",
           "options__1": {
             "label": "Linear"
           },

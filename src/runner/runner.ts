@@ -22,6 +22,7 @@ import {
   emptyCart,
   encodeCart,
   updateCart,
+  absoluteUrl,
   type AddItem,
   type CartState,
 } from './cart.js';
@@ -43,6 +44,7 @@ import {
 import { matchRoute, type PageRoute } from './router.js';
 import { searchStore, suggestQueries, terms } from './search.js';
 import { buildSectionObject, buildThemeSettings, type ResolveContext } from './settings.js';
+import { POLICIES, policy, policyDrop, policyHtml, policyText } from './policies.js';
 import { robotsTxt, sitemapXml } from './seo.js';
 import type { Store } from './store.js';
 import { Theme, type TemplateSection, type ThemeBundle } from './theme.js';
@@ -164,7 +166,7 @@ export class Runner {
         return product ? this.json(product.toJSON(), 200, CACHE_PUBLIC) : this.json({ status: 404, message: 'Not found' }, 404, CACHE_PUBLIC);
       }
       case 'cart-json':
-        return this.json(new CartDrop(cart, new DropFactory(this.store)).toJSON(), 200, CACHE_PRIVATE);
+        return this.json(new CartDrop(cart, new DropFactory(this.store)).toJSON(this.site), 200, CACHE_PRIVATE);
       case 'cart-add':
       case 'cart-change':
       case 'cart-update':
@@ -233,7 +235,7 @@ export class Runner {
     const factory = new DropFactory(this.store, Number.isFinite(variantParam) && variantParam > 0 ? variantParam : null, currentPath);
     const resolve: ResolveContext = { factory, theme: this.theme };
     const shop = this.store.catalog.shop;
-    const state: RenderState = { preloads: [] };
+    const state: RenderState = { preloads: [], host: new URL(this.site).host };
 
     let status = 200;
     let template = 'index';
@@ -355,6 +357,18 @@ export class Runner {
         description = page.content_html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
         break;
       }
+      case 'policy': {
+        // Shopify renders policy pages itself: no template, its own markup in content_for_layout.
+        const entry = policy(route.handle);
+        if (!entry) {
+          notFound();
+          break;
+        }
+        template = pageType = 'policy';
+        title = entry.title;
+        description = policyText(entry).slice(0, 160);
+        break;
+      }
       case 'blog': {
         if (!this.store.blog(route.handle)) {
           notFound();
@@ -462,7 +476,11 @@ export class Runner {
         customer_accounts_enabled: false,
         customer_accounts_optional: true,
         enabled_payment_types: ['visa', 'master', 'american_express', 'paypal'],
-        policies: [],
+        policies: POLICIES.map(policyDrop),
+        privacy_policy: policyDrop(policy('privacy-policy')!),
+        refund_policy: policyDrop(policy('refund-policy')!),
+        shipping_policy: policyDrop(policy('shipping-policy')!),
+        terms_of_service: policyDrop(policy('terms-of-service')!),
         brand: null,
         locale: 'en',
         types: [...new Set(this.store.catalog.products.map((product) => product.type))],
@@ -637,6 +655,8 @@ export class Runner {
     }
 
     const parts: string[] = [];
+    const policyPage = context.route.kind === 'policy' ? policy(context.route.handle) : null;
+    if (policyPage) parts.push(policyHtml(policyPage));
     for (const item of this.templateEntries(context)) {
       parts.push(await this.renderSectionInstance(context, item.entry.type, item.id, item.entry, item.index, 'template'));
     }
@@ -705,10 +725,10 @@ export class Runner {
     let payload: Record<string, unknown>;
     if (added) {
       const keys = new Set(added.map((line) => `${line.variantId}:${JSON.stringify(line.properties)}`));
-      const items = cartDrop.items.filter((item) => keys.has(`${item.variant_id}:${JSON.stringify(item.properties)}`)).map((item) => item.toJSON());
+      const items = cartDrop.items.filter((item) => keys.has(`${item.variant_id}:${JSON.stringify(item.properties)}`)).map((item) => item.toJSON(this.site));
       payload = Array.isArray(body.items) ? { items } : { ...(items[0] ?? {}) };
     } else {
-      payload = cartDrop.toJSON();
+      payload = cartDrop.toJSON(this.site);
     }
 
     const sections = typeof body.sections === 'string' ? body.sections.split(',') : Array.isArray(body.sections) ? (body.sections as string[]) : [];
@@ -774,8 +794,8 @@ export class Runner {
           type: product.type,
           tags: product.tags,
           body: product.description,
-          image: image ? `https:${image.src}` : null,
-          featured_image: image ? { url: `https:${image.src}`, alt: image.alt, width: image.width, height: image.height, aspect_ratio: image.aspect_ratio } : null,
+          image: image ? absoluteUrl(image.src, this.site) : null,
+          featured_image: image ? { url: absoluteUrl(image.src, this.site), alt: image.alt, width: image.width, height: image.height, aspect_ratio: image.aspect_ratio } : null,
         },
       ];
     });
