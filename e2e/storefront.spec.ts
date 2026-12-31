@@ -252,6 +252,47 @@ test('with WebGL the board mounts in 3D once someone interacts, and follows the 
   await expect(stage).toHaveClass(/is-live/);
 });
 
+test("Shopify's model viewer controls wait for their stylesheet, and stay off if it fails", async ({ page }) => {
+  // On Shopify, Shopify.ModelViewerUI adds fullscreen and zoom buttons whose styles ship separately.
+  // Unstyled, each button was the size of the model and covered it (seen on the dev store).
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/model-viewer-ui.css', async (route) => {
+    await held;
+    await route.fulfill({ contentType: 'text/css', body: '.shopify-model-viewer-ui{position:relative}' });
+  });
+  await page.goto('/products/datum-65');
+  await page.evaluate(() => {
+    const w = window as unknown as { Shopify: Record<string, unknown>; built?: number };
+    w.Shopify.ModelViewerUI = function () {
+      w.built = (w.built ?? 0) + 1;
+    };
+  });
+  const model = page.locator('.product__views product-model');
+  await model.getByRole('button', { name: /3D/ }).click();
+  await expect(model.locator('model-viewer')).toHaveCount(1);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
+  release();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(1);
+
+  await page.unroute('**/model-viewer-ui.css');
+  await page.route('**/model-viewer-ui.css', (route) => route.abort());
+  await page.goto('/products/datum-65');
+  await page.evaluate(() => {
+    const w = window as unknown as { Shopify: Record<string, unknown>; built?: number };
+    w.Shopify.ModelViewerUI = function () {
+      w.built = (w.built ?? 0) + 1;
+    };
+  });
+  await model.getByRole('button', { name: /3D/ }).click();
+  await expect(model.locator('model-viewer')).toHaveCount(1);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
+  // The refused stylesheet is this test's own doing, not a page error.
+  errors.splice(0, errors.length, ...errors.filter((message) => !/Failed to load resource/.test(message)));
+});
+
 test('cached pages pick up the cart from the cookie', async ({ page }) => {
   await page.goto('/products/ferrule-linear');
   await page.locator('.product__info product-form').getByRole('button', { name: 'Add to cart' }).click();

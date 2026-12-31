@@ -131,6 +131,23 @@ class VariantPicker extends HTMLElement {
 defineElement('variant-picker', VariantPicker);
 
 /* ---------- Native 3D model (Shopify model viewer), loaded on request ---------- */
+/* Shopify's model viewer UI (fullscreen and zoom controls) ships its stylesheet separately.
+   Without it the controls render as tiles the size of the model and cover it, so the UI is
+   only built once the stylesheet has loaded, and not at all if it fails. */
+const MODEL_VIEWER_UI_CSS = 'https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css';
+function withModelViewerUIStyles(build) {
+  let link = document.querySelector('link[data-model-viewer-ui]');
+  if (link?.sheet) return build();
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = MODEL_VIEWER_UI_CSS;
+    link.dataset.modelViewerUi = '';
+    document.head.append(link);
+  }
+  link.addEventListener('load', build, { once: true });
+}
+
 class ProductModel extends HTMLElement {
   connectedCallback() {
     this.button = this.querySelector('[data-model-load]');
@@ -173,7 +190,7 @@ class ProductModel extends HTMLElement {
         if (refocus) this.button?.focus({ preventScroll: true });
         return;
       }
-      if (window.Shopify?.ModelViewerUI) this.ui = new window.Shopify.ModelViewerUI(viewer);
+      if (window.Shopify?.ModelViewerUI) withModelViewerUIStyles(() => (this.ui = new window.Shopify.ModelViewerUI(viewer)));
       /* The button click is the request for the model, so skip model-viewer's own
          poster step (reveal="interaction" otherwise waits for a second click). */
       viewer.dismissPoster?.();

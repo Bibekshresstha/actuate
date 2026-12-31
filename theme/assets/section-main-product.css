@@ -220,10 +220,15 @@
 }
 .product-model__slot,
 .product-model__slot > img,
+.product-model__slot > .shopify-model-viewer-ui,
 .product-model__slot model-viewer {
   width: 100%;
   height: 100%;
   display: block;
+}
+/* Shopify's UI stylesheet paints the model white; keep the tile colour the poster sits on. */
+.product-model .shopify-model-viewer-ui model-viewer {
+  background-color: transparent;
 }
 .product-model__slot > img {
   object-fit: contain;

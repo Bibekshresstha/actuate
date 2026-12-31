@@ -49,10 +49,11 @@ const CART_LOADING_CSS = `html[data-demo-cart=loading] #CartDrawer .cart-empty,h
 
 /**
  * Shopify.loadFeatures stand-in. On Shopify, 'model-viewer-ui' loads Google's <model-viewer>
- * and Shopify's controls, and 'shopify-xr' the AR launcher. The demo loads a vendored
- * model-viewer on demand and has no AR (the XR button stays hidden, as on desktop Shopify).
+ * and Shopify's controls (Shopify.ModelViewerUI), and 'shopify-xr' the AR launcher. The demo
+ * loads a vendored model-viewer on demand, without Shopify's controls (so no Shopify UI
+ * stylesheet either), and has no AR (the XR button stays hidden, as on desktop Shopify).
  */
-const LOAD_FEATURES = `(function(){var S=window.Shopify,mv;function loadMv(){return mv||(mv=new Promise(function(ok,no){var s=document.createElement('script');s.type='module';s.src='/vendor/model-viewer.min.js';s.onload=ok;s.onerror=function(e){mv=null;s.remove();no(e)};document.head.appendChild(s)}))}S.loadFeatures=function(list){(list||[]).forEach(function(f){var done=function(e){if(f.onLoad)f.onLoad(e)};if(f.name==='model-viewer-ui'){loadMv().then(function(){S.ModelViewerUI=S.ModelViewerUI||function(el){this.el=el;this.play=function(){};this.pause=function(){}};done()},function(){done(new Error('model-viewer failed to load'))})}else if(f.name==='shopify-xr'){window.ShopifyXR=window.ShopifyXR||{addModels:function(){},setupXRElements:function(){},launchXR:function(){}};done();document.dispatchEvent(new Event('shopify_xr_initialized'))}else done(new Error('Unknown feature '+f.name))})}})();`;
+const LOAD_FEATURES = `(function(){var S=window.Shopify,mv;function loadMv(){return mv||(mv=new Promise(function(ok,no){var s=document.createElement('script');s.type='module';s.src='/vendor/model-viewer.min.js';s.onload=ok;s.onerror=function(e){mv=null;s.remove();no(e)};document.head.appendChild(s)}))}S.loadFeatures=function(list){(list||[]).forEach(function(f){var done=function(e){if(f.onLoad)f.onLoad(e)};if(f.name==='model-viewer-ui'){loadMv().then(function(){done()},function(){done(new Error('model-viewer failed to load'))})}else if(f.name==='shopify-xr'){window.ShopifyXR=window.ShopifyXR||{addModels:function(){},setupXRElements:function(){},launchXR:function(){}};done();document.dispatchEvent(new Event('shopify_xr_initialized'))}else done(new Error('Unknown feature '+f.name))})}})();`;
 
 const BAR_CSS = `.actuate-demo{position:relative;z-index:60;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem .9rem;min-height:2rem;padding:.35rem 1rem;background:#2b2a27;color:#ecebe6;font:500 .75rem/1.35 "Azeret Mono",ui-monospace,monospace;letter-spacing:0;text-align:center}.actuate-demo a{color:#ffb98a;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}.actuate-demo a:hover{text-decoration-thickness:2px}.actuate-demo a:focus-visible{outline:2px solid #ffb98a;outline-offset:2px;border-radius:2px}.actuate-demo span[aria-hidden]{opacity:.5}`;
 
