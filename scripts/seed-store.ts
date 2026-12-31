@@ -366,7 +366,8 @@ async function uploadFile(name: string, path: string, alt: string, kind: 'IMAGE'
   if (!upload.ok) throw new Error(`file ${name}: staged upload failed (${upload.status})`);
   const created = await gql<{ fileCreate: { files: Array<{ id: string }>; userErrors: UserError[] } }>(
     `mutation($files: [FileCreateInput!]!) { fileCreate(files: $files) { files { id } userErrors { field message code } } }`,
-    { files: [{ originalSource: target.resourceUrl, filename: name, alt, contentType: kind, duplicateResolutionMode: 'RAISE_ERROR' }] },
+    // Shopify refuses RAISE_ERROR for MODEL_3D; a model keeps its name anyway, since only new names are sent.
+    { files: [{ originalSource: target.resourceUrl, filename: name, alt, contentType: kind, ...(kind === 'IMAGE' ? { duplicateResolutionMode: 'RAISE_ERROR' } : {}) }] },
   );
   check(`file ${name}`, created.fileCreate);
 }
