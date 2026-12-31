@@ -1,0 +1,237 @@
+{
+  "cable-bone": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Bone coiled cable with a metal link connector"
+  },
+  "cable-signal-orange": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Orange coiled cable with a metal link connector"
+  },
+  "caliper-tkl-bone-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Bone with Graphite keycaps, three-quarter view"
+  },
+  "caliper-tkl-bone-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Bone with Signal keycaps, three-quarter view"
+  },
+  "caliper-tkl-bone-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Bone with Workstation keycaps, three-quarter view"
+  },
+  "caliper-tkl-exploded": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+  },
+  "caliper-tkl-graphite-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Graphite with Graphite keycaps, three-quarter view"
+  },
+  "caliper-tkl-graphite-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Graphite with Signal keycaps, three-quarter view"
+  },
+  "caliper-tkl-graphite-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Graphite with Workstation keycaps, three-quarter view"
+  },
+  "caliper-tkl-top": {
+    "width": 1600,
+    "height": 800,
+    "alt": "Caliper TKL seen from above, Warm Grey case with Workstation keycaps"
+  },
+  "caliper-tkl-warm-grey-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Warm Grey with Graphite keycaps, three-quarter view"
+  },
+  "caliper-tkl-warm-grey-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Warm Grey with Signal keycaps, three-quarter view"
+  },
+  "caliper-tkl-warm-grey-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Caliper TKL in Warm Grey with Workstation keycaps, three-quarter view"
+  },
+  "datum-65-bone-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Bone with Graphite keycaps, three-quarter view"
+  },
+  "datum-65-bone-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Bone with Signal keycaps, three-quarter view"
+  },
+  "datum-65-bone-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Bone with Workstation keycaps, three-quarter view"
+  },
+  "datum-65-exploded": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+  },
+  "datum-65-graphite-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Graphite with Graphite keycaps, three-quarter view"
+  },
+  "datum-65-graphite-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Graphite with Signal keycaps, three-quarter view"
+  },
+  "datum-65-graphite-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Graphite with Workstation keycaps, three-quarter view"
+  },
+  "datum-65-top": {
+    "width": 1600,
+    "height": 800,
+    "alt": "Datum 65 seen from above, Warm Grey case with Workstation keycaps"
+  },
+  "datum-65-warm-grey-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Warm Grey with Graphite keycaps, three-quarter view"
+  },
+  "datum-65-warm-grey-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Warm Grey with Signal keycaps, three-quarter view"
+  },
+  "datum-65-warm-grey-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Datum 65 in Warm Grey with Workstation keycaps, three-quarter view"
+  },
+  "deskmat-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Graphite deskmat with a fine bone key-unit grid"
+  },
+  "deskmat-warm-grey": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Warm grey deskmat with a fine orange key-unit grid"
+  },
+  "keycaps-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Graphite keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+  },
+  "keycaps-sandstone": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Sandstone keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+  },
+  "keycaps-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Signal keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+  },
+  "keycaps-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Workstation keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+  },
+  "puller-pair": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Wire keycap puller and steel switch puller side by side"
+  },
+  "stabilizer-set": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Five stabilizers with wires, laid out in a row"
+  },
+  "switch-detent-tactile": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Detent Tactile switch: clear top housing, tactile stem and spring"
+  },
+  "switch-ferrule-linear": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Ferrule Linear switch: clear top housing, linear stem and spring"
+  },
+  "switch-latch-clicky": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Latch Clicky switch: clear top housing, clicky stem and spring"
+  },
+  "switch-tester-9": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Switch tester: a grey base with nine keycapped switches in three rows"
+  },
+  "vernier-75-bone-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Bone with Graphite keycaps, three-quarter view"
+  },
+  "vernier-75-bone-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Bone with Signal keycaps, three-quarter view"
+  },
+  "vernier-75-bone-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Bone with Workstation keycaps, three-quarter view"
+  },
+  "vernier-75-exploded": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+  },
+  "vernier-75-graphite-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Graphite with Graphite keycaps, three-quarter view"
+  },
+  "vernier-75-graphite-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Graphite with Signal keycaps, three-quarter view"
+  },
+  "vernier-75-graphite-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Graphite with Workstation keycaps, three-quarter view"
+  },
+  "vernier-75-top": {
+    "width": 1600,
+    "height": 800,
+    "alt": "Vernier 75 seen from above, Warm Grey case with Workstation keycaps"
+  },
+  "vernier-75-warm-grey-graphite": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Warm Grey with Graphite keycaps, three-quarter view"
+  },
+  "vernier-75-warm-grey-signal": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Warm Grey with Signal keycaps, three-quarter view"
+  },
+  "vernier-75-warm-grey-workstation": {
+    "width": 1600,
+    "height": 1200,
+    "alt": "Vernier 75 in Warm Grey with Workstation keycaps, three-quarter view"
+  }
+}
