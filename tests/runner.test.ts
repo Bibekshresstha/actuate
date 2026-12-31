@@ -123,6 +123,36 @@ describe('rendering the theme', () => {
     expect(await page.text()).not.toContain('class="cart-count"');
   });
 
+  it('gives cached pages an early cart count and a drawer loading line, but not the cart page', async () => {
+    const html = await (await get('/collections/keyboards')).text();
+    expect(html).toContain('data-demo-cart');
+    // The theme's own count words (general.cart.count), so the early label matches the real one.
+    expect(html).toContain('"one":"1 item in your cart"');
+    expect(html).toContain('"other":"{{ count }} items in your cart"');
+    expect(html).toContain('"loading":"Loading your cart…"');
+    expect(html).toContain('#CartDrawer .cart-empty');
+    const cart = await (await get('/cart')).text();
+    expect(cart).not.toContain('data-demo-cart');
+    expect(cart).not.toContain('demo-cart-loading');
+  });
+
+  it('lets only the product page picker change ?variant= in the address bar', async () => {
+    const product = await (await get('/products/datum-65')).text();
+    expect(product.match(/<variant-picker[^>]*data-update-url/g)).toHaveLength(1);
+    const home = await (await get('/')).text();
+    expect(home).toContain('<variant-picker');
+    expect(home).not.toContain('data-update-url');
+  });
+
+  it('points the type test at its board and switch option, so it can follow the board form', async () => {
+    const home = await (await get('/')).text();
+    const test = home.match(/<type-test[^>]*>/)?.[0] ?? '';
+    const board = test.match(/data-board="(\d+)"/)?.[1];
+    expect(board).toBeTruthy();
+    expect(test).toContain('data-switch-option="2"');
+    expect(home).toMatch(new RegExp(`<variant-picker[^>]*data-section="[^"]*configurator"[^>]*data-product="${board}"`));
+  });
+
   it('serves predictive search as a section and as JSON', async () => {
     const html = await (await get('/search/suggest?q=tact&section_id=predictive-search')).text();
     expect(html).toContain('Detent <mark class="highlight">Tact</mark>ile');

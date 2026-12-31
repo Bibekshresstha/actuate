@@ -5,12 +5,15 @@
   @param {object} variant - the selected variant
   @param {string} section_id - the section id
   @param {string} [attributes] - block.shopify_attributes
+  @param {boolean} [update_url] - true on the main product section only: a pick changes ?variant= in the address bar
 {%- enddoc -%}
 {%- unless product.has_only_default_variant -%}
   <variant-picker
     class="options"
     data-section="{{ section_id }}"
+    data-product="{{ product.id }}"
     data-current="{{ variant.id }}"
+    {%- if update_url %} data-update-url{% endif %}
     data-in-stock="{{ 'products.product.in_stock' | t | escape }}"
     data-in-stock-short="{{ 'products.product.in_stock_short' | t | escape }}"
     {{ attributes }}

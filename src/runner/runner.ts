@@ -26,7 +26,7 @@ import {
   type AddItem,
   type CartState,
 } from './cart.js';
-import { demoBar, demoGiftCard, demoHead } from './demo.js';
+import { demoBar, demoGiftCard, demoHead, type CartStrings } from './demo.js';
 import { applyFilters, buildFilters, parseFilters, SEARCH_SORT_OPTIONS, SORT_OPTIONS, sortProducts } from './listing.js';
 import {
   AllProductsDrop,
@@ -631,6 +631,14 @@ export class Runner {
     return parts.join('');
   }
 
+  /** The theme's cart count words (general.cart.count) for the demo's early count on cached pages. */
+  private cartStrings(): CartStrings {
+    const general = this.theme.locale.general as { cart?: { count?: Record<string, unknown> } } | undefined;
+    const count = general?.cart?.count ?? {};
+    const word = (key: string, fallback: string) => (typeof count[key] === 'string' ? (count[key] as string) : fallback);
+    return { one: word('one', '1 item'), other: word('other', '{{ count }} items'), loading: 'Loading your cart…' };
+  }
+
   async renderPage(context: PageContext): Promise<string> {
     const template = this.theme.template(context.templateName);
     if (template?.layout === false) context.layout = null;
@@ -642,6 +650,7 @@ export class Runner {
         shopName: this.store.catalog.shop.name,
         currency: this.store.catalog.shop.currency,
         cartPage: context.route.kind === 'cart',
+        cartStrings: this.cartStrings(),
       });
     // A Liquid template (gift_card.liquid) renders whole; with {% layout none %} it is the full page.
     const liquidSource = template ? undefined : this.theme.file(`templates/${context.templateName}.liquid`);

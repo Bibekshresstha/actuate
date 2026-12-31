@@ -213,6 +213,53 @@ test('cached pages pick up the cart from the cookie', async ({ page }) => {
   await expect(page.locator('#CartDrawer').getByRole('link', { name: 'Ferrule Linear', exact: true })).toBeVisible();
 });
 
+test('a cached page shows the cart count at once and a loading drawer until the cart arrives', async ({ page }) => {
+  await page.request.post('/cart/add.js', { data: { id: 41000000, quantity: 2 } });
+  // Hold the cart refresh, like a slow network, to see the page before it lands.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => url.searchParams.has('sections'),
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+  );
+  await page.goto('/collections/keyboards');
+  await expect(page.locator('.header .cart-count')).toHaveText('2');
+  await expect(page.locator('#CartLink')).toContainText('2 items in your cart');
+  await page.locator('#CartLink').click();
+  const drawer = page.locator('#CartDrawer');
+  await expect(drawer.getByRole('status')).toHaveText('Loading your cart…');
+  await expect(drawer.locator('.cart-empty')).toBeHidden();
+  release();
+  await expect(drawer.getByRole('link', { name: 'Datum 65', exact: true })).toBeVisible();
+  await expect(drawer.locator('.demo-cart-loading')).toHaveCount(0);
+});
+
+test('the type test follows the board form both ways; only the product page keeps ?variant= in the URL', async ({ page }) => {
+  await page.goto('/');
+  const featured = page.locator('.section-featured-product variant-picker');
+  await featured.scrollIntoViewIfNeeded();
+  await featured.locator('label', { hasText: 'Clicky' }).click();
+  await expect(featured.locator('[data-option-current="2"]')).toHaveText('Clicky');
+  expect(new URL(page.url()).search).toBe('');
+
+  await page.goto('/products/datum-65');
+  const test = page.locator('type-test');
+  await choose(page, 'Switches', 'Clicky');
+  await expect(test.locator('input[value="clicky"]')).toBeChecked();
+  await test.scrollIntoViewIfNeeded();
+  await test.locator('label', { hasText: 'Tactile' }).click();
+  await expect(page.locator('.product__info variant-picker [data-option-current="2"]')).toHaveText('Tactile');
+  await expect(page).toHaveURL(/[?&]variant=\d+/);
+  const variant = new URL(page.url()).searchParams.get('variant');
+  await page.reload();
+  await expect(page.locator('.product__info variant-picker [data-option-current="2"]')).toHaveText('Tactile');
+  await expect(page.locator('type-test input[value="tactile"]')).toBeChecked();
+  expect(new URL(page.url()).searchParams.get('variant')).toBe(variant);
+});
+
 test('search results can be sorted by price', async ({ page }) => {
   await page.goto('/search?q=board');
   await expect(page.getByRole('status').filter({ hasText: /results?/ }).first()).toBeVisible();

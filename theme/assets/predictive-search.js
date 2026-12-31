@@ -1,6 +1,6 @@
 /* Predictive search: fetches the predictive-search section as the shopper types and
    lets them move through results with the arrow keys (combobox pattern). */
-import { defineElement, isQuietFetchError } from '@theme/global';
+import { defineElement, reportUnlessLeaving } from '@theme/global';
 
 class PredictiveSearch extends HTMLElement {
   connectedCallback() {
@@ -51,7 +51,7 @@ class PredictiveSearch extends HTMLElement {
       this.cache.set(query, html);
       if (this.input.value.trim() === query) this.render(html);
     } catch (error) {
-      if (!isQuietFetchError(error)) console.error(error);
+      reportUnlessLeaving(error);
     }
   }
 

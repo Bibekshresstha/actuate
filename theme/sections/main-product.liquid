@@ -110,7 +110,7 @@
             </div>
 
           {%- when 'variant_picker' -%}
-            {%- render 'product-options', product: product, variant: current_variant, section_id: section.id, attributes: block.shopify_attributes -%}
+            {%- render 'product-options', product: product, variant: current_variant, section_id: section.id, attributes: block.shopify_attributes, update_url: true -%}
 
           {%- when 'buy_buttons' -%}
             {%- render 'buy-form', product: product, variant: current_variant, form_id: form_id, section_id: section.id, sticky_source: true, show_dynamic_checkout: block.settings.show_dynamic_checkout, attributes: block.shopify_attributes -%}

@@ -3,7 +3,7 @@
    three.js lives in actuate-3d.js and is imported only when a stage is about to show.
    With reduced motion, Save-Data or no WebGL it never loads: the poster image stays,
    and every stage keeps a text equivalent in the page. */
-import { defineElement, isLeaving, prefersReducedMotion } from '@theme/global';
+import { defineElement, prefersReducedMotion, reportUnlessLeaving } from '@theme/global';
 
 /* ---------- When may 3D run ---------- */
 let webgl;
@@ -119,8 +119,9 @@ class StageElement extends HTMLElement {
       }
       this.controller = controller;
     } catch (error) {
-      if (!isLeaving()) console.warn('Actuate: 3D stage fell back to its poster.', error);
+      // The poster stays at once; the console hears about it only if the page is staying.
       this.fallback();
+      reportUnlessLeaving(error, (real) => console.warn('Actuate: 3D stage fell back to its poster.', real));
     } finally {
       this.starting = false;
     }
@@ -247,6 +248,13 @@ export function clack(type, down = true, delay = 0) {
   body.stop(strike + 0.08);
 }
 
+/** Liquid's handle filter, near enough for option values ("Linear" -> "linear"). */
+const handleize = (value = '') =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 const keyLabel = (code, key) => {
   if (key && key.length === 1 && key !== ' ') return key.toUpperCase();
   if (code.startsWith('Key')) return code.slice(3);
@@ -291,9 +299,19 @@ class TypeTest extends StageElement {
     };
     this.onChange = (event) => {
       if (!event.target.matches('input[data-switch]')) return;
-      this.type = event.target.value;
-      this.setLook({ stem: this.type });
+      this.useSwitch(event.target.value);
+      this.pushToForm(event.target.value);
     };
+    // The board's own form on the page (its options picker), kept on the same switch both ways.
+    this.picker = this.findPicker();
+    this.onPick = (event) => {
+      const kind = this.switchIn(event.target);
+      if (kind) this.pullFromForm(kind);
+    };
+    this.picker?.addEventListener('change', this.onPick);
+    // The form may have changed before this module arrived.
+    const picked = this.picker?.querySelector(`input[data-option-position="${this.dataset.switchOption}"]:checked`);
+    if (picked) this.pullFromForm(this.switchIn(picked));
     this.onSound = () => {
       this.sound = !this.sound;
       this.soundButton.setAttribute('aria-pressed', String(this.sound));
@@ -318,6 +336,42 @@ class TypeTest extends StageElement {
     return three.mountTypeTest(this, this.look, (code, down) => this.press(code, down));
   }
 
+  useSwitch(kind) {
+    this.type = kind;
+    this.setLook({ stem: kind });
+  }
+
+  /** The product page's picker for this board, else the nearest one above the test, else any. */
+  findPicker() {
+    const { board, switchOption } = this.dataset;
+    if (!board || !switchOption) return null;
+    const pickers = [...document.querySelectorAll(`variant-picker[data-product="${board}"]`)];
+    const above = pickers.filter((picker) => picker.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return pickers.find((picker) => picker.hasAttribute('data-update-url')) || above.at(-1) || pickers[0] || null;
+  }
+
+  /** The test's switch kind for a picker input of the board's switch option, if it is one. */
+  switchIn(input) {
+    if (!input?.matches?.(`input[data-option-position="${this.dataset.switchOption}"]:checked`)) return null;
+    const kind = handleize(input.dataset.value);
+    return this.querySelector(`input[data-switch][value="${kind}"]`) ? kind : null;
+  }
+
+  pullFromForm(kind) {
+    if (!kind) return;
+    const radio = this.querySelector(`input[data-switch][value="${kind}"]`);
+    if (radio && !radio.checked) radio.checked = true;
+    if (kind !== this.type) this.useSwitch(kind);
+  }
+
+  pushToForm(kind) {
+    const inputs = this.picker?.querySelectorAll(`input[data-option-position="${this.dataset.switchOption}"]`) || [];
+    const input = [...inputs].find((candidate) => handleize(candidate.dataset.value) === kind);
+    if (!input || input.checked) return;
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   teardown() {
     this.field?.removeEventListener('keydown', this.onKeyDown);
     this.field?.removeEventListener('keyup', this.onKeyUp);
@@ -326,6 +380,7 @@ class TypeTest extends StageElement {
     this.soundButton?.removeEventListener('click', this.onSound);
     this.removeEventListener('change', this.onChange);
     this.removeEventListener('click', this.onStageClick);
+    this.picker?.removeEventListener('change', this.onPick);
     super.teardown();
   }
 }

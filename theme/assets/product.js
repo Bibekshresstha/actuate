@@ -95,9 +95,12 @@ class VariantPicker extends HTMLElement {
     this.swapPoster(variant.image);
     this.announce(variant);
 
-    const url = new URL(window.location.href);
-    url.searchParams.set('variant', variant.id);
-    window.history.replaceState(window.history.state, '', url);
+    // Only the product page's own picker owns the address bar (a featured product leaves it alone).
+    if (this.hasAttribute('data-update-url')) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', variant.id);
+      window.history.replaceState(window.history.state, '', url);
+    }
     document.dispatchEvent(new CustomEvent('variant:change', { detail: { section: this.dataset.section, variant } }));
   }
 
@@ -144,6 +147,7 @@ class ProductModel extends HTMLElement {
     const slot = this.querySelector('[data-model-slot]');
     if (!template || !slot || this.loaded) return;
     this.loaded = true;
+    const poster = [...slot.childNodes];
     slot.replaceChildren(template.content.cloneNode(true));
     /* The pressed button hides now, so the tile holds the keyboard focus while the model
        loads; once it shows, focus moves to model-viewer's own control in its shadow root,
@@ -159,7 +163,16 @@ class ProductModel extends HTMLElement {
     };
     viewer?.addEventListener('poster-dismissed', focusModel, { once: true });
     const ready = (errors) => {
-      if (errors || !viewer) return;
+      if (errors || !viewer) {
+        // model-viewer didn't load: the poster and the button come back, so it can be tried again.
+        const refocus = this.contains(document.activeElement) || document.activeElement === this;
+        slot.replaceChildren(...poster);
+        this.classList.remove('is-loaded');
+        this.removeAttribute('tabindex');
+        this.loaded = false;
+        if (refocus) this.button?.focus({ preventScroll: true });
+        return;
+      }
       if (window.Shopify?.ModelViewerUI) this.ui = new window.Shopify.ModelViewerUI(viewer);
       /* The button click is the request for the model, so skip model-viewer's own
          poster step (reveal="interaction" otherwise waits for a second click). */
@@ -167,6 +180,8 @@ class ProductModel extends HTMLElement {
     };
     if (window.Shopify?.loadFeatures) {
       window.Shopify.loadFeatures([{ name: 'model-viewer-ui', version: '1.0', onLoad: ready }]);
+    } else {
+      ready(new Error('Shopify.loadFeatures is not available'));
     }
   }
 }

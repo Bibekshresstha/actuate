@@ -1,7 +1,7 @@
 /* <facet-form>: filters, sort, pagination and view toggle without page reloads.
    Each change fetches the section through the Section Rendering API
    (?section_id=...) and swaps the parts marked data-facets-part. */
-import { defineElement, isLeaving } from '@theme/global';
+import { defineElement, failedByLeaving } from '@theme/global';
 
 const cache = new Map();
 
@@ -76,9 +76,9 @@ async function navigate(url, sectionId = sectionIdOnPage(), push = true) {
     }
     swap(html);
     if (push) window.history.pushState({ facets: true }, '', `${target.pathname}${target.search}`);
-  } catch {
+  } catch (error) {
     // The page is already going somewhere else; otherwise load the filtered page in full.
-    if (!isLeaving()) window.location.href = url;
+    if (!(await failedByLeaving(error))) window.location.href = url;
   } finally {
     document.querySelector('[data-facets-part="results"]')?.removeAttribute('aria-busy');
   }

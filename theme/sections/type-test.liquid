@@ -26,6 +26,15 @@
       endif
     endfor
   endif
+  # The board's switch option, so the test can follow (and set) it in the board's form on the page.
+  assign switch_position = ''
+  for option in board.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'switch'
+      assign switch_position = option.position
+      break
+    endif
+  endfor
   assign poster = section.settings.image | default: board.featured_media.preview_image
   assign field_id = 'TypeField-' | append: section.id
   assign switches = 'linear,tactile,clicky' | split: ','
@@ -47,6 +56,8 @@
   class="type-test section color-{{ section.settings.color_scheme }}"
   style="{% render 'section-padding', settings: section.settings %}"
   data-module="@theme/keeb"
+  data-board="{{ board.id }}"
+  {%- if switch_position != blank %} data-switch-option="{{ switch_position }}"{% endif %}
 >
   <script type="application/json" data-look>{% render 'variant-look', product: board, variant: variant, layout_id: layout_id %}</script>
   <div class="page-width">

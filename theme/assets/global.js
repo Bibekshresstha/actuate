@@ -8,20 +8,50 @@ const root = routes.root.endsWith('/') ? routes.root : `${routes.root}/`;
 
 export const prefersReducedMotion = () => !document.documentElement.classList.contains('motion');
 
-// Safari and Firefox reject fetches and imports still in flight when the page navigates away.
+// Safari and Firefox reject fetches and imports still in flight when the page navigates away,
+// and Safari on iPhone can do it a moment before pagehide fires.
 let leaving = false;
+let departures = 0;
 addEventListener('pagehide', () => {
   leaving = true;
+  departures += 1;
 });
 addEventListener('pageshow', (event) => {
   leaving = false;
-  if (event.persisted) replayCartChanges();
+  if (event.persisted) {
+    replayCartChanges();
+    retryModules();
+  }
 });
-export const isLeaving = () => leaving;
 
 /** A fetch that failed because the page is going away (or the request was cancelled), not a bug to report. */
-export function isQuietFetchError(error) {
+function isQuietFetchError(error) {
   return error?.name === 'AbortError' || (leaving && (error instanceof TypeError || error?.name === 'SyntaxError'));
+}
+
+/* A network failure (TypeError, which is also how import() fails) can come just before pagehide,
+   so it waits a moment to see whether the page is leaving. Anything else is a real error at once. */
+const LEAVE_GRACE_MS = 3000;
+export function failedByLeaving(error) {
+  if (isQuietFetchError(error)) return Promise.resolve(true);
+  if (!(error instanceof TypeError)) return Promise.resolve(false);
+  const before = departures;
+  return new Promise((resolve) => {
+    const left = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    const timer = setTimeout(() => {
+      removeEventListener('pagehide', left);
+      resolve(leaving || departures !== before);
+    }, LEAVE_GRACE_MS);
+    addEventListener('pagehide', left, { once: true });
+  });
+}
+
+/** Logs an error unless the page leaving caused it. */
+export async function reportUnlessLeaving(error, log = console.error) {
+  if (!(await failedByLeaving(error))) log(error);
 }
 
 export function defineElement(name, constructor) {
@@ -156,9 +186,9 @@ function replayCartChanges() {
     return;
   }
   if (!saved?.updates || !(Date.now() - saved.at < 15000)) return;
-  cart.update({ updates: saved.updates }).catch((error) => {
-    if (!isQuietFetchError(error)) console.warn('Actuate: could not replay a cart change.', error);
-  });
+  cart.update({ updates: saved.updates }).catch((error) =>
+    reportUnlessLeaving(error, (real) => console.warn('Actuate: could not replay a cart change.', real)),
+  );
 }
 replayCartChanges();
 
@@ -172,9 +202,7 @@ function bumpCount() {
 
 // Public hook: apps (and the demo runner) dispatch this after changing the cart themselves.
 document.addEventListener('cart:refresh', () => {
-  cart.refresh().catch((error) => {
-    if (!isQuietFetchError(error)) console.error(error);
-  });
+  cart.refresh().catch((error) => reportUnlessLeaving(error));
 });
 
 /* ---------- Dialogs: menu drawer, cart drawer, search ---------- */
@@ -274,13 +302,23 @@ defineElement('product-form', ProductForm);
 /* ---------- Lazy section modules ---------- */
 
 const loaded = new Set();
+const cutOff = new Set(); // modules the page's departure interrupted
 function load(url) {
   if (!url || loaded.has(url)) return;
   loaded.add(url);
-  import(url).catch((error) => {
-    loaded.delete(url); // a later trigger can try again
-    if (!leaving) console.error(error);
+  import(url).catch(async (error) => {
+    loaded.delete(url); // a later trigger can try again (browsers fetch a failed module afresh)
+    if (await failedByLeaving(error)) cutOff.add(url);
+    else console.error(error);
   });
+}
+
+/** Back from the back-forward cache: load what leaving cut off, so its section works again. */
+function retryModules() {
+  for (const url of cutOff) {
+    cutOff.delete(url);
+    load(url);
+  }
 }
 
 const lazyObserver =
