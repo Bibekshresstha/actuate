@@ -190,10 +190,16 @@ class ProductModel extends HTMLElement {
         if (refocus) this.button?.focus({ preventScroll: true });
         return;
       }
-      if (window.Shopify?.ModelViewerUI) withModelViewerUIStyles(() => (this.ui = new window.Shopify.ModelViewerUI(viewer)));
       /* The button click is the request for the model, so skip model-viewer's own
          poster step (reveal="interaction" otherwise waits for a second click). */
       viewer.dismissPoster?.();
+      if (window.Shopify?.ModelViewerUI) {
+        withModelViewerUIStyles(() => {
+          // Shopify's UI starts paused behind its own poster button; play it, as the click asked for the model.
+          this.ui = new window.Shopify.ModelViewerUI(viewer);
+          this.ui.play?.();
+        });
+      }
     };
     if (window.Shopify?.loadFeatures) {
       window.Shopify.loadFeatures([{ name: 'model-viewer-ui', version: '1.0', onLoad: ready }]);

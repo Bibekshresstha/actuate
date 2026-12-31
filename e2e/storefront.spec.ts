@@ -264,8 +264,9 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
   await page.goto('/products/datum-65');
   await page.evaluate(() => {
     const w = window as unknown as { Shopify: Record<string, unknown>; built?: number };
-    w.Shopify.ModelViewerUI = function () {
+    w.Shopify.ModelViewerUI = function (this: { play: () => void }) {
       w.built = (w.built ?? 0) + 1;
+      this.play = () => ((w as { played?: number }).played = ((w as { played?: number }).played ?? 0) + 1);
     };
   });
   const model = page.locator('.product__views product-model');
@@ -275,14 +276,17 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
   expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
   release();
   await expect.poll(() => page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(1);
+  // Shopify's UI starts paused behind its own poster button; the tap already asked for the model.
+  expect(await page.evaluate(() => (window as unknown as { played?: number }).played ?? 0)).toBe(1);
 
   await page.unroute('**/model-viewer-ui.css');
   await page.route('**/model-viewer-ui.css', (route) => route.abort());
   await page.goto('/products/datum-65');
   await page.evaluate(() => {
     const w = window as unknown as { Shopify: Record<string, unknown>; built?: number };
-    w.Shopify.ModelViewerUI = function () {
+    w.Shopify.ModelViewerUI = function (this: { play: () => void }) {
       w.built = (w.built ?? 0) + 1;
+      this.play = () => ((w as { played?: number }).played = ((w as { played?: number }).played ?? 0) + 1);
     };
   });
   await model.getByRole('button', { name: /3D/ }).click();
