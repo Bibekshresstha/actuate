@@ -1,0 +1,1276 @@
+{
+ "shop": {
+  "name": "Tilde Works",
+  "currency": "USD",
+  "money_format": "${{amount}}",
+  "money_with_currency_format": "${{amount}} USD"
+ },
+ "collections": [
+  {
+   "handle": "keyboards",
+   "title": "Keyboards",
+   "description_html": "<p>Three boards, one way of building them: aluminium cases, hot-swap sockets, and a mount that suits the size.</p>",
+   "image": "datum-65-warm-grey-workstation"
+  },
+  {
+   "handle": "keycaps",
+   "title": "Keycaps",
+   "description_html": "<p>Cherry-profile PBT sets with dye-sublimated legends. Every set fits all three boards.</p>",
+   "image": "keycaps-workstation"
+  },
+  {
+   "handle": "switches",
+   "title": "Switches",
+   "description_html": "<p>One linear, one tactile, one clicky. Each comes in packs of 35, 70 and 110.</p>",
+   "image": "switch-ferrule-linear"
+  },
+  {
+   "handle": "desk-and-tools",
+   "title": "Desk and tools",
+   "description_html": "<p>The mat, the cable and the tools that finish the setup.</p>",
+   "image": "deskmat-warm-grey"
+  }
+ ],
+ "products": [
+  {
+   "handle": "datum-65",
+   "title": "Datum 65",
+   "type": "Keyboard",
+   "tags": [
+    "keyboard",
+    "65%",
+    "gasket"
+   ],
+   "description_html": "<p>A compact 65% board with arrows and a column of navigation keys. Poron gaskets float the plate, so every press lands soft and even from the centre to the corners.</p><p>Hot-swap sockets take any 3- or 5-pin MX-style switch. Wired over USB-C, or wireless on Bluetooth and 2.4 GHz with the dongle stored under the case.</p>",
+   "collections": [
+    "keyboards"
+   ],
+   "options": [
+    {
+     "name": "Case finish",
+     "values": [
+      "Warm Grey",
+      "Bone",
+      "Graphite"
+     ]
+    },
+    {
+     "name": "Switches",
+     "values": [
+      "Linear",
+      "Tactile",
+      "Clicky"
+     ]
+    },
+    {
+     "name": "Keycaps",
+     "values": [
+      "Workstation",
+      "Graphite",
+      "Signal"
+     ]
+    }
+   ],
+   "price": 21900,
+   "adders": {
+    "Case finish": {
+     "Graphite": 1500
+    },
+    "Keycaps": {
+     "Signal": 1000
+    }
+   },
+   "sold_out": [
+    [
+     "Bone",
+     "Clicky",
+     "Signal"
+    ]
+   ],
+   "images": [
+    {
+     "name": "datum-65-warm-grey-workstation",
+     "alt": "Datum 65 in Warm Grey with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "datum-65-bone-workstation",
+     "alt": "Datum 65 in Bone with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "datum-65-graphite-workstation",
+     "alt": "Datum 65 in Graphite with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "datum-65-warm-grey-graphite",
+     "alt": "Datum 65 in Warm Grey with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "datum-65-bone-graphite",
+     "alt": "Datum 65 in Bone with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "datum-65-graphite-graphite",
+     "alt": "Datum 65 in Graphite with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "datum-65-warm-grey-signal",
+     "alt": "Datum 65 in Warm Grey with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "datum-65-bone-signal",
+     "alt": "Datum 65 in Bone with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "datum-65-graphite-signal",
+     "alt": "Datum 65 in Graphite with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "datum-65-top",
+     "alt": "Datum 65 seen from above, Warm Grey case with Workstation keycaps"
+    },
+    {
+     "name": "datum-65-exploded",
+     "alt": "Datum 65 taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+    }
+   ],
+   "model": {
+    "name": "datum-65",
+    "alt": "Rotatable 3D model of the Datum 65",
+    "poster": "datum-65-warm-grey-workstation"
+   },
+   "metafields": {
+    "keeb": {
+     "layout": {
+      "type": "single_line_text_field",
+      "value": "65%"
+     },
+     "key_count": {
+      "type": "number_integer",
+      "value": 68
+     },
+     "mount": {
+      "type": "single_line_text_field",
+      "value": "Gasket"
+     },
+     "weight_g": {
+      "type": "number_integer",
+      "value": 1480
+     },
+     "connectivity": {
+      "type": "single_line_text_field",
+      "value": "USB-C, Bluetooth 5.3, 2.4 GHz"
+     },
+     "case_material": {
+      "type": "single_line_text_field",
+      "value": "6063 aluminium, bead-blasted and anodised"
+     },
+     "plate": {
+      "type": "single_line_text_field",
+      "value": "Polycarbonate"
+     },
+     "hot_swap": {
+      "type": "boolean",
+      "value": true
+     },
+     "typing_angle": {
+      "type": "number_decimal",
+      "value": "6.5"
+     },
+     "model_code": {
+      "type": "single_line_text_field",
+      "value": "datum-65"
+     },
+     "pairs_with": {
+      "type": "list.product_reference",
+      "value": [
+       "gridline-deskmat",
+       "coiled-link-cable",
+       "puller-pair"
+      ]
+     }
+    }
+   },
+   "created_at": "2026-10-02T09:00:00Z"
+  },
+  {
+   "handle": "vernier-75",
+   "title": "Vernier 75",
+   "type": "Keyboard",
+   "tags": [
+    "keyboard",
+    "75%",
+    "gasket"
+   ],
+   "description_html": "<p>The 75% layout keeps the function row and packs everything else tight. An FR4 plate on silicone gaskets gives a firmer, deeper sound than the Datum.</p><p>A volume knob is not included on purpose: the F-row does that job, and the case stays one clean slab.</p>",
+   "collections": [
+    "keyboards"
+   ],
+   "options": [
+    {
+     "name": "Case finish",
+     "values": [
+      "Warm Grey",
+      "Bone",
+      "Graphite"
+     ]
+    },
+    {
+     "name": "Switches",
+     "values": [
+      "Linear",
+      "Tactile",
+      "Clicky"
+     ]
+    },
+    {
+     "name": "Keycaps",
+     "values": [
+      "Workstation",
+      "Graphite",
+      "Signal"
+     ]
+    }
+   ],
+   "price": 24900,
+   "adders": {
+    "Case finish": {
+     "Graphite": 1500
+    },
+    "Keycaps": {
+     "Signal": 1000
+    }
+   },
+   "sold_out": [
+    [
+     "Graphite",
+     "Tactile",
+     "Workstation"
+    ],
+    [
+     "Graphite",
+     "Clicky",
+     "Workstation"
+    ]
+   ],
+   "images": [
+    {
+     "name": "vernier-75-warm-grey-workstation",
+     "alt": "Vernier 75 in Warm Grey with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "vernier-75-bone-workstation",
+     "alt": "Vernier 75 in Bone with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "vernier-75-graphite-workstation",
+     "alt": "Vernier 75 in Graphite with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "vernier-75-warm-grey-graphite",
+     "alt": "Vernier 75 in Warm Grey with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "vernier-75-bone-graphite",
+     "alt": "Vernier 75 in Bone with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "vernier-75-graphite-graphite",
+     "alt": "Vernier 75 in Graphite with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "vernier-75-warm-grey-signal",
+     "alt": "Vernier 75 in Warm Grey with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "vernier-75-bone-signal",
+     "alt": "Vernier 75 in Bone with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "vernier-75-graphite-signal",
+     "alt": "Vernier 75 in Graphite with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "vernier-75-top",
+     "alt": "Vernier 75 seen from above, Warm Grey case with Workstation keycaps"
+    },
+    {
+     "name": "vernier-75-exploded",
+     "alt": "Vernier 75 taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+    }
+   ],
+   "model": {
+    "name": "vernier-75",
+    "alt": "Rotatable 3D model of the Vernier 75",
+    "poster": "vernier-75-warm-grey-workstation"
+   },
+   "metafields": {
+    "keeb": {
+     "layout": {
+      "type": "single_line_text_field",
+      "value": "75%"
+     },
+     "key_count": {
+      "type": "number_integer",
+      "value": 84
+     },
+     "mount": {
+      "type": "single_line_text_field",
+      "value": "Gasket"
+     },
+     "weight_g": {
+      "type": "number_integer",
+      "value": 1720
+     },
+     "connectivity": {
+      "type": "single_line_text_field",
+      "value": "USB-C, Bluetooth 5.3, 2.4 GHz"
+     },
+     "case_material": {
+      "type": "single_line_text_field",
+      "value": "6063 aluminium, bead-blasted and anodised"
+     },
+     "plate": {
+      "type": "single_line_text_field",
+      "value": "FR4"
+     },
+     "hot_swap": {
+      "type": "boolean",
+      "value": true
+     },
+     "typing_angle": {
+      "type": "number_decimal",
+      "value": "6.5"
+     },
+     "model_code": {
+      "type": "single_line_text_field",
+      "value": "vernier-75"
+     },
+     "pairs_with": {
+      "type": "list.product_reference",
+      "value": [
+       "gridline-deskmat",
+       "coiled-link-cable",
+       "puller-pair"
+      ]
+     }
+    }
+   },
+   "created_at": "2026-10-16T09:00:00Z"
+  },
+  {
+   "handle": "caliper-tkl",
+   "title": "Caliper TKL",
+   "type": "Keyboard",
+   "tags": [
+    "keyboard",
+    "TKL",
+    "leaf-spring"
+   ],
+   "description_html": "<p>Full-size without the numpad. A brass plate on leaf-spring mounts makes the Caliper the heaviest and the most solid of the three, with a sharp, bright bottom-out.</p><p>The 2.1 kg case does not move on the desk, and the 6.5° typing angle is built into the case, so there are no feet to fold.</p>",
+   "collections": [
+    "keyboards"
+   ],
+   "options": [
+    {
+     "name": "Case finish",
+     "values": [
+      "Warm Grey",
+      "Bone",
+      "Graphite"
+     ]
+    },
+    {
+     "name": "Switches",
+     "values": [
+      "Linear",
+      "Tactile",
+      "Clicky"
+     ]
+    },
+    {
+     "name": "Keycaps",
+     "values": [
+      "Workstation",
+      "Graphite",
+      "Signal"
+     ]
+    }
+   ],
+   "price": 28900,
+   "adders": {
+    "Case finish": {
+     "Graphite": 1500
+    },
+    "Keycaps": {
+     "Signal": 1000
+    }
+   },
+   "sold_out": [],
+   "images": [
+    {
+     "name": "caliper-tkl-warm-grey-workstation",
+     "alt": "Caliper TKL in Warm Grey with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "caliper-tkl-bone-workstation",
+     "alt": "Caliper TKL in Bone with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "caliper-tkl-graphite-workstation",
+     "alt": "Caliper TKL in Graphite with Workstation keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Workstation"
+     }
+    },
+    {
+     "name": "caliper-tkl-warm-grey-graphite",
+     "alt": "Caliper TKL in Warm Grey with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "caliper-tkl-bone-graphite",
+     "alt": "Caliper TKL in Bone with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "caliper-tkl-graphite-graphite",
+     "alt": "Caliper TKL in Graphite with Graphite keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Graphite"
+     }
+    },
+    {
+     "name": "caliper-tkl-warm-grey-signal",
+     "alt": "Caliper TKL in Warm Grey with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Warm Grey",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "caliper-tkl-bone-signal",
+     "alt": "Caliper TKL in Bone with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Bone",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "caliper-tkl-graphite-signal",
+     "alt": "Caliper TKL in Graphite with Signal keycaps, three-quarter view",
+     "match": {
+      "Case finish": "Graphite",
+      "Keycaps": "Signal"
+     }
+    },
+    {
+     "name": "caliper-tkl-top",
+     "alt": "Caliper TKL seen from above, Warm Grey case with Workstation keycaps"
+    },
+    {
+     "name": "caliper-tkl-exploded",
+     "alt": "Caliper TKL taken apart: case, gasket, plate, PCB, switches and keycaps stacked in layers"
+    }
+   ],
+   "model": {
+    "name": "caliper-tkl",
+    "alt": "Rotatable 3D model of the Caliper TKL",
+    "poster": "caliper-tkl-warm-grey-workstation"
+   },
+   "metafields": {
+    "keeb": {
+     "layout": {
+      "type": "single_line_text_field",
+      "value": "TKL"
+     },
+     "key_count": {
+      "type": "number_integer",
+      "value": 87
+     },
+     "mount": {
+      "type": "single_line_text_field",
+      "value": "Leaf-spring"
+     },
+     "weight_g": {
+      "type": "number_integer",
+      "value": 2140
+     },
+     "connectivity": {
+      "type": "single_line_text_field",
+      "value": "USB-C, Bluetooth 5.3, 2.4 GHz"
+     },
+     "case_material": {
+      "type": "single_line_text_field",
+      "value": "6063 aluminium, bead-blasted and anodised"
+     },
+     "plate": {
+      "type": "single_line_text_field",
+      "value": "Brass"
+     },
+     "hot_swap": {
+      "type": "boolean",
+      "value": true
+     },
+     "typing_angle": {
+      "type": "number_decimal",
+      "value": "6.5"
+     },
+     "model_code": {
+      "type": "single_line_text_field",
+      "value": "caliper-tkl"
+     },
+     "pairs_with": {
+      "type": "list.product_reference",
+      "value": [
+       "gridline-deskmat",
+       "coiled-link-cable",
+       "puller-pair"
+      ]
+     }
+    }
+   },
+   "created_at": "2026-11-04T09:00:00Z"
+  },
+  {
+   "handle": "workstation-keycaps",
+   "title": "Workstation keycap set",
+   "type": "Keycaps",
+   "tags": [
+    "keycaps",
+    "cherry profile",
+    "off-white"
+   ],
+   "description_html": "<p>Off-white alphas, warm grey modifiers and one safety-orange Escape and Enter. The colours of an office terminal from 1984, in thick PBT that will not shine.</p>",
+   "collections": [
+    "keycaps"
+   ],
+   "options": [
+    {
+     "name": "Kit",
+     "values": [
+      "Base kit (124 keys)",
+      "Base + numpad (146 keys)"
+     ]
+    }
+   ],
+   "price": 8900,
+   "adders": {
+    "Kit": {
+     "Base + numpad (146 keys)": 2000
+    }
+   },
+   "images": [
+    {
+     "name": "keycaps-workstation",
+     "alt": "Workstation keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "profile": {
+      "type": "single_line_text_field",
+      "value": "Cherry"
+     },
+     "material": {
+      "type": "single_line_text_field",
+      "value": "PBT, 1.5 mm walls"
+     },
+     "legends": {
+      "type": "single_line_text_field",
+      "value": "Dye-sublimated"
+     },
+     "set_code": {
+      "type": "single_line_text_field",
+      "value": "workstation"
+     },
+     "fits": {
+      "type": "single_line_text_field",
+      "value": "65%, 75%, TKL and full size"
+     }
+    }
+   },
+   "created_at": "2026-09-12T09:00:00Z"
+  },
+  {
+   "handle": "graphite-keycaps",
+   "title": "Graphite keycap set",
+   "type": "Keycaps",
+   "tags": [
+    "keycaps",
+    "cherry profile",
+    "graphite"
+   ],
+   "description_html": "<p>Dark graphite alphas with bone legends, and the same orange accents. Easy on the eyes at night and hides wear for years.</p>",
+   "collections": [
+    "keycaps"
+   ],
+   "options": [
+    {
+     "name": "Kit",
+     "values": [
+      "Base kit (124 keys)",
+      "Base + numpad (146 keys)"
+     ]
+    }
+   ],
+   "price": 8900,
+   "adders": {
+    "Kit": {
+     "Base + numpad (146 keys)": 2000
+    }
+   },
+   "images": [
+    {
+     "name": "keycaps-graphite",
+     "alt": "Graphite keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "profile": {
+      "type": "single_line_text_field",
+      "value": "Cherry"
+     },
+     "material": {
+      "type": "single_line_text_field",
+      "value": "PBT, 1.5 mm walls"
+     },
+     "legends": {
+      "type": "single_line_text_field",
+      "value": "Dye-sublimated"
+     },
+     "set_code": {
+      "type": "single_line_text_field",
+      "value": "graphite"
+     },
+     "fits": {
+      "type": "single_line_text_field",
+      "value": "65%, 75%, TKL and full size"
+     }
+    }
+   },
+   "created_at": "2026-09-12T09:00:00Z"
+  },
+  {
+   "handle": "signal-keycaps",
+   "title": "Signal keycap set",
+   "type": "Keycaps",
+   "tags": [
+    "keycaps",
+    "cherry profile",
+    "orange"
+   ],
+   "description_html": "<p>Bone alphas with safety-orange modifiers. Loud on purpose: the board you find across the room.</p>",
+   "collections": [
+    "keycaps"
+   ],
+   "options": [
+    {
+     "name": "Kit",
+     "values": [
+      "Base kit (124 keys)",
+      "Base + numpad (146 keys)"
+     ]
+    }
+   ],
+   "price": 8900,
+   "adders": {
+    "Kit": {
+     "Base + numpad (146 keys)": 2000
+    }
+   },
+   "images": [
+    {
+     "name": "keycaps-signal",
+     "alt": "Signal keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "profile": {
+      "type": "single_line_text_field",
+      "value": "Cherry"
+     },
+     "material": {
+      "type": "single_line_text_field",
+      "value": "PBT, 1.5 mm walls"
+     },
+     "legends": {
+      "type": "single_line_text_field",
+      "value": "Dye-sublimated"
+     },
+     "set_code": {
+      "type": "single_line_text_field",
+      "value": "signal"
+     },
+     "fits": {
+      "type": "single_line_text_field",
+      "value": "65%, 75%, TKL and full size"
+     }
+    }
+   },
+   "created_at": "2026-09-26T09:00:00Z"
+  },
+  {
+   "handle": "sandstone-keycaps",
+   "title": "Sandstone keycap set",
+   "type": "Keycaps",
+   "tags": [
+    "keycaps",
+    "cherry profile",
+    "sand"
+   ],
+   "description_html": "<p>Sand alphas, clay modifiers and sage accents. A warm set for the Bone case, sold on its own.</p>",
+   "collections": [
+    "keycaps"
+   ],
+   "options": [
+    {
+     "name": "Kit",
+     "values": [
+      "Base kit (124 keys)",
+      "Base + numpad (146 keys)"
+     ]
+    }
+   ],
+   "price": 8900,
+   "adders": {
+    "Kit": {
+     "Base + numpad (146 keys)": 2000
+    }
+   },
+   "images": [
+    {
+     "name": "keycaps-sandstone",
+     "alt": "Sandstone keycap set: a fan of keycaps showing the alphas, modifiers and accent keys"
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "profile": {
+      "type": "single_line_text_field",
+      "value": "Cherry"
+     },
+     "material": {
+      "type": "single_line_text_field",
+      "value": "PBT, 1.5 mm walls"
+     },
+     "legends": {
+      "type": "single_line_text_field",
+      "value": "Dye-sublimated"
+     },
+     "set_code": {
+      "type": "single_line_text_field",
+      "value": "sandstone"
+     },
+     "fits": {
+      "type": "single_line_text_field",
+      "value": "65%, 75%, TKL and full size"
+     }
+    }
+   },
+   "created_at": "2026-11-20T09:00:00Z"
+  },
+  {
+   "handle": "ferrule-linear",
+   "title": "Ferrule Linear",
+   "type": "Switches",
+   "tags": [
+    "switches",
+    "linear"
+   ],
+   "description_html": "<p>A smooth linear with a long pole and factory lube. No bump, no click: the key moves at one even force from top to bottom.</p>",
+   "collections": [
+    "switches"
+   ],
+   "options": [
+    {
+     "name": "Pack",
+     "values": [
+      "35 switches",
+      "70 switches",
+      "110 switches"
+     ]
+    }
+   ],
+   "price": 2100,
+   "adders": {
+    "Pack": {
+     "70 switches": 1800,
+     "110 switches": 3800
+    }
+   },
+   "images": [
+    {
+     "name": "switch-ferrule-linear",
+     "alt": "Ferrule Linear switch: clear top housing, linear stem and spring"
+    }
+   ],
+   "model": {
+    "name": "switch-ferrule-linear",
+    "alt": "Rotatable 3D model of the Ferrule Linear switch",
+    "poster": "switch-ferrule-linear"
+   },
+   "metafields": {
+    "keeb": {
+     "switch_type": {
+      "type": "single_line_text_field",
+      "value": "Linear"
+     },
+     "travel_mm": {
+      "type": "number_decimal",
+      "value": "4.0"
+     },
+     "actuation_mm": {
+      "type": "number_decimal",
+      "value": "2.0"
+     },
+     "actuation_force_g": {
+      "type": "number_integer",
+      "value": 45
+     },
+     "bottom_out_g": {
+      "type": "number_integer",
+      "value": 62
+     },
+     "bump_mm": {
+      "type": "number_decimal",
+      "value": "0"
+     },
+     "sound_profile": {
+      "type": "single_line_text_field",
+      "value": "Low and smooth"
+     },
+     "pins": {
+      "type": "single_line_text_field",
+      "value": "5-pin, hot-swap ready"
+     },
+     "spring": {
+      "type": "single_line_text_field",
+      "value": "Gold-plated, single stage"
+     }
+    }
+   },
+   "created_at": "2026-09-01T09:00:00Z"
+  },
+  {
+   "handle": "detent-tactile",
+   "title": "Detent Tactile",
+   "type": "Switches",
+   "tags": [
+    "switches",
+    "tactile"
+   ],
+   "description_html": "<p>A rounded bump at the top of the press tells your finger the key has fired, then gets out of the way. Quiet enough for an office.</p>",
+   "collections": [
+    "switches"
+   ],
+   "options": [
+    {
+     "name": "Pack",
+     "values": [
+      "35 switches",
+      "70 switches",
+      "110 switches"
+     ]
+    }
+   ],
+   "price": 2100,
+   "adders": {
+    "Pack": {
+     "70 switches": 1800,
+     "110 switches": 3800
+    }
+   },
+   "images": [
+    {
+     "name": "switch-detent-tactile",
+     "alt": "Detent Tactile switch: clear top housing, tactile stem and spring"
+    }
+   ],
+   "model": {
+    "name": "switch-detent-tactile",
+    "alt": "Rotatable 3D model of the Detent Tactile switch",
+    "poster": "switch-detent-tactile"
+   },
+   "metafields": {
+    "keeb": {
+     "switch_type": {
+      "type": "single_line_text_field",
+      "value": "Tactile"
+     },
+     "travel_mm": {
+      "type": "number_decimal",
+      "value": "4.0"
+     },
+     "actuation_mm": {
+      "type": "number_decimal",
+      "value": "1.9"
+     },
+     "actuation_force_g": {
+      "type": "number_integer",
+      "value": 55
+     },
+     "bottom_out_g": {
+      "type": "number_integer",
+      "value": 67
+     },
+     "bump_mm": {
+      "type": "number_decimal",
+      "value": "1.2"
+     },
+     "sound_profile": {
+      "type": "single_line_text_field",
+      "value": "Muted thock"
+     },
+     "pins": {
+      "type": "single_line_text_field",
+      "value": "5-pin, hot-swap ready"
+     },
+     "spring": {
+      "type": "single_line_text_field",
+      "value": "Gold-plated, single stage"
+     }
+    }
+   },
+   "created_at": "2026-09-01T09:00:00Z"
+  },
+  {
+   "handle": "latch-clicky",
+   "title": "Latch Clicky",
+   "type": "Switches",
+   "tags": [
+    "switches",
+    "clicky"
+   ],
+   "description_html": "<p>A click jacket snaps at the actuation point, so you hear and feel every key press. For typists who want proof.</p>",
+   "collections": [
+    "switches"
+   ],
+   "options": [
+    {
+     "name": "Pack",
+     "values": [
+      "35 switches",
+      "70 switches",
+      "110 switches"
+     ]
+    }
+   ],
+   "price": 2100,
+   "adders": {
+    "Pack": {
+     "70 switches": 1800,
+     "110 switches": 3800
+    }
+   },
+   "images": [
+    {
+     "name": "switch-latch-clicky",
+     "alt": "Latch Clicky switch: clear top housing, clicky stem and spring"
+    }
+   ],
+   "model": {
+    "name": "switch-latch-clicky",
+    "alt": "Rotatable 3D model of the Latch Clicky switch",
+    "poster": "switch-latch-clicky"
+   },
+   "metafields": {
+    "keeb": {
+     "switch_type": {
+      "type": "single_line_text_field",
+      "value": "Clicky"
+     },
+     "travel_mm": {
+      "type": "number_decimal",
+      "value": "3.6"
+     },
+     "actuation_mm": {
+      "type": "number_decimal",
+      "value": "2.2"
+     },
+     "actuation_force_g": {
+      "type": "number_integer",
+      "value": 60
+     },
+     "bottom_out_g": {
+      "type": "number_integer",
+      "value": 70
+     },
+     "bump_mm": {
+      "type": "number_decimal",
+      "value": "1.6"
+     },
+     "sound_profile": {
+      "type": "single_line_text_field",
+      "value": "Crisp click"
+     },
+     "pins": {
+      "type": "single_line_text_field",
+      "value": "5-pin, hot-swap ready"
+     },
+     "spring": {
+      "type": "single_line_text_field",
+      "value": "Gold-plated, single stage"
+     }
+    }
+   },
+   "created_at": "2026-09-01T09:00:00Z"
+  },
+  {
+   "handle": "switch-tester-9",
+   "title": "Switch Tester 9",
+   "type": "Accessory",
+   "tags": [
+    "switches",
+    "tester"
+   ],
+   "description_html": "<p>Nine switches in a weighted base: three of each Ferrule, Detent and Latch, with keycaps fitted. Try them all before you pick a pack.</p>",
+   "collections": [
+    "switches",
+    "desk-and-tools"
+   ],
+   "price": 1900,
+   "images": [
+    {
+     "name": "switch-tester-9",
+     "alt": "Switch tester: a grey base with nine keycapped switches in three rows"
+    }
+   ],
+   "metafields": {
+    "keeb": {}
+   },
+   "created_at": "2026-09-05T09:00:00Z"
+  },
+  {
+   "handle": "gridline-deskmat",
+   "title": "Gridline Deskmat",
+   "type": "Accessory",
+   "tags": [
+    "deskmat"
+   ],
+   "description_html": "<p>A 900 × 400 mm mat printed with a 19.05 mm grid: one key unit. Stitched edges, rubber base, and enough room for a TKL and a mouse.</p>",
+   "collections": [
+    "desk-and-tools"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Warm Grey",
+      "Graphite"
+     ]
+    }
+   ],
+   "price": 3200,
+   "images": [
+    {
+     "name": "deskmat-warm-grey",
+     "alt": "Warm grey deskmat with a fine orange key-unit grid",
+     "match": {
+      "Colour": "Warm Grey"
+     }
+    },
+    {
+     "name": "deskmat-graphite",
+     "alt": "Graphite deskmat with a fine bone key-unit grid",
+     "match": {
+      "Colour": "Graphite"
+     }
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "material": {
+      "type": "single_line_text_field",
+      "value": "Micro-weave cloth, 4 mm rubber"
+     }
+    }
+   },
+   "created_at": "2026-10-20T09:00:00Z"
+  },
+  {
+   "handle": "coiled-link-cable",
+   "title": "Coiled Link Cable",
+   "type": "Accessory",
+   "tags": [
+    "cable"
+   ],
+   "description_html": "<p>USB-C to USB-C, 1.5 m with a 12 cm coil and a detachable link in the middle. Braided sleeve in two colours.</p>",
+   "collections": [
+    "desk-and-tools"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Signal Orange",
+      "Bone"
+     ]
+    }
+   ],
+   "price": 3900,
+   "images": [
+    {
+     "name": "cable-signal-orange",
+     "alt": "Orange coiled cable with a metal link connector",
+     "match": {
+      "Colour": "Signal Orange"
+     }
+    },
+    {
+     "name": "cable-bone",
+     "alt": "Bone coiled cable with a metal link connector",
+     "match": {
+      "Colour": "Bone"
+     }
+    }
+   ],
+   "metafields": {
+    "keeb": {
+     "connectivity": {
+      "type": "single_line_text_field",
+      "value": "USB-C to USB-C, 1.5 m"
+     }
+    }
+   },
+   "created_at": "2026-10-20T09:00:00Z"
+  },
+  {
+   "handle": "puller-pair",
+   "title": "Puller Pair",
+   "type": "Accessory",
+   "tags": [
+    "tools"
+   ],
+   "description_html": "<p>A wire keycap puller and a steel switch puller on one ring. The two tools you need to swap caps and switches without scratching anything.</p>",
+   "collections": [
+    "desk-and-tools"
+   ],
+   "price": 1200,
+   "images": [
+    {
+     "name": "puller-pair",
+     "alt": "Wire keycap puller and steel switch puller side by side"
+    }
+   ],
+   "metafields": {
+    "keeb": {}
+   },
+   "created_at": "2026-08-20T09:00:00Z"
+  },
+  {
+   "handle": "stabilizer-set",
+   "title": "Plate Stabilizer Set",
+   "type": "Accessory",
+   "tags": [
+    "tools",
+    "stabilizers"
+   ],
+   "description_html": "<p>Pre-lubed plate-mount stabilizers for one board: one 6.25u and four 2u. Clipped, so the space bar does not rattle.</p>",
+   "collections": [
+    "desk-and-tools"
+   ],
+   "price": 2400,
+   "compare_at_price": 2900,
+   "images": [
+    {
+     "name": "stabilizer-set",
+     "alt": "Five stabilizers with wires, laid out in a row"
+    }
+   ],
+   "metafields": {
+    "keeb": {}
+   },
+   "created_at": "2026-08-20T09:00:00Z"
+  }
+ ]
+}

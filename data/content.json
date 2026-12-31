@@ -1,0 +1,178 @@
+{
+ "menus": {
+  "main-menu": {
+   "title": "Main menu",
+   "links": [
+    {
+     "title": "Keyboards",
+     "url": "/collections/keyboards",
+     "links": [
+      {
+       "title": "All keyboards",
+       "url": "/collections/keyboards"
+      },
+      {
+       "title": "Datum 65",
+       "url": "/products/datum-65"
+      },
+      {
+       "title": "Vernier 75",
+       "url": "/products/vernier-75"
+      },
+      {
+       "title": "Caliper TKL",
+       "url": "/products/caliper-tkl"
+      }
+     ]
+    },
+    {
+     "title": "Keycaps",
+     "url": "/collections/keycaps",
+     "links": []
+    },
+    {
+     "title": "Switches",
+     "url": "/collections/switches",
+     "links": []
+    },
+    {
+     "title": "Desk and tools",
+     "url": "/collections/desk-and-tools",
+     "links": []
+    },
+    {
+     "title": "Build guide",
+     "url": "/pages/build-guide",
+     "links": []
+    },
+    {
+     "title": "Build notes",
+     "url": "/blogs/build-notes",
+     "links": []
+    }
+   ]
+  },
+  "footer-shop": {
+   "title": "Shop",
+   "links": [
+    {
+     "title": "Keyboards",
+     "url": "/collections/keyboards"
+    },
+    {
+     "title": "Keycaps",
+     "url": "/collections/keycaps"
+    },
+    {
+     "title": "Switches",
+     "url": "/collections/switches"
+    },
+    {
+     "title": "Desk and tools",
+     "url": "/collections/desk-and-tools"
+    },
+    {
+     "title": "All products",
+     "url": "/collections/all"
+    }
+   ]
+  },
+  "footer-help": {
+   "title": "Help",
+   "links": [
+    {
+     "title": "Build guide",
+     "url": "/pages/build-guide"
+    },
+    {
+     "title": "Shipping and returns",
+     "url": "/pages/shipping"
+    },
+    {
+     "title": "About Tilde Works",
+     "url": "/pages/about"
+    },
+    {
+     "title": "Contact",
+     "url": "/pages/contact"
+    }
+   ]
+  }
+ },
+ "pages": [
+  {
+   "handle": "about",
+   "title": "About Tilde Works",
+   "template_suffix": "",
+   "content_html": "<p>Tilde Works is a demo keyboard maker: three boards, four keycap sets, three switches and the tools to put them together. Every board uses the same parts in the same order, so what you learn on one carries to the next.</p><p>The look is borrowed from office equipment of the early 1980s: warm grey cases, bone keycaps and one orange key to find your place.</p><p>This store exists to show the Actuate Shopify theme. The products, names and pictures are made up; the photos are renders of the same 3D models you can turn on each product page. Nothing here is for sale.</p>"
+  },
+  {
+   "handle": "shipping",
+   "title": "Shipping and returns",
+   "template_suffix": "",
+   "content_html": "<p>In a real store this page holds the shipping rates, delivery times and the returns policy. Tilde Works is a demo, so no orders are shipped.</p><p>Boards ship assembled with the switches you chose fitted. Keycap sets and switch packs ship in trays, so nothing rattles in transit.</p>"
+  },
+  {
+   "handle": "contact",
+   "title": "Contact",
+   "template_suffix": "contact",
+   "content_html": "<p>Questions about a build, a switch or an order? Send a message and we will reply within one working day.</p>"
+  },
+  {
+   "handle": "build-guide",
+   "title": "Build guide",
+   "template_suffix": "build-guide",
+   "content_html": "<p>How a Tilde Works board goes together, from the bare case to the last keycap. You need a switch puller, a keycap puller and ten minutes.</p>"
+  },
+  {
+   "handle": "demo-checkout",
+   "title": "Checkout is off in this demo",
+   "template_suffix": "",
+   "content_html": "<p>This store shows the Actuate theme, so there is no checkout and nothing is charged. On a real Shopify store the button goes to Shopify's own checkout.</p><p>Your cart is still here: go back to it, or keep browsing.</p>"
+  }
+ ],
+ "blogs": {
+  "build-notes": {
+   "title": "Build notes",
+   "articles": [
+    {
+     "handle": "gasket-or-leaf-spring",
+     "title": "Gasket or leaf spring: what the mount changes",
+     "published_at": "2026-12-12T09:00:00Z",
+     "author": "Tilde Works",
+     "tags": [
+      "Mounts",
+      "Sound"
+     ],
+     "image": "datum-65-exploded",
+     "excerpt": "The plate has to sit on something. What it sits on decides how soft the board feels and how it sounds.",
+     "content_html": "<p>Every keyboard has a plate: the sheet the switches clip into. The plate has to be held by the case somehow, and that choice, the mount, changes the feel more than most people expect.</p><h2>Gasket mount</h2><p>The Datum 65 and Vernier 75 hold the plate between strips of foam or silicone. Nothing metal touches the plate, so each press flexes a little and the sound is rounder and lower.</p><h2>Leaf-spring mount</h2><p>The Caliper TKL hangs its brass plate on thin spring tabs. The tabs give a little at the edges and almost nothing in the middle, so the board feels firm and even, and the bottom-out is sharp.</p><p>Neither is better. Pick the gasket boards if you type for hours; pick the Caliper if you like to hear each key land.</p>"
+    },
+    {
+     "handle": "linear-tactile-clicky",
+     "title": "Linear, tactile, clicky: reading a force curve",
+     "published_at": "2026-12-02T09:00:00Z",
+     "author": "Tilde Works",
+     "tags": [
+      "Switches"
+     ],
+     "image": "switch-detent-tactile",
+     "excerpt": "Each switch page shows a small graph. Here is how to read it in under a minute.",
+     "content_html": "<p>A force curve plots how hard you push (grams) against how far the key has gone (millimetres). The line starts at the spring's resting force and climbs as the spring compresses.</p><h2>Linear</h2><p>The Ferrule line is straight: the force rises evenly from 45 g to 62 g and nothing interrupts it.</p><h2>Tactile</h2><p>The Detent line has a hill near the top. Your finger feels the hill as a bump, and the switch fires just after it.</p><h2>Clicky</h2><p>The Latch line has a sharp peak and drop. The drop is the click jacket snapping, which is also the sound.</p>"
+    },
+    {
+     "handle": "why-19-05-mm",
+     "title": "Why every key is 19.05 mm apart",
+     "published_at": "2026-11-20T09:00:00Z",
+     "author": "Tilde Works",
+     "tags": [
+      "Layouts"
+     ],
+     "image": "deskmat-warm-grey",
+     "excerpt": "Three quarters of an inch. The spacing that every keyboard since the typewriter has agreed on.",
+     "content_html": "<p>Measure from the centre of one key to the centre of the next and you get 19.05 mm, three quarters of an inch. Keyboard makers call it one unit, or 1u.</p><p>Every other size is a multiple: Shift is 2.25u, the space bar 6.25u. Because the unit never changes, any keycap set that has the right sizes fits any board, which is why our four sets fit all three boards.</p><p>The Gridline Deskmat is printed at exactly 1u, so a board sits on it like it was drawn there.</p>"
+    }
+   ]
+  }
+ }
+}
