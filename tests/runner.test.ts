@@ -19,6 +19,14 @@ describe('rendering the theme', () => {
     expect(html).toContain('rel="preload" as="image"');
   });
 
+  it('prints the 3D model viewer with a poster URL, like model_viewer_tag on Shopify', async () => {
+    const html = await (await get('/products/datum-65')).text();
+    const tag = html.match(/<model-viewer [^>]*>/)?.[0] ?? '';
+    expect(tag).toContain('src="/cdn/shop/3d/datum-65.glb"');
+    expect(tag).toMatch(/poster="[^"]+\.(png|webp|jpg)[^"]*"/);
+    expect(tag).not.toContain('[object Object]');
+  });
+
   it('renders a board with the selected variant, its spec sheet and JSON-LD', async () => {
     const graphite = variantOf('datum-65', 'Graphite', 'Tactile', 'Signal');
     const html = await (await get(`/products/datum-65?variant=${graphite.id}`)).text();

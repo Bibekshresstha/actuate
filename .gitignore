@@ -27,3 +27,4 @@ public/actuate-theme.zip
 store-theme/
 .studio/
 media/.cache/
+.vercel

@@ -356,7 +356,7 @@ export function registerShopifyFilters(engine: Liquid, environment: ShimEnvironm
       'camera-controls': 'true',
       'data-shopify-feature': '1.12',
       alt: input.alt,
-      poster: String(poster),
+      poster: poster instanceof ImageUrlDrop ? poster.url : String(poster),
     };
     for (const [key, value] of Object.entries(named)) {
       if (key === 'image_size') continue;

@@ -150,6 +150,9 @@ class ProductModel extends HTMLElement {
     const ready = (errors) => {
       if (errors || !viewer) return;
       if (window.Shopify?.ModelViewerUI) this.ui = new window.Shopify.ModelViewerUI(viewer);
+      /* The button click is the request for the model, so skip model-viewer's own
+         poster step (reveal="interaction" otherwise waits for a second click). */
+      viewer.dismissPoster?.();
       viewer.focus?.();
     };
     if (window.Shopify?.loadFeatures) {
