@@ -572,3 +572,34 @@ test('two variants of one product get controls with different names', async ({ p
     })
     .toEqual(expect.arrayContaining([`${first.title} x1`, `${second.title} x2`]));
 });
+
+/** Holds cart-items.js for 2 s, as on a slow phone connection. */
+async function slowCartScript(page: Page) {
+  await page.route(/\/cart-items\.js(\?|$)/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue().catch(() => undefined);
+  });
+}
+
+test('+ tapped at once in the drawer that Add to cart opened counts, with the cart script still on its way', async ({ page }) => {
+  await slowCartScript(page);
+  await page.goto('/products/puller-pair');
+  await page.locator('.product__info product-form').getByRole('button', { name: 'Add to cart' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Your cart' });
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  await expect.poll(() => serverCart(page), { timeout: 10_000 }).toEqual(['Puller Pair x2']);
+  await expect(page.locator('.header .cart-count')).toHaveText('2');
+});
+
+test('+ tapped at once on the cart page counts, with the cart script still on its way', async ({ page }) => {
+  const product = (await (await page.request.get('/products/puller-pair.js')).json()) as { variants: Array<{ id: number }> };
+  await page.request.post('/cart/add.js', { data: { id: product.variants[0].id, quantity: 1 } });
+  await slowCartScript(page);
+  await page.goto('/cart');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect(main.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  await expect.poll(() => serverCart(page), { timeout: 10_000 }).toEqual(['Puller Pair x2']);
+  await expect(page.locator('.header .cart-count')).toHaveText('2');
+});
