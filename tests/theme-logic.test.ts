@@ -103,3 +103,12 @@ describe('actuation easing', () => {
     for (const t of [0.1, 0.2, 0.3]) expect(actuate(t)).toBeLessThan(backOut(t));
   });
 });
+
+describe('locale strings', () => {
+  it('never hard-code a currency: prices come from the money filters in the store currency', async () => {
+    // A store in another currency (the Tilde Works dev store sells in NPR) printed "$0" from this file.
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(new URL('../theme/locales/en.default.json', import.meta.url), 'utf8');
+    expect(text.match(/[$€£¥₹]\s?\d/g)).toBeNull();
+  });
+});
