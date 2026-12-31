@@ -30,7 +30,7 @@ async function choose(page: Page, option: string, value: string) {
 function threeRequests(page: Page) {
   const urls: string[] = [];
   page.on('request', (request) => {
-    if (/actuate-3d\.js|\.glb(\?|$)/.test(request.url())) urls.push(request.url());
+    if (/actuate-3d\.js|three\.min\.js|\.glb(\?|$)/.test(request.url())) urls.push(request.url());
   });
   return urls;
 }
@@ -195,6 +195,7 @@ test('with WebGL the board mounts in 3D once someone interacts, and follows the 
   await expect(stage).toHaveClass(/is-live/, { timeout: 15_000 });
   await expect(stage.locator('canvas')).toHaveCount(1);
   expect(loaded.some((url) => url.includes('actuate-3d.js'))).toBe(true);
+  expect(loaded.some((url) => url.includes('three.min.js'))).toBe(true);
   await choose(page, 'Case finish', 'Graphite');
   await expect(stage).toHaveClass(/is-live/);
 });

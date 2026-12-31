@@ -32,68 +32,7 @@
     {%- endif %}
     {% render 'meta-tags' %}
 
-    {%- liquid
-      assign display_font = settings.type_display_font
-      assign display_bold = display_font | font_modify: 'weight', 'bolder'
-      assign display_italic = display_font | font_modify: 'style', 'italic'
-      assign display_bold_italic = display_bold | font_modify: 'style', 'italic'
-      assign body_font = settings.type_body_font
-      assign body_bold = body_font | font_modify: 'weight', 'bold'
-      assign body_italic = body_font | font_modify: 'style', 'italic'
-      assign body_bold_italic = body_bold | font_modify: 'style', 'italic'
-      assign mono_font = settings.type_mono_font
-      assign mono_bold = mono_font | font_modify: 'weight', 'bold'
-    -%}
-    {%- unless display_font.system? -%}
-      {{ display_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: true }}
-    {%- endunless -%}
-    {%- unless mono_font.system? or mono_font.family == display_font.family -%}
-      {{ mono_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: true }}
-    {%- endunless -%}
-
-    {% style %}
-      {{ display_font | font_face: font_display: 'swap' }}
-      {{ display_bold | font_face: font_display: 'swap' }}
-      {{ display_italic | font_face: font_display: 'swap' }}
-      {{ display_bold_italic | font_face: font_display: 'swap' }}
-      {{ body_font | font_face: font_display: 'swap' }}
-      {{ body_bold | font_face: font_display: 'swap' }}
-      {{ body_italic | font_face: font_display: 'swap' }}
-      {{ body_bold_italic | font_face: font_display: 'swap' }}
-      {{ mono_font | font_face: font_display: 'swap' }}
-      {{ mono_bold | font_face: font_display: 'swap' }}
-
-      :root {
-        --font-display: {{ display_font.family }}, {{ display_font.fallback_families }};
-        --font-display-family: {{ display_font.family }};
-        --font-display-weight: {{ display_font.weight | at_least: 500 }};
-        --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
-        --font-body-weight: {{ body_font.weight }};
-        --font-mono: {{ mono_font.family }}, {{ mono_font.fallback_families }};
-        --display-scale: {{ settings.display_scale | divided_by: 100.0 }};
-        --page-width: {{ settings.page_width }}px;
-        {%- case settings.button_shape -%}
-          {%- when 'square' -%}--radius-button: 0;
-          {%- when 'round' -%}--radius-button: 6px;
-          {%- else -%}--radius-button: 2px;
-        {%- endcase %}
-      }
-
-      {% for scheme in settings.color_schemes -%}
-        {%- assign s = scheme.settings -%}
-        .color-{{ scheme.id }}{% if forloop.first %}, :root{% endif %} {
-          --color-bg: {{ s.background }};
-          --color-surface: {{ s.surface }};
-          --color-text: {{ s.text }};
-          --color-text-rgb: {{ s.text.red }} {{ s.text.green }} {{ s.text.blue }};
-          --color-muted: {{ s.muted }};
-          --color-accent: {{ s.accent }};
-          --color-on-accent: {{ s.on_accent }};
-          --color-accent-text: {{ s.accent_text }};
-          --color-rule: {{ s.rule }};
-        }
-      {% endfor %}
-    {% endstyle %}
+    {% render 'theme-styles' %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
 
@@ -102,7 +41,8 @@
         "imports": {
           "@theme/global": "{{ 'global.js' | asset_url }}",
           "@theme/price-scale": "{{ 'price-scale.js' | asset_url }}",
-          "@theme/keeb": "{{ 'keeb.js' | asset_url }}"
+          "@theme/keeb": "{{ 'keeb.js' | asset_url }}",
+          "@theme/three": "{{ 'three.min.js' | asset_url }}"
         }
       }
     </script>

@@ -45,7 +45,9 @@ function firstInput() {
 
 let bundle;
 function loadThree() {
-  bundle ??= import(window.theme.three.url).catch((error) => {
+  // The scenes import three.js (a separate, minified third-party file) by its import-map name;
+  // asking for both at once fetches them in parallel instead of one after the other.
+  bundle ??= Promise.all([import('@theme/three'), import(window.theme.three.url)]).then(([, scenes]) => scenes).catch((error) => {
     bundle = undefined;
     throw error;
   });

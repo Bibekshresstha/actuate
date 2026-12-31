@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'public', 'src/generated', 'test-results', 'playwright-report', '.verify', 'coverage', 'store-theme', '.studio', 'theme/assets/actuate-3d.js'] },
+  { ignores: ['node_modules', 'public', 'src/generated', 'test-results', 'playwright-report', '.verify', 'coverage', 'store-theme', '.studio', 'theme/assets/actuate-3d.js', 'theme/assets/three.min.js'] },
   js.configs.recommended,
   {
     files: ['**/*.ts'],
