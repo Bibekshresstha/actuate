@@ -12,7 +12,7 @@ The demo is the real `theme/` folder rendered outside Shopify by a small Liquid 
 
 ## What it is
 
-- A complete theme: `layout/`, JSON templates for every storefront page, a `gift_card.liquid` page with the code, a QR code and Apple Wallet, header and footer section groups, 33 sections (including Custom Liquid), 26 snippets, `en.default.json` plus schema translations, four colour schemes and three font settings from Shopify's font library.
+- A complete theme: `layout/`, JSON templates for every storefront page, a `gift_card.liquid` page with the code, a QR code and Apple Wallet, header and footer section groups, 34 sections (including Featured product and Custom Liquid), 26 snippets, `en.default.json` plus schema translations, four colour schemes and three font settings from Shopify's font library.
 - Keyboard data comes from product metafields in the `keeb` namespace (layout, key count, mount, plate, case, weight, typing angle, connectivity, hot-swap; keycap profile and material; switch type, travel, actuation point and force, bottom-out force, bump position, sound profile). Every section falls back cleanly when a product has none, so desk mats, cables and tools look right too.
 - Real 3D, and only where it helps. Every board, keycap set and switch is a procedural model written in TypeScript (`src/three/`). The same code renders the product photos, so the poster a shopper sees first and the live scene behind it are the same camera and the same look.
 - Real OS 2.0 patterns: Section Rendering API for the cart drawer, the header count and the filters; `{% form 'product' %}`; `collection.filters` with Shopify filter URLs; predictive search through `/search/suggest`; `selected_or_first_available_variant`; product recommendations; `model_viewer_tag` and Shopify XR for 3D product media and AR.
@@ -32,6 +32,7 @@ The demo is the real `theme/` folder rendered outside Shopify by a small Liquid 
 | Keycap profiles | Cherry, SA and XDA side views row by row |
 | Build guide | Numbered steps; the step on screen lights its layer on the board |
 | Product information | Gallery with 3D model media ("Rotate in 3D", "View in your space" where AR works), option swatches, accelerated checkout buttons, spec sheet from metafields, pairs-with products, app and Custom Liquid blocks, sticky add bar |
+| Featured product | One product anywhere on the store: its photo padded on a plate, the 3D model beside it ("Rotate in 3D", AR where it works), price, option swatches that also work without JavaScript, the buy buttons with accelerated checkout, app and Custom Liquid blocks |
 | Product grid and search results | Filters (availability, price slider, layout, switch type, product type), sort, grid/list, chips, pagination, all without reloads, on collections and on search |
 | Cart drawer, cart page | Free-shipping progress, cart note, quantity steppers, "small things people add"; accelerated checkout on the cart page |
 | Predictive search | Combobox with keyboard navigation: suggestions, products, pages and articles |

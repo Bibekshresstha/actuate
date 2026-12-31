@@ -1249,6 +1249,58 @@
       "presets": {
         "name": "Custom Liquid"
       }
+    },
+    "featured_product": {
+      "name": "Featured product",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "product": {
+          "label": "Product",
+          "info": "Shows the product's photos, its 3D model when it has one, its options and the buy buttons."
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to drop the section head; the product title then becomes the heading."
+        },
+        "text": {
+          "label": "Text"
+        },
+        "link_label": {
+          "label": "Product link label"
+        },
+        "show_dynamic_checkout": {
+          "label": "Show dynamic checkout buttons",
+          "info": "Shows the payment methods the shop offers, such as Shop Pay or Apple Pay, as quick checkout buttons."
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": {
+              "label": "Liquid code",
+              "info": "Add app snippets or other code to make advanced changes."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Featured product"
+      }
     }
   }
 }

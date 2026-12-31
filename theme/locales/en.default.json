@@ -123,6 +123,9 @@
     "configurator": {
       "empty": "Pick a board in the theme editor to show the configurator."
     },
+    "featured_product": {
+      "empty": "Pick a product in the theme editor to feature it here."
+    },
     "type_test": {
       "switch_legend": "Switch",
       "linear": "Linear",

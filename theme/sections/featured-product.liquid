@@ -1,0 +1,265 @@
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{{ 'section-featured-product.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign featured = section.settings.product
+  assign form_id = 'FeaturedForm-' | append: section.id
+  assign has_head = false
+  if section.settings.heading != blank
+    assign has_head = true
+  endif
+  if featured
+    assign current_variant = featured.selected_or_first_available_variant
+    assign poster_media = current_variant.featured_media | default: featured.featured_media
+    assign poster = poster_media.preview_image
+    assign models = featured.media | where: 'media_type', 'model'
+    assign first_model = models | first
+
+    # One tile sits beside the photo: the 3D model when there is one, otherwise the first
+    # video or photo that is not a variant's (those show through the photo as options change).
+    assign side_media = first_model
+    unless side_media
+      assign variant_media = ','
+      for variant in featured.variants
+        if variant.featured_media
+          assign variant_media = variant_media | append: variant.featured_media.id | append: ','
+        endif
+      endfor
+      for media in featured.media
+        assign key = ',' | append: media.id | append: ','
+        if media.media_type == 'image' and variant_media contains key
+          continue
+        endif
+        if media.id == poster_media.id
+          continue
+        endif
+        assign side_media = media
+        break
+      endfor
+    endunless
+  endif
+-%}
+<div class="section featured-product color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width">
+    {%- if has_head -%}
+      {%- render 'section-head',
+        meta: section.settings.meta,
+        heading: section.settings.heading,
+        text: section.settings.text,
+        link_label: section.settings.link_label,
+        link_url: featured.url
+      -%}
+    {%- endif -%}
+    {%- if featured -%}
+      <div class="featured-product__grid">
+        <div class="featured-product__media">
+          <div class="featured-product__gallery{% if side_media %} has-view{% endif %}">
+            <div class="media featured-product__poster">
+              {%- if poster -%}
+                {{
+                  poster
+                  | image_url: width: 1600
+                  | image_tag:
+                    class: 'variant-poster',
+                    sizes: '(min-width: 990px) 34vw, (min-width: 750px) 56vw, 85vw',
+                    widths: '352, 540, 720, 960, 1200, 1600',
+                    loading: 'lazy',
+                    alt: poster.alt
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+              {%- endif -%}
+            </div>
+            {%- if side_media -%}
+              <div class="featured-product__view">
+                {%- case side_media.media_type -%}
+                  {%- when 'model' -%}
+                    <product-model class="product-model media">
+                      <div class="product-model__slot" data-model-slot>
+                        {{
+                          side_media.preview_image
+                          | image_url: width: 1200
+                          | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 23vw, (min-width: 750px) 37vw, 85vw', widths: '352, 540, 720, 960, 1200', alt: side_media.alt
+                        }}
+                      </div>
+                      <button type="button" class="button button--secondary button--small product-model__load" data-model-load>
+                        {% render 'icon', name: 'cube' %}{{ 'products.product.view_3d' | t }}
+                        <span class="visually-hidden">: {{ side_media.alt | escape }}</span>
+                      </button>
+                      <template>{{ side_media | model_viewer_tag: image_size: '1024x', reveal: 'interaction', toggleable: true }}</template>
+                    </product-model>
+                  {%- when 'image' -%}
+                    <figure class="media">
+                      {{
+                        side_media.preview_image
+                        | image_url: width: 1200
+                        | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 23vw, (min-width: 750px) 37vw, 85vw', widths: '352, 540, 720, 960, 1200', alt: side_media.alt
+                      }}
+                    </figure>
+                  {%- else -%}
+                    <figure class="media">{{ side_media | media_tag: image_size: '1200x' }}</figure>
+                {%- endcase -%}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if first_model -%}
+            <button
+              type="button"
+              class="button button--secondary button--small featured-product__ar"
+              data-shopify-xr
+              data-shopify-model3d-id="{{ first_model.id }}"
+              data-shopify-title="{{ featured.title | escape }}"
+              data-shopify-xr-hidden
+            >
+              {% render 'icon', name: 'ar' %}{{ 'products.product.view_ar' | t }}
+            </button>
+          {%- endif -%}
+        </div>
+
+        <div class="featured-product__info">
+          <div class="product__title-block">
+            <p class="eyebrow">
+              {%- if featured.metafields.keeb.layout != blank -%}
+                {{ featured.metafields.keeb.layout.value }} / {{ featured.metafields.keeb.mount.value }}
+              {%- else -%}
+                {{ featured.type }}
+              {%- endif -%}
+            </p>
+            {%- if has_head -%}
+              <h3 class="featured-product__title"><a href="{{ featured.url }}" class="link--quiet">{{ featured.title }}</a></h3>
+            {%- else -%}
+              <h2 class="featured-product__title"><a href="{{ featured.url }}" class="link--quiet">{{ featured.title }}</a></h2>
+            {%- endif -%}
+            <div class="product__price" data-product-price>{% render 'price', product: featured, variant: current_variant, class: 'price--large' %}</div>
+          </div>
+          {%- render 'product-options', product: featured, variant: current_variant, section_id: section.id -%}
+          {%- render 'buy-form',
+            product: featured,
+            variant: current_variant,
+            form_id: form_id,
+            section_id: section.id,
+            show_dynamic_checkout: section.settings.show_dynamic_checkout
+          -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+              {%- when 'custom_liquid' -%}
+                <div class="product__custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+      {%- if models.size > 0 -%}
+        <script type="application/json" data-product-models>{{ models | json }}</script>
+      {%- endif -%}
+      <script src="{{ 'product.js' | asset_url }}" type="module"></script>
+    {%- else -%}
+      <div class="featured-product__grid">
+        <div class="media featured-product__poster">{{ 'product-1' | placeholder_svg_tag: 'placeholder' }}</div>
+        <div class="featured-product__info">
+          <p class="muted">{{ 'sections.featured_product.empty' | t }}</p>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.featured_product.name",
+  "tag": "section",
+  "class": "section-featured-product",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.featured_product.settings.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.featured_product.settings.product.label",
+      "info": "t:sections.featured_product.settings.product.info"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.featured_product.settings.meta.label",
+      "default": "Featured"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.featured_product.settings.heading.label",
+      "info": "t:sections.featured_product.settings.heading.info",
+      "default": "Up close"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.featured_product.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.featured_product.settings.link_label.label",
+      "default": "Full details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:sections.featured_product.settings.show_dynamic_checkout.label",
+      "info": "t:sections.featured_product.settings.show_dynamic_checkout.info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured_product.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.featured_product.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.featured_product.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured_product.presets.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.featured_product.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

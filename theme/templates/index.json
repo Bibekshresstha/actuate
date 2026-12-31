@@ -247,10 +247,22 @@
         "selected": 2
       }
     },
+    "featured": {
+      "type": "featured-product",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "product": "vernier-75",
+        "meta": "08 / Featured board",
+        "heading": "Vernier 75, up close",
+        "text": "<p>The 75% that keeps the function row. Turn it in 3D, pick a finish, add it to the cart.</p>",
+        "link_label": "Full details",
+        "show_dynamic_checkout": true
+      }
+    },
     "compare": {
       "type": "spec-compare",
       "settings": {
-        "meta": "08 / Compare",
+        "meta": "09 / Compare",
         "heading": "Three boards, side by side",
         "products": [
           "datum-65",
@@ -297,14 +309,14 @@
         "profile-3"
       ],
       "settings": {
-        "meta": "09 / Keycap profiles",
+        "meta": "10 / Keycap profiles",
         "heading": "Same keys, different shapes"
       }
     },
     "parts": {
       "type": "featured-collection",
       "settings": {
-        "meta": "10 / Keycaps",
+        "meta": "11 / Keycaps",
         "heading": "Keycap sets for every board",
         "collection": "keycaps",
         "products_to_show": 4,
@@ -350,7 +362,7 @@
         "review-3"
       ],
       "settings": {
-        "meta": "11 / Reviews",
+        "meta": "12 / Reviews",
         "heading": "From people who built one",
         "demo_note": true
       }
@@ -402,7 +414,7 @@
         "question-5"
       ],
       "settings": {
-        "meta": "12 / Questions",
+        "meta": "13 / Questions",
         "heading": "Before you build"
       }
     }
@@ -415,6 +427,7 @@
     "cutaway",
     "sound",
     "layouts",
+    "featured",
     "compare",
     "profiles",
     "parts",

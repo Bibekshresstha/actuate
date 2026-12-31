@@ -145,15 +145,25 @@ class ProductModel extends HTMLElement {
     if (!template || !slot || this.loaded) return;
     this.loaded = true;
     slot.replaceChildren(template.content.cloneNode(true));
+    /* The pressed button hides now, so the tile holds the keyboard focus while the model
+       loads; once it shows, focus moves to model-viewer's own control in its shadow root,
+       where the arrow keys turn the model. Focus the person moved elsewhere stays put. */
+    const hadFocus = this.contains(document.activeElement);
+    this.tabIndex = -1;
+    if (hadFocus) this.focus({ preventScroll: true });
     this.classList.add('is-loaded');
     const viewer = slot.querySelector('model-viewer');
+    const focusModel = () => {
+      if (document.activeElement !== this) return;
+      viewer.shadowRoot?.querySelector('.userInput')?.focus({ preventScroll: true });
+    };
+    viewer?.addEventListener('poster-dismissed', focusModel, { once: true });
     const ready = (errors) => {
       if (errors || !viewer) return;
       if (window.Shopify?.ModelViewerUI) this.ui = new window.Shopify.ModelViewerUI(viewer);
       /* The button click is the request for the model, so skip model-viewer's own
          poster step (reveal="interaction" otherwise waits for a second click). */
       viewer.dismissPoster?.();
-      viewer.focus?.();
     };
     if (window.Shopify?.loadFeatures) {
       window.Shopify.loadFeatures([{ name: 'model-viewer-ui', version: '1.0', onLoad: ready }]);

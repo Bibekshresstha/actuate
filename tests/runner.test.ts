@@ -10,7 +10,7 @@ describe('rendering the theme', () => {
     expect(html).toContain('Theme demo rendered outside Shopify');
     expect(html).toContain('https://github.com/Bibekshresstha/actuate');
     expect(html).toContain('Actuate is a Shopify theme by <a href="https://sthbibek.com.np">Bibek Shrestha</a>');
-    for (const section of ['hero-exploded', 'configurator', 'type-test', 'switch-cutaway', 'sound-test', 'layout-picker', 'spec-compare', 'keycap-profiles', 'reviews', 'faq']) {
+    for (const section of ['hero-exploded', 'configurator', 'type-test', 'switch-cutaway', 'sound-test', 'layout-picker', 'featured-product', 'spec-compare', 'keycap-profiles', 'reviews', 'faq']) {
       expect(html, section).toContain(`section-${section}.css`);
     }
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
@@ -25,6 +25,24 @@ describe('rendering the theme', () => {
     expect(tag).toContain('src="/cdn/shop/3d/datum-65.glb"');
     expect(tag).toMatch(/poster="[^"]+\.(png|webp|jpg)[^"]*"/);
     expect(tag).not.toContain('[object Object]');
+  });
+
+  it('renders the featured product on the home page with its 3D model, options and buy form', async () => {
+    const html = await (await get('/')).text();
+    const start = html.indexOf('class="shopify-section section-featured-product"');
+    expect(start).toBeGreaterThan(-1);
+    const section = html.slice(start, html.indexOf('</section>', start));
+    const tag = section.match(/<model-viewer [^>]*>/)?.[0] ?? '';
+    expect(tag).toContain('src="/cdn/shop/3d/vernier-75.glb"');
+    expect(tag).toMatch(/poster="[^"]+\.(png|webp|jpg)[^"]*"/);
+    expect(tag).not.toContain('[object Object]');
+    expect(section).toContain('data-model-load');
+    expect(section).toMatch(/<img [^>]*class="variant-poster"/);
+    // Without JavaScript each option group posts the chosen variant to the product page.
+    expect(section.match(/<form class="options__group" action="\/products\/vernier-75" method="get">/g)).toHaveLength(3);
+    expect(section.match(/<input[^>]*name="variant"[^>]*checked/g)).toHaveLength(3);
+    expect(section).toContain('action="/cart/add"');
+    expect(section).toContain('product__dynamic-checkout');
   });
 
   it('renders a board with the selected variant, its spec sheet and JSON-LD', async () => {
