@@ -17,6 +17,14 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // Engine checks: tests tagged @engines also run in WebKit (iPhone) and Firefox, locally
+    // (CI installs Chromium only).
+    ...(process.env.CI
+      ? []
+      : [
+          { name: 'iphone-webkit', use: { ...devices['iPhone 13'] }, grep: /@engines/ },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1366, height: 800 } }, grep: /@engines/ },
+        ]),
   ],
   webServer: remote
     ? undefined

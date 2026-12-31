@@ -75,6 +75,27 @@
           cartError: {{ 'cart.general.error' | t | json }}
         }
       };
+      {%- comment -%}
+        Cart taps before global.js runs (a slow network; Firefox may run modules after the first taps):
+        + − and typed amounts show at once and go into this tab's pending cart, and global.js hands
+        them to the cart queue. Remove is a link, so it works on its own.
+      {%- endcomment %}
+      (function (taps, kept) {
+        function tap(e) {
+          var step = e.target.closest && e.target.closest('cart-items [data-step]'), input = step ? step.parentElement.querySelector('[data-line-key]') : e.target, q;
+          if (taps.off || !input || !input.matches || !input.matches('cart-items input[data-line-key]') || (!step && e.type == 'click')) return;
+          input.value = q = Math.min(99, Math.max(0, Math.floor(+input.value + (step ? +step.dataset.step : 0)) || 0));
+          taps.push([input.dataset.lineKey, q]);
+          try {
+            kept = JSON.parse(sessionStorage.getItem('actuate:cart-pending')) || {};
+            kept = (Date.now() - kept.at < 15000 && kept.updates) || {};
+            kept[input.dataset.lineKey] = q;
+            sessionStorage.setItem('actuate:cart-pending', JSON.stringify({ at: Date.now(), updates: kept }));
+          } catch (x) {}
+        }
+        addEventListener('click', tap);
+        addEventListener('change', tap);
+      })((window.earlyCartTaps = []));
     </script>
     <script src="{{ 'global.js' | asset_url }}" type="module"></script>
 

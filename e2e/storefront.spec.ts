@@ -545,7 +545,7 @@ test('a change that got no answer is kept: a reload after the error still applie
   await expect(page.locator('.header .cart-count')).toHaveText('4');
 });
 
-test('taps in the drawer before its script has loaded all count (slow network)', async ({ page }) => {
+test('taps in the drawer before its script has loaded all count (slow network) @engines', async ({ page }) => {
   // cart-items.js arrives 2 s after the drawer opens, as on a slow phone connection.
   await page.route(/\/cart-items\.js(\?|$)/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -626,7 +626,76 @@ async function slowCartScript(page: Page) {
   });
 }
 
-test('+ tapped at once in the drawer that Add to cart opened counts, with the cart script still on its way', async ({ page }) => {
+/** Holds a theme script back 2 s, as on a slow phone connection. */
+async function lateScript(page: Page, name: 'global' | 'cart-items') {
+  await page.route(new RegExp(`/${name}\\.js(\\?|$)`), async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue().catch(() => undefined);
+  });
+}
+
+async function cartWithTwoPullers(page: Page) {
+  const product = (await (await page.request.get('/products/puller-pair.js')).json()) as { variants: Array<{ id: number }> };
+  await page.request.post('/cart/add.js', { data: { id: product.variants[0].id, quantity: 2 } });
+}
+
+type Scope = ReturnType<Page['getByRole']>;
+const earlyActs = [
+  ['+', (scope: Scope) => scope.getByRole('button', { name: 'One more Puller Pair' }).click(), 3],
+  ['−', (scope: Scope) => scope.getByRole('button', { name: 'One fewer Puller Pair' }).click(), 1],
+  [
+    'a typed amount',
+    async (scope: Scope) => {
+      const box = scope.getByRole('spinbutton', { name: /Quantity of Puller Pair/ });
+      await box.fill('4');
+      await box.press('Tab');
+    },
+    4,
+  ],
+] as const;
+
+for (const late of ['global', 'cart-items'] as const) {
+  for (const [how, act, quantity] of earlyActs) {
+    test(`on the cart page, ${how} before ${late}.js has run counts @engines`, async ({ page }) => {
+      await cartWithTwoPullers(page);
+      await lateScript(page, late);
+      await page.goto('/cart', { waitUntil: 'commit' });
+      const main = page.getByRole('main');
+      await act(main);
+      await expect(main.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue(String(quantity));
+      await expect.poll(() => serverCart(page), { timeout: 10_000 }).toEqual([`Puller Pair x${quantity}`]);
+      await expect(page.locator('.header .cart-count')).toHaveText(String(quantity));
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await page.reload();
+      await expect(main.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue(String(quantity));
+    });
+  }
+}
+
+test('the Cart link tapped before global.js has run, then +, counts (drawer or cart page) @engines', async ({ page }) => {
+  await cartWithTwoPullers(page);
+  await lateScript(page, 'global');
+  await page.goto('/products/detent-tactile', { waitUntil: 'commit' });
+  await page.locator('#CartLink').click(); // before global.js: a plain link to /cart
+  const drawer = page.getByRole('dialog', { name: 'Your cart' });
+  const scope = (await drawer.isVisible()) ? drawer : page.getByRole('main');
+  await scope.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect.poll(() => serverCart(page), { timeout: 10_000 }).toEqual(['Puller Pair x3']);
+  await expect(page.locator('.header .cart-count')).toHaveText('3');
+});
+
+test('in the drawer, an amount typed before cart-items.js has run counts @engines', async ({ page }) => {
+  await lateScript(page, 'cart-items');
+  const drawer = await drawerWithParts(page);
+  const box = drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ });
+  await box.fill('4');
+  await box.press('Tab');
+  await expect.poll(async () => (await serverCart(page)).sort(), { timeout: 10_000 }).toEqual(['Plate Stabilizer Set x1', 'Puller Pair x4', 'Switch Tester 9 x1']);
+  await expect(page.locator('.header .cart-count')).toHaveText('6');
+  await expect(box).toHaveValue('4');
+});
+
+test('+ tapped at once in the drawer that Add to cart opened counts, with the cart script still on its way @engines', async ({ page }) => {
   await slowCartScript(page);
   await page.goto('/products/puller-pair');
   await page.locator('.product__info product-form').getByRole('button', { name: 'Add to cart' }).click();
@@ -637,7 +706,7 @@ test('+ tapped at once in the drawer that Add to cart opened counts, with the ca
   await expect(page.locator('.header .cart-count')).toHaveText('2');
 });
 
-test('+ tapped at once on the cart page counts, with the cart script still on its way', async ({ page }) => {
+test('+ tapped at once on the cart page counts, with the cart script still on its way @engines', async ({ page }) => {
   const product = (await (await page.request.get('/products/puller-pair.js')).json()) as { variants: Array<{ id: number }> };
   await page.request.post('/cart/add.js', { data: { id: product.variants[0].id, quantity: 1 } });
   await slowCartScript(page);

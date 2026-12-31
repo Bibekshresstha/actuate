@@ -225,7 +225,10 @@ addEventListener('pagehide', () => {
 function replayCartChanges() {
   const updates = readPending();
   writePending(updates); // drops an expired marker
+  // Taps made on this page before this module ran go through the cart queue instead (in order).
+  const tappedHere = new Set((window.earlyCartTaps || []).map(([key]) => key));
   for (const [key, quantity] of Object.entries(updates)) {
+    if (tappedHere.has(key)) continue;
     cart.change(key, quantity).then(
       () => pendingCart.settle(key, quantity),
       (error) => {
@@ -493,3 +496,15 @@ document.addEventListener('focusin', (event) => {
 
 // Theme editor: sections re-render in place.
 document.addEventListener('shopify:section:load', (event) => scan(event.target));
+
+/* Cart taps made before this module ran, caught by the inline script in theme.liquid: from now on
+   the handlers above answer, and these join the early taps that cart-items.js takes. */
+const inlineCartTaps = window.earlyCartTaps || [];
+inlineCartTaps.off = true;
+for (const [key, quantity] of inlineCartTaps) {
+  const input = document.querySelector(`cart-items input[data-line-key="${CSS.escape(key)}"]`);
+  keepEarlyCartTap(key, quantity, input?.closest('.cart-line'));
+  const host = input?.closest('cart-items[data-module]');
+  if (host) load(host.dataset.module);
+}
+window.earlyCartTaps = []; // handed over: a later replay (back from the back-forward cache) skips none
