@@ -128,8 +128,10 @@ export const queue = new CartQueue((key, quantity) => cart.change(key, quantity)
       // Show the cart as the server has it, not as the refused change left it on screen.
       cart.refresh().catch(() => {});
     } else if (!isQuietFetchError(error)) {
-      // No answer: the change is kept and goes again as the page closes or on the next page.
-      toast(window.theme?.strings?.cartError || 'Cart error');
+      // No answer: the change is kept, and goes again when the connection is back (global.js),
+      // as the page closes, or on the next page.
+      const strings = window.theme?.strings ?? {};
+      toast((navigator.onLine === false && strings.cartOffline) || strings.cartError || 'Cart error');
     }
   },
 });

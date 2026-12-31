@@ -72,7 +72,9 @@
           addToCart: {{ 'products.product.add_to_cart' | t | json }},
           soldOut: {{ 'products.product.sold_out' | t | json }},
           unavailable: {{ 'products.product.unavailable' | t | json }},
-          cartError: {{ 'cart.general.error' | t | json }}
+          cartError: {{ 'cart.general.error' | t | json }},
+          cartOffline: {{ 'cart.general.offline' | t | json }},
+          addOffline: {{ 'products.product.add_offline' | t | json }}
         }
       };
       {%- comment -%}

@@ -60,6 +60,7 @@
     "product": {
       "add_to_cart": "Add to cart",
       "added": "Added to your cart",
+      "add_offline": "No connection right now. Add it again when you're back online.",
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
       "quantity": "Quantity",
@@ -97,7 +98,8 @@
       "checkout": "Check out",
       "view_cart": "View cart",
       "summary": "Order summary",
-      "error": "That change did not go through. Refresh the page and try again."
+      "error": "That change did not go through. Refresh the page and try again.",
+      "offline": "No connection right now. Your change is saved and will be sent when you're back online."
     },
     "note": {
       "toggle": "Add an order note",

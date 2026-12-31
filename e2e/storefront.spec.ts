@@ -754,7 +754,8 @@ test('a change that got no answer is kept: a reload after the error still applie
     };
   });
   await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
-  await expect(page.locator('[data-toast]')).toHaveText(/did not go through/);
+  await expect(drawer.locator('[data-toast]')).toHaveText(/did not go through/);
+  await expect(drawer.locator('[data-toast]')).toHaveClass(/is-visible/);
   await page.waitForTimeout(3500);
   expect(await serverCart(page)).toContain('Puller Pair x1');
   await page.reload();
@@ -762,6 +763,50 @@ test('a change that got no answer is kept: a reload after the error still applie
   await page.locator('#CartLink').click();
   await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
   await expect(page.locator('.header .cart-count')).toHaveText('4');
+});
+
+const OFFLINE_KEPT = "No connection right now. Your change is saved and will be sent when you're back online.";
+
+test('offline, a change in the drawer is kept and sent when the connection is back, on the same page @engines', async ({ page, context }) => {
+  const drawer = await drawerWithParts(page);
+  await page.evaluate(() => ((window as { samePage?: boolean }).samePage = true));
+  await context.setOffline(true);
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  // Shown on the drawer itself: a note from the page behind a modal dialog is hidden and not read out.
+  await expect(drawer.locator('[data-toast]')).toHaveText(OFFLINE_KEPT);
+  await expect(drawer.locator('[data-toast]')).toHaveClass(/is-visible/);
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  // The outage outlasts the window in which the next page would still apply the change.
+  await page.evaluate(() => {
+    const saved = JSON.parse(sessionStorage.getItem('actuate:cart-pending') || 'null');
+    if (saved) sessionStorage.setItem('actuate:cart-pending', JSON.stringify({ ...saved, at: Date.now() - 60_000 }));
+  });
+  expect(await serverCart(page)).toContain('Puller Pair x1');
+  await context.setOffline(false);
+  await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
+  await expect(page.locator('.header .cart-count')).toHaveText('4');
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  expect(await page.evaluate(() => (window as { samePage?: boolean }).samePage)).toBe(true);
+  // Sent once it landed: going offline and back again sends nothing more.
+  await page.waitForLoadState('networkidle');
+  const changes: string[] = [];
+  page.on('request', (request) => /cart\/(change|update)\.js/.test(request.url()) && changes.push(request.url()));
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await page.waitForTimeout(500);
+  expect(changes).toEqual([]);
+  // The browser reports each request made offline; that is the case under test, not a page error.
+  errors.splice(0, errors.length, ...errors.filter((message) => !/Failed to load resource/.test(message)));
+});
+
+test('offline, Add to cart says so in our words, not the browser\'s @engines', async ({ page, context }) => {
+  await page.goto('/products/puller-pair');
+  await context.setOffline(true);
+  await page.locator('.product__info').getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.locator('body > [data-toast]')).toHaveText("No connection right now. Add it again when you're back online.");
+  await context.setOffline(false);
+  expect(await serverCart(page)).toEqual([]);
+  errors.splice(0, errors.length, ...errors.filter((message) => !/Failed to load resource/.test(message)));
 });
 
 test('taps in the drawer before its script has loaded all count (slow network) @engines', async ({ page }) => {

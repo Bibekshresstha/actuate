@@ -1302,7 +1302,9 @@ details[open] > .menu-drawer__link .nav__chevron {
   left: 50%;
   bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 60;
-  max-width: calc(100vw - 2rem);
+  /* Sized to its text: left: 50% alone would wrap it at half the screen. */
+  width: max-content;
+  max-width: min(36rem, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-text);
   border-radius: var(--radius);
@@ -1323,6 +1325,11 @@ details[open] > .menu-drawer__link .nav__chevron {
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+/* In a drawer the note sits on the drawer itself, not on the shade beside it. */
+.drawer > .toast {
+  position: absolute;
+  max-width: calc(100% - 2rem);
 }
 
 /* ---------- Generic content sections ---------- */

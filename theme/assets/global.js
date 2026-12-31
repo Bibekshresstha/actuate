@@ -4,6 +4,13 @@
 
 const routes = (window.theme && window.theme.routes) || { root: '/', cart: '/cart' };
 const strings = (window.theme && window.theme.strings) || {};
+// `t` hands translations over HTML-escaped ("you&#39;re"); every module shows these as text, so
+// they are decoded once, here, before any other module reads them.
+for (const [name, value] of Object.entries(strings)) {
+  if (typeof value === 'string' && value.includes('&')) {
+    strings[name] = new DOMParser().parseFromString(value, 'text/html').documentElement.textContent;
+  }
+}
 const root = routes.root.endsWith('/') ? routes.root : `${routes.root}/`;
 
 export const prefersReducedMotion = () => !document.documentElement.classList.contains('motion');
@@ -83,8 +90,12 @@ export function defineElement(name, constructor) {
 /* ---------- Toast ---------- */
 let toastTimer;
 export function toast(message) {
-  const node = document.querySelector('[data-toast]');
+  // An open modal dialog (the cart drawer) sits in the top layer and leaves the page behind it
+  // inert, so the page's own note would be hidden under it and not read out: the dialog's is used.
+  const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+  const node = dialog?.querySelector('[data-toast]') ?? document.querySelector('body > [data-toast]');
   if (!node) return;
+  for (const other of document.querySelectorAll('[data-toast].is-visible')) other.classList.remove('is-visible');
   node.textContent = message;
   node.classList.add('is-visible');
   clearTimeout(toastTimer);
@@ -208,13 +219,19 @@ function writePending(updates) {
     // storage off: the keepalive requests still go
   }
 }
+/* This page's own unconfirmed changes, however long ago they were made: the window above is for
+   the next page, while this one goes on showing them, so going back online sends them all. */
+const keptHere = new Map();
+const allKept = () => ({ ...readPending(), ...Object.fromEntries(keptHere) });
 export const pendingCart = {
   /** Remembers that the line `key` should end at `quantity`. */
   keep(key, quantity) {
+    keptHere.set(key, quantity);
     writePending({ ...readPending(), [key]: quantity });
   },
   /** Forgets `key` once the server holds `quantity`; with no quantity, forgets it whatever it was. */
   settle(key, quantity) {
+    if (keptHere.has(key) && (quantity === undefined || keptHere.get(key) === quantity)) keptHere.delete(key);
     const updates = readPending();
     if (!(key in updates) || (quantity !== undefined && updates[key] !== quantity)) return;
     delete updates[key];
@@ -225,7 +242,7 @@ export const pendingCart = {
 // Leaving with changes unconfirmed: send them all at once with keepalive, so they reach the cart
 // even when no page follows (the tab is closed) and even if a request ahead of them never answers.
 addEventListener('pagehide', () => {
-  const updates = readPending();
+  const updates = allKept();
   if (!Object.keys(updates).length) return;
   writePending(updates); // the next page gets its full window from now, not from the last tap
   fetch(`${root}cart/update.js`, {
@@ -239,25 +256,38 @@ addEventListener('pagehide', () => {
 /* The next page (or this one back from the back-forward cache) applies what is still unconfirmed,
    by key with the absolute quantity, and renders the cart sections and count from those answers:
    the page's own cart render may have been made before the change landed. */
-function replayCartChanges() {
-  const updates = readPending();
-  writePending(updates); // drops an expired marker
-  // Taps made on this page before this module ran go through the cart queue instead (in order).
-  const tappedHere = new Set((window.earlyCartTaps || []).map(([key]) => key));
+function replayCartChanges({ updates = readPending(), skip = new Set(), refused = warnRefused } = {}) {
+  writePending(updates); // drops an expired marker, and gives what is left a fresh window
   for (const [key, quantity] of Object.entries(updates)) {
-    if (tappedHere.has(key)) continue;
+    if (skip.has(key)) continue;
     cart.change(key, quantity).then(
       () => pendingCart.settle(key, quantity),
       (error) => {
-        if (!isCartRefusal(error)) return; // no answer: kept for the page after this one
+        if (!isCartRefusal(error)) return; // no answer: still kept, for the connection or the page after this one
         pendingCart.settle(key);
-        // A removal whose line is already gone did land; anything else is worth a console line.
-        if (quantity !== 0) console.warn('Actuate: could not replay a cart change.', error);
+        refused(error, quantity);
       },
     );
   }
 }
-replayCartChanges();
+// A removal whose line is already gone did land; anything else is worth a console line.
+function warnRefused(error, quantity) {
+  if (quantity !== 0) console.warn('Actuate: could not replay a cart change.', error);
+}
+// Taps made on this page before this module ran go through the cart queue instead (in order).
+replayCartChanges({ skip: new Set((window.earlyCartTaps || []).map(([key]) => key)) });
+
+// Back online: what this page kept while the connection was down goes now, as the offline
+// message promised. The shopper is still here, so a refusal is said, and the cart shown as it is.
+addEventListener('online', () => {
+  replayCartChanges({
+    updates: allKept(),
+    refused(error, quantity) {
+      if (quantity !== 0) toast(error.message);
+      cart.refresh().catch(() => {});
+    },
+  });
+});
 
 function bumpCount() {
   const count = document.querySelector('.cart-count');
@@ -344,7 +374,10 @@ class ProductForm extends HTMLElement {
       await cart.add([item]);
       this.afterAdd();
     } catch (error) {
-      toast(error.message);
+      // A refusal (sold out, no more in stock) comes in the cart's own words; no answer gets ours,
+      // never the browser's ("Failed to fetch", "Load failed").
+      if (isCartRefusal(error)) toast(error.message);
+      else if (!isQuietFetchError(error)) toast((navigator.onLine === false && strings.addOffline) || strings.cartError || 'Cart error');
     } finally {
       this.setBusy(false);
     }
