@@ -446,3 +446,129 @@ test('+ then Close and reload keeps the new amount even when the change lands af
   await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('actuate:cart-pending'))).toBeNull();
 });
+
+test('+ then Close and reload keeps the new amount when the old page’s requests never land', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  // The reload cancels the change still in flight (a network error, which can come before
+  // pagehide), and the keepalive request sent while leaving goes nowhere. Only the copy the old
+  // page kept can carry the change over. (Playwright can't hold a keepalive request, so the
+  // page's own fetch drops it.)
+  let oldPage = true;
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) oldPage = false;
+  });
+  await page.route(/\/cart\/change\.js$/, async (route) => {
+    if (!oldPage) await route.continue().catch(() => undefined); // the old page's never answers
+  });
+  await page.evaluate(() => {
+    const send = window.fetch;
+    window.fetch = (input, init) =>
+      init?.keepalive && String(input).endsWith('cart/update.js') ? new Promise<Response>(() => {}) : send(input, init);
+  });
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('button', { name: 'Close' }).click();
+  await page.reload();
+  await page.locator('#CartLink').click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  await expect(page.locator('.header .cart-count')).toHaveText('4');
+  expect(await serverCart(page)).toContain('Puller Pair x2');
+});
+
+test('a change that got no answer is kept: a reload after the error still applies it', async ({ page }) => {
+  const drawer = await drawerWithParts(page);
+  // The first try fails like a dropped connection, and the shopper stays on the page longer than
+  // the moment in which a failure could still turn out to be the page leaving.
+  await page.evaluate(() => {
+    const send = window.fetch;
+    let first = true;
+    window.fetch = (input, init) => {
+      if (first && String(input).endsWith('cart/change.js')) {
+        first = false;
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      return send(input, init);
+    };
+  });
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect(page.locator('[data-toast]')).toHaveText(/did not go through/);
+  await page.waitForTimeout(3500);
+  expect(await serverCart(page)).toContain('Puller Pair x1');
+  await page.reload();
+  await expect.poll(() => serverCart(page)).toContain('Puller Pair x2');
+  await page.locator('#CartLink').click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('2');
+  await expect(page.locator('.header .cart-count')).toHaveText('4');
+});
+
+test('taps in the drawer before its script has loaded all count (slow network)', async ({ page }) => {
+  // cart-items.js arrives 2 s after the drawer opens, as on a slow phone connection.
+  await page.route(/\/cart-items\.js(\?|$)/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue().catch(() => undefined);
+  });
+  const drawer = await drawerWithParts(page);
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await drawer.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('3'); // shown at once
+  await drawer.getByRole('link', { name: 'Remove Plate Stabilizer Set', exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/keycaps$/); // Remove stays in the drawer
+  await expect.poll(async () => (await serverCart(page)).sort(), { timeout: 10_000 }).toEqual(['Puller Pair x3', 'Switch Tester 9 x1']);
+  await expect(drawer.locator('.cart-line')).toHaveCount(2);
+  await expect(drawer.getByRole('spinbutton', { name: /Quantity of Puller Pair/ })).toHaveValue('3');
+  await expect(page.locator('.header .cart-count')).toHaveText('4');
+});
+
+for (const [width, height, label] of [
+  [750, 342, 'a phone on its side'],
+  [863, 360, 'a small laptop window'],
+  [683, 400, '1366×800 at 200 % zoom'],
+] as const) {
+  test(`on a short screen (${width}×${height}, ${label}) every line and Check out can be reached`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const drawer = await drawerWithParts(page);
+    const parts = [];
+    for (const line of await drawer.locator('.cart-line').all()) {
+      parts.push(
+        line.locator('.cart-line__title'),
+        line.getByRole('spinbutton'),
+        line.getByRole('button', { name: /^One more/ }),
+        line.locator('.cart-line__price'),
+        line.getByRole('link', { name: /^Remove/ }),
+      );
+    }
+    parts.push(drawer.locator('.cart-total'), drawer.getByRole('button', { name: 'Check out' }));
+    for (const part of parts) {
+      await part.scrollIntoViewIfNeeded();
+      await expect(part).toBeInViewport({ ratio: 0.9 }); // all of it, give or take a subpixel edge
+    }
+    // and by keyboard: focus brings Check out on screen
+    const checkout = drawer.getByRole('button', { name: 'Check out' });
+    await checkout.focus();
+    await expect(checkout).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('two variants of one product get controls with different names', async ({ page }) => {
+  const product = (await (await page.request.get('/products/detent-tactile.js')).json()) as { variants: Array<{ id: number; title: string }> };
+  const [first, second] = product.variants;
+  await page.request.post('/cart/add.js', { data: { items: [first, second].map(({ id }) => ({ id, quantity: 1 })) } });
+  await page.goto('/collections/keycaps');
+  await expect(page.locator('.header .cart-count')).toHaveText('2');
+  await page.locator('#CartLink').click();
+  const drawer = page.getByRole('dialog', { name: 'Your cart' });
+  await expect(drawer.locator('.cart-line')).toHaveCount(2);
+  for (const { title } of [first, second]) {
+    const name = `Detent Tactile (${title})`;
+    await expect(drawer.getByRole('button', { name: `One more ${name}`, exact: true })).toHaveCount(1);
+    await expect(drawer.getByRole('button', { name: `One fewer ${name}`, exact: true })).toHaveCount(1);
+    await expect(drawer.getByRole('spinbutton', { name: `Quantity of ${name}`, exact: true })).toHaveCount(1);
+    await expect(drawer.getByRole('link', { name: `Remove ${name}`, exact: true })).toHaveCount(1);
+  }
+  await drawer.getByRole('button', { name: `One more Detent Tactile (${second.title})`, exact: true }).click();
+  await expect
+    .poll(async () => {
+      const cart = (await (await page.request.get('/cart.js')).json()) as { items: Array<{ variant_title: string; quantity: number }> };
+      return cart.items.map((item) => `${item.variant_title} x${item.quantity}`);
+    })
+    .toEqual(expect.arrayContaining([`${first.title} x1`, `${second.title} x2`]));
+});

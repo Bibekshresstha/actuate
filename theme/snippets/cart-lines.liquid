@@ -12,6 +12,11 @@
     {%- liquid
       assign line_id = id_prefix | append: '-' | append: item.key | handle
       assign input_id = line_id | append: '-qty'
+      # Two variants of one product are two lines: the variant tells their controls apart.
+      assign line_name = item.product.title
+      unless item.product.has_only_default_variant
+        assign line_name = line_name | append: ' (' | append: item.variant.title | append: ')'
+      endunless
     -%}
     <li class="cart-line" data-line-key="{{ item.key }}">
       <a href="{{ item.url }}" class="cart-line__media media" tabindex="-1" aria-hidden="true">
@@ -37,9 +42,9 @@
           <div class="quantity">
             <button type="button" data-step="-1" id="{{ input_id }}-minus">
               {% render 'icon', name: 'minus' %}
-              <span class="visually-hidden">{{ 'cart.line.decrease' | t: title: item.product.title }}</span>
+              <span class="visually-hidden">{{ 'cart.line.decrease' | t: title: line_name }}</span>
             </button>
-            <label class="visually-hidden" for="{{ input_id }}">{{ 'cart.line.quantity' | t: title: item.product.title }}</label>
+            <label class="visually-hidden" for="{{ input_id }}">{{ 'cart.line.quantity' | t: title: line_name }}</label>
             <input
               id="{{ input_id }}"
               type="number"
@@ -51,12 +56,12 @@
             >
             <button type="button" data-step="1" id="{{ input_id }}-plus">
               {% render 'icon', name: 'plus' %}
-              <span class="visually-hidden">{{ 'cart.line.increase' | t: title: item.product.title }}</span>
+              <span class="visually-hidden">{{ 'cart.line.increase' | t: title: line_name }}</span>
             </button>
           </div>
           <a href="{{ item.url_to_remove }}" class="link link--quiet text-sm" data-remove-line="{{ item.key }}">
             {{- 'cart.line.remove' | t -}}
-            <span class="visually-hidden"> {{ item.product.title }}</span>
+            <span class="visually-hidden"> {{ line_name | escape }}</span>
           </a>
         </div>
       </div>

@@ -156,27 +156,47 @@ describe('cart queue (drawer and cart page)', () => {
     expect(server.state()).toEqual(['Puller Pair x3']);
   });
 
-  it('keeps a change cut off by the page leaving, and forgets one that really failed', async () => {
+  it('keeps a change that got no answer for the next page, and forgets one the cart refused', async () => {
     const kept = new Map<string, number>();
     const memory = {
       keep: (key: string, quantity: number) => void kept.set(key, quantity),
-      settle: (key: string) => void kept.delete(key),
+      settle: (key: string, quantity?: number) => {
+        if (quantity === undefined || kept.get(key) === quantity) kept.delete(key);
+      },
     };
-    let leavingNow = true;
+    let answer: Error = new TypeError('Failed to fetch'); // a reload cancels it, even before pagehide
+    const refused = (error: unknown) => Number.isInteger((error as { status?: number }).status);
     const queue = new CartQueue(
       async () => {
-        throw new TypeError('Failed to fetch');
+        throw answer;
       },
-      { memory, leaving: async () => leavingNow },
+      { memory, refused },
     );
     queue.set('100:0', 2);
     await vi.advanceTimersByTimeAsync(400);
-    expect(Object.fromEntries(kept)).toEqual({ '100:0': 2 }); // the next page applies it
+    expect(Object.fromEntries(kept)).toEqual({ '100:0': 2 }); // pagehide and the next page send it
 
-    leavingNow = false;
+    answer = Object.assign(new Error('Only 1 left'), { status: 422 });
     queue.set('101:0', 4);
     await vi.advanceTimersByTimeAsync(400);
     expect(kept.has('101:0')).toBe(false);
+    expect(kept.get('100:0')).toBe(2);
+
+    // A refusal while a newer tap on the same line waits forgets nothing: the newer tap is kept.
+    let release: () => void = () => undefined;
+    const slow = new CartQueue(
+      () =>
+        new Promise((_, reject) => {
+          release = () => reject(Object.assign(new Error('Only 1 left'), { status: 422 }));
+        }),
+      { memory, refused },
+    );
+    slow.set('102:0', 3);
+    await vi.advanceTimersByTimeAsync(400); // 3 is in flight
+    slow.set('102:0', 5);
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(kept.get('102:0')).toBe(5);
   });
 
   it('tells subscribers about every change and lets them unsubscribe', async () => {

@@ -1,6 +1,15 @@
 /* Cart lines (drawer and cart page): quantity steppers, remove links and the gift note.
    Loaded when the cart first becomes visible. */
-import { cart, defineElement, failedByLeaving, pendingCart, toast } from '@theme/global';
+import {
+  cart,
+  defineElement,
+  isCartRefusal,
+  isQuietFetchError,
+  lineQuantity,
+  pendingCart,
+  takeEarlyCartTaps,
+  toast,
+} from '@theme/global';
 
 /**
  * Cart changes, one request at a time, each naming its line by key.
@@ -17,16 +26,17 @@ export class CartQueue {
    *   delay?: number,
    *   onError?: (error: unknown, key: string) => void,
    *   memory?: { keep(key: string, quantity: number): void, settle(key: string, quantity?: number): void },
-   *   leaving?: (error: unknown) => Promise<boolean>,
-   * }} [options] `memory` keeps unconfirmed changes for the next page; `leaving` says whether a
-   *   failure came from the page going away (then the change is kept for the next page to apply).
+   *   refused?: (error: unknown) => boolean,
+   * }} [options] `memory` keeps unconfirmed changes for the next page; `refused` says whether a
+   *   failure was the cart refusing the change. Only a refusal drops it from memory: a request
+   *   that got no answer (offline, cut off by a reload) stays kept for the next page to apply.
    */
-  constructor(send, { delay = 350, onError = () => {}, memory = null, leaving = async () => false } = {}) {
+  constructor(send, { delay = 350, onError = () => {}, memory = null, refused = () => true } = {}) {
     this.send = send;
     this.delay = delay;
     this.onError = onError;
     this.memory = memory;
-    this.leaving = leaving;
+    this.refused = refused;
     /** key -> quantity waiting for the timer */
     this.pending = new Map();
     /** key -> quantity the server hasn't confirmed yet (waiting or in flight) */
@@ -86,11 +96,10 @@ export class CartQueue {
       this.memory?.settle(key, quantity);
     } catch (error) {
       failed = true;
+      // A refusal is forgotten (unless a newer tap is waiting); a change that got no answer stays
+      // kept, so pagehide sends it and the next page applies it.
+      if (this.refused(error) && !this.pending.has(key)) this.memory?.settle(key, quantity);
       this.onError(error, key);
-      // A request cut off by leaving stays kept for the next page; a real failure is forgotten.
-      this.leaving(error).then((left) => {
-        if (!left && !this.unconfirmed.has(key)) this.memory?.settle(key);
-      });
     }
     if (!this.pending.has(key) && (failed || this.unconfirmed.get(key) === quantity)) this.unconfirmed.delete(key);
     // The same variant added again later gets the same key, so a finished removal frees it.
@@ -112,11 +121,16 @@ export class CartQueue {
 /** One queue for the page: the drawer and the cart page change the same cart. */
 export const queue = new CartQueue((key, quantity) => cart.change(key, quantity), {
   memory: pendingCart,
-  leaving: failedByLeaving,
+  refused: isCartRefusal,
   onError(error) {
-    toast(error instanceof Error ? error.message : String(error));
-    // Show the cart as the server has it, not as the failed change left it on screen.
-    cart.refresh().catch(() => {});
+    if (isCartRefusal(error)) {
+      toast(error.message);
+      // Show the cart as the server has it, not as the refused change left it on screen.
+      cart.refresh().catch(() => {});
+    } else if (!isQuietFetchError(error)) {
+      // No answer: the change is kept and goes again as the page closes or on the next page.
+      toast(window.theme?.strings?.cartError || 'Cart error');
+    }
   },
 });
 
@@ -148,7 +162,7 @@ class CartItems extends HTMLElement {
     this.addEventListener('change', (event) => {
       const input = event.target.closest?.('input[data-line-key]');
       if (!input) return;
-      const quantity = Math.min(99, Math.max(0, Math.floor(Number(input.value) || 0)));
+      const quantity = lineQuantity(input.value);
       input.value = String(quantity);
       queue.set(input.dataset.lineKey, quantity);
     });
@@ -187,7 +201,7 @@ class CartItems extends HTMLElement {
     if (step) {
       const input = step.parentElement.querySelector('input[data-line-key]');
       if (!input) return;
-      const quantity = Math.min(99, Math.max(0, Number(input.value) + Number(step.dataset.step)));
+      const quantity = lineQuantity(Number(input.value) + Number(step.dataset.step));
       input.value = String(quantity);
       queue.set(input.dataset.lineKey, quantity);
       return;
@@ -233,6 +247,13 @@ class CartItems extends HTMLElement {
   }
 }
 defineElement('cart-items', CartItems);
+if (globalThis.window) {
+  // Taps made while this module was on its way (global.js showed and kept them).
+  for (const { key, quantity, remove } of takeEarlyCartTaps()) {
+    if (remove) queue.remove(key);
+    else queue.set(key, quantity);
+  }
+}
 
 class CartNote extends HTMLElement {
   connectedCallback() {

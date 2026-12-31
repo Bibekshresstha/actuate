@@ -25,7 +25,7 @@ addEventListener('pageshow', (event) => {
 });
 
 /** A fetch that failed because the page is going away (or the request was cancelled), not a bug to report. */
-function isQuietFetchError(error) {
+export function isQuietFetchError(error) {
   return error?.name === 'AbortError' || (leaving && (error instanceof TypeError || error?.name === 'SyntaxError'));
 }
 
@@ -48,6 +48,11 @@ export function failedByLeaving(error) {
     addEventListener('pagehide', left, { once: true });
   });
 }
+
+/** True when a cart request got an answer and the cart refused it (4xx). Only that may drop a change:
+    one that got no answer (offline, or cut off by a reload, which can come before pagehide) may
+    still land, so it stays kept for pagehide and the next page. */
+export const isCartRefusal = (error) => Number.isInteger(error?.status) && error.status >= 400 && error.status < 500;
 
 /** Logs an error unless the page leaving caused it. */
 export async function reportUnlessLeaving(error, log = console.error) {
@@ -125,7 +130,11 @@ function cartRequest(path, body, { render = true } = {}) {
     });
     const json = await response.json();
     if (!response.ok || json.status) {
-      throw new Error(json.description || json.message || strings.cartError || 'Cart error');
+      // The cart answered and refused (sold out, a line already gone): `status` marks it as a
+      // refusal, unlike a request that got no answer (offline, cut off by a reload).
+      const error = new Error(json.description || json.message || strings.cartError || 'Cart error');
+      error.status = response.ok ? Number(json.status) || 422 : response.status;
+      throw error;
     }
     if (render) {
       applySections(json.sections);
@@ -201,6 +210,7 @@ export const pendingCart = {
 addEventListener('pagehide', () => {
   const updates = readPending();
   if (!Object.keys(updates).length) return;
+  writePending(updates); // the next page gets its full window from now, not from the last tap
   fetch(`${root}cart/update.js`, {
     method: 'POST',
     keepalive: true,
@@ -218,8 +228,8 @@ function replayCartChanges() {
   for (const [key, quantity] of Object.entries(updates)) {
     cart.change(key, quantity).then(
       () => pendingCart.settle(key, quantity),
-      async (error) => {
-        if (await failedByLeaving(error)) return; // kept for the page after this one
+      (error) => {
+        if (!isCartRefusal(error)) return; // no answer: kept for the page after this one
         pendingCart.settle(key);
         // A removal whose line is already gone did land; anything else is worth a console line.
         if (quantity !== 0) console.warn('Actuate: could not replay a cart change.', error);
@@ -355,6 +365,58 @@ document.addEventListener('keydown', (event) => {
   const readout = field?.closest('type-test').querySelector('[data-readout]');
   if (readout) readout.textContent = keyLabel(event.code, event.key);
 });
+
+/* ---------- Cart taps before cart-items.js arrives ----------
+   cart-items.js loads when the cart first shows, which on a slow network can be a second or two
+   after the drawer opens. A tap on + or −, a typed amount or Remove in that time is never lost:
+   it shows at once, is kept for the next page like any change, and goes to the cart's queue as
+   soon as the module defines <cart-items> (it calls takeEarlyCartTaps). */
+export const lineQuantity = (value) => Math.min(99, Math.max(0, Math.floor(Number(value) || 0)));
+const earlyCartTaps = new Map();
+const earlyRemovals = new Set(); // like the queue: once Remove is tapped, later taps on that line wait it out
+function earlyCartTap(event) {
+  if (customElements.get('cart-items')) return null;
+  const host = event.target.closest?.('cart-items[data-module]');
+  if (host) load(host.dataset.module);
+  return host;
+}
+function keepEarlyCartTap(key, quantity, line) {
+  if (earlyRemovals.has(key)) return;
+  earlyCartTaps.set(key, quantity);
+  pendingCart.keep(key, quantity);
+  line?.classList.toggle('is-removing', quantity === 0);
+}
+document.addEventListener('click', (event) => {
+  if (!earlyCartTap(event)) return;
+  const step = event.target.closest('[data-step]');
+  const input = step?.parentElement.querySelector('input[data-line-key]');
+  if (input) {
+    if (earlyRemovals.has(input.dataset.lineKey)) return;
+    input.value = String(lineQuantity(Number(input.value) + Number(step.dataset.step)));
+    keepEarlyCartTap(input.dataset.lineKey, Number(input.value), input.closest('.cart-line'));
+    return;
+  }
+  const remove = event.target.closest('[data-remove-line]');
+  if (remove) {
+    event.preventDefault();
+    keepEarlyCartTap(remove.dataset.removeLine, 0, remove.closest('.cart-line'));
+    earlyRemovals.add(remove.dataset.removeLine);
+  }
+});
+document.addEventListener('change', (event) => {
+  if (!earlyCartTap(event)) return;
+  const input = event.target.closest?.('input[data-line-key]');
+  if (!input || earlyRemovals.has(input.dataset.lineKey)) return;
+  input.value = String(lineQuantity(input.value));
+  keepEarlyCartTap(input.dataset.lineKey, Number(input.value), input.closest('.cart-line'));
+});
+/** Hands the taps made before cart-items.js loaded to its queue (once). */
+export function takeEarlyCartTaps() {
+  const taps = [...earlyCartTaps].map(([key, quantity]) => ({ key, quantity, remove: earlyRemovals.has(key) }));
+  earlyCartTaps.clear();
+  earlyRemovals.clear();
+  return taps;
+}
 
 /* ---------- Lazy section modules ---------- */
 
