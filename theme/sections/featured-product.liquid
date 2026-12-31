@@ -85,6 +85,7 @@
                         {%- render 'icon', name: 'cube' -%}
                         {{- 'products.product.view_3d' | t -}}
                       </button>
+                      <p class="product-model__note text-sm" data-model-unavailable hidden>{{ 'products.product.view_3d_unavailable' | t }}</p>
                       <template>{{ side_media | model_viewer_tag: image_size: '1024x', reveal: 'interaction', toggleable: true }}</template>
                     </product-model>
                   {%- when 'image' -%}

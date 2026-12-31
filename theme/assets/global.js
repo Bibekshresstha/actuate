@@ -8,6 +8,23 @@ const root = routes.root.endsWith('/') ? routes.root : `${routes.root}/`;
 
 export const prefersReducedMotion = () => !document.documentElement.classList.contains('motion');
 
+/** True when a WebGL 2 context can be made: three.js (the stages and Shopify's model viewer) has
+    no WebGL 1 path. Asked once, or `again` for a fresh answer (the GPU can go away later), and the
+    probe context is let go at once. A software renderer counts: the model viewer draws only while
+    someone turns it, and CI's headless Chromium draws that way. */
+let webgl2;
+export function hasWebGL2(again = false) {
+  if (webgl2 !== undefined && !again) return webgl2;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    webgl2 = Boolean(gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    webgl2 = false;
+  }
+  return webgl2;
+}
+
 // Safari and Firefox reject fetches and imports still in flight when the page navigates away,
 // and Safari on iPhone can do it a moment before pagehide fires.
 let leaving = false;

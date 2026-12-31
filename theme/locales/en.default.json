@@ -70,6 +70,7 @@
       "apply": "Update build",
       "view_3d": "Rotate in 3D",
       "view_3d_named": "Rotate in 3D, {{ product }}",
+      "view_3d_unavailable": "3D isn't available on this device",
       "view_ar": "View in your space",
       "spec_sheet": "Spec sheet",
       "drag_hint": "Drag to turn it",

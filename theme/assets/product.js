@@ -1,7 +1,7 @@
 /* Product page: the variant picker (radio groups that also work as plain GET forms),
    the deferred native 3D model and AR button, the quantity stepper, the sticky add
    bar and the recently-viewed record. */
-import { defineElement } from '@theme/global';
+import { defineElement, hasWebGL2 } from '@theme/global';
 
 /* ---------- Variant picker ---------- */
 class VariantPicker extends HTMLElement {
@@ -148,23 +148,67 @@ function withModelViewerUIStyles(build) {
   link.addEventListener('load', build, { once: true });
 }
 
+/* Without WebGL 2 the model viewer opens as an empty tile and logs "Error creating WebGL context",
+   so the photo stays and a short note takes the button's place. Asked as the tile nears the
+   screen (not during page load), again on the tap, and once the viewer has loaded. */
+const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 500 }) : (fn) => setTimeout(fn, 50);
+const nearScreen =
+  'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const tile = entry.target;
+            nearScreen.unobserve(tile);
+            idle(() => hasWebGL2() || tile.unavailable());
+          }
+        },
+        { rootMargin: '300px' },
+      )
+    : null;
+
 class ProductModel extends HTMLElement {
   connectedCallback() {
     this.button = this.querySelector('[data-model-load]');
     this.onClick = () => this.load();
     this.button?.addEventListener('click', this.onClick);
+    nearScreen?.observe(this);
   }
 
   disconnectedCallback() {
     this.button?.removeEventListener('click', this.onClick);
+    nearScreen?.unobserve(this);
+  }
+
+  /** No 3D here: the photo stays and the note says so (the AR button keeps its own check).
+      `focus` after a tap: the pressed button is gone, so the note takes the focus (Safari
+      doesn't focus a tapped button, so this can't wait for document.activeElement). */
+  unavailable(focus = false) {
+    const note = this.querySelector('[data-model-unavailable]');
+    if (!note || !this.button) return;
+    this.button.hidden = true;
+    note.hidden = false;
+    // "Open the 3D model" links would lead to a photo now.
+    if (this.id) for (const link of document.querySelectorAll(`a[href="#${CSS.escape(this.id)}"]`)) link.hidden = true;
+    if (focus) {
+      note.tabIndex = -1;
+      note.focus({ preventScroll: true });
+    }
   }
 
   load() {
     const template = this.querySelector('template');
     const slot = this.querySelector('[data-model-slot]');
     if (!template || !slot || this.loaded) return;
+    if (!hasWebGL2(true)) return this.unavailable(true);
     this.loaded = true;
     const poster = [...slot.childNodes];
+    const putPosterBack = () => {
+      slot.replaceChildren(...poster);
+      this.classList.remove('is-loaded');
+      this.removeAttribute('tabindex');
+      this.loaded = false;
+    };
     slot.replaceChildren(template.content.cloneNode(true));
     /* The pressed button hides now, so the tile holds the keyboard focus while the model
        loads; once it shows, focus moves to model-viewer's own control in its shadow root,
@@ -179,15 +223,26 @@ class ProductModel extends HTMLElement {
       viewer.shadowRoot?.querySelector('.userInput')?.focus({ preventScroll: true });
     };
     viewer?.addEventListener('poster-dismissed', focusModel, { once: true });
+    // The GPU went away while it showed (a driver reset, too many contexts): back to the photo.
+    const holdsFocus = () => this.contains(document.activeElement) || document.activeElement === this;
+    viewer?.addEventListener('error', (event) => {
+      if (event.detail?.type !== 'webglcontextlost') return;
+      const refocus = holdsFocus();
+      putPosterBack();
+      this.unavailable(refocus);
+    });
     const ready = (errors) => {
+      const refocus = holdsFocus();
       if (errors || !viewer) {
         // model-viewer didn't load: the poster and the button come back, so it can be tried again.
-        const refocus = this.contains(document.activeElement) || document.activeElement === this;
-        slot.replaceChildren(...poster);
-        this.classList.remove('is-loaded');
-        this.removeAttribute('tabindex');
-        this.loaded = false;
+        putPosterBack();
         if (refocus) this.button?.focus({ preventScroll: true });
+        return;
+      }
+      if (!hasWebGL2(true)) {
+        // Loaded, but no context could be made after the tap: keep the photo, say why.
+        putPosterBack();
+        this.unavailable(refocus);
         return;
       }
       /* The button click is the request for the model, so skip model-viewer's own

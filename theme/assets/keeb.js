@@ -3,28 +3,15 @@
    three.js lives in actuate-3d.js and is imported only when a stage is about to show.
    With reduced motion, Save-Data or no WebGL it never loads: the poster image stays,
    and every stage keeps a text equivalent in the page. */
-import { defineElement, keyLabel, prefersReducedMotion, reportUnlessLeaving } from '@theme/global';
+import { defineElement, hasWebGL2, keyLabel, prefersReducedMotion, reportUnlessLeaving } from '@theme/global';
 
 /* ---------- When may 3D run ---------- */
-let webgl;
-function hasWebGL() {
-  if (webgl !== undefined) return webgl;
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    webgl = Boolean(gl);
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-}
-
 export function canAnimate3D() {
   const three = window.theme && window.theme.three;
   if (!three || !three.enabled || !three.url) return false;
   if (prefersReducedMotion()) return false;
   if (navigator.connection && navigator.connection.saveData) return false;
-  return hasWebGL();
+  return hasWebGL2();
 }
 
 /* three.js waits for the first sign of a person (scroll, touch, pointer, key), so it never

@@ -21,6 +21,8 @@ const NO_WEBGL = `(() => {
   };
 })()`;
 
+const WEBGL2 = `Boolean(document.createElement('canvas').getContext('webgl2'))`;
+
 /** Picks a value inside one option group (Keycaps also has a "Graphite"). */
 async function choose(page: Page, option: string, value: string) {
   const group = page.locator('.product__info variant-picker').getByRole('group', { name: new RegExp(`^${option}`) });
@@ -262,6 +264,7 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
     await route.fulfill({ contentType: 'text/css', body: '.shopify-model-viewer-ui{position:relative}' });
   });
   await page.goto('/products/datum-65');
+  test.skip(!(await page.evaluate(WEBGL2)), 'this browser has no WebGL 2');
   await page.evaluate(() => {
     const w = window as unknown as { Shopify: Record<string, unknown>; built?: number };
     w.Shopify.ModelViewerUI = function (this: { play: () => void }) {
@@ -295,6 +298,70 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
   expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
   // The refused stylesheet is this test's own doing, not a page error.
   errors.splice(0, errors.length, ...errors.filter((message) => !/Failed to load resource/.test(message)));
+});
+
+const modelTiles = [
+  ['/', 'Vernier 75', '.featured-product product-model'],
+  ['/products/datum-65', 'Datum 65', '.product__views product-model'],
+] as const;
+
+for (const [path, name, tile] of modelTiles) {
+  test(`without WebGL the ${name} 3D tile keeps its photo and says 3D isn't available @engines`, async ({ page }) => {
+    await page.addInitScript(NO_WEBGL);
+    const viewer: string[] = [];
+    page.on('request', (request) => request.url().includes('model-viewer') && viewer.push(request.url()));
+    await page.goto(path);
+    const model = page.locator(tile);
+    await model.scrollIntoViewIfNeeded();
+    await expect(model.getByText("3D isn't available on this device")).toBeVisible();
+    await expect(model.getByRole('button', { name: /Rotate in 3D/ })).toHaveCount(0);
+    await expect(model.locator('img')).toBeVisible();
+    await expect(model.locator('model-viewer')).toHaveCount(0);
+    expect(viewer).toEqual([]);
+    if (path !== '/') {
+      // The jump link would lead to the photo; AR keeps its own check (Shopify XR reveals it where it works).
+      await expect(page.getByRole('link', { name: 'Open the 3D model' })).toHaveCount(0);
+      await expect(page.locator('main button[data-shopify-xr]')).toHaveCount(1);
+    }
+  });
+}
+
+test('WebGL gone by the time of the tap: the photo stays and the note takes the button\'s place @engines', async ({ page }) => {
+  await page.goto('/products/datum-65');
+  test.skip(!(await page.evaluate(WEBGL2)), 'this browser has no WebGL 2');
+  const model = page.locator('.product__views product-model');
+  const button = model.getByRole('button', { name: /Rotate in 3D/ });
+  await model.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700); // the tile's own check has run, and found WebGL
+  await expect(button).toBeVisible();
+  await page.evaluate(NO_WEBGL);
+  await button.click();
+  const note = model.getByText("3D isn't available on this device");
+  await expect(note).toBeVisible();
+  await expect(note).toBeFocused();
+  await expect(model.locator('img')).toBeVisible();
+  await expect(model.locator('model-viewer')).toHaveCount(0);
+});
+
+test('no WebGL context once the model viewer has loaded: the photo comes back with the note', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/model-viewer.min.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/products/datum-65');
+  test.skip(!(await page.evaluate(WEBGL2)), 'this browser has no WebGL 2');
+  const model = page.locator('.product__views product-model');
+  await model.getByRole('button', { name: /Rotate in 3D/ }).click();
+  await expect(model.locator('model-viewer')).toHaveCount(1);
+  await page.evaluate(NO_WEBGL); // the GPU goes away while the viewer is on its way
+  release();
+  await expect(model.getByText("3D isn't available on this device")).toBeVisible();
+  await expect(model.locator('model-viewer')).toHaveCount(0);
+  await expect(model.locator('img')).toBeVisible();
+  // three.js reports the failed context itself; that is the case under test, not a page error.
+  errors.splice(0, errors.length, ...errors.filter((message) => !/WebGL/.test(message)));
 });
 
 test('cached pages pick up the cart from the cookie', async ({ page }) => {
