@@ -1,0 +1,213 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const errors: string[] = [];
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+});
+test.afterEach(() => {
+  expect(errors, 'console errors').toEqual([]);
+});
+
+/** Turns WebGL off before any page script runs, like a browser with it disabled. */
+const NO_WEBGL = `(() => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    if (/webgl/.test(String(type))) return null;
+    return original.call(this, type, ...rest);
+  };
+})()`;
+
+/** Picks a value inside one option group (Keycaps also has a "Graphite"). */
+async function choose(page: Page, option: string, value: string) {
+  const group = page.locator('.product__info variant-picker').getByRole('group', { name: new RegExp(`^${option}`) });
+  await group.locator('label', { hasText: value }).click();
+}
+
+function threeRequests(page: Page) {
+  const urls: string[] = [];
+  page.on('request', (request) => {
+    if (/actuate-3d\.js|\.glb(\?|$)/.test(request.url())) urls.push(request.url());
+  });
+  return urls;
+}
+
+test('home → product → configure → add to cart → cart', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.card__title a', { hasText: 'Datum 65' }).first().click();
+  await expect(page).toHaveURL(/\/products\/datum-65/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datum 65');
+
+  // Configure: real radio groups, so labels click like any form.
+  const info = page.locator('.product__info');
+  const picker = info.locator('variant-picker');
+  await choose(page, 'Case finish', 'Graphite');
+  await choose(page, 'Switches', 'Tactile');
+  await choose(page, 'Keycaps', 'Signal');
+  await expect(info.locator('[data-product-price]')).toContainText('$244.00');
+  await expect(picker.locator('[data-variant-live]')).toContainText('Graphite');
+  await expect(page).toHaveURL(/variant=\d+/);
+
+  await info.locator('product-form').getByRole('button', { name: 'Add to cart' }).click();
+  const drawer = page.locator('#CartDrawer');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.locator('.cart-line')).toHaveCount(1);
+  await expect(drawer.locator('.cart-line')).toContainText('Graphite');
+  await expect(drawer.locator('.cart-line')).toContainText('Tactile');
+  await page.waitForLoadState('networkidle');
+
+  await page.goto('/cart');
+  const line = page.locator('main .cart-line').first();
+  await expect(line).toContainText('Datum 65');
+  await expect(line).toContainText('Signal');
+  await expect(line.locator('.cart-line__price')).toHaveText('$244.00');
+  await expect(page.getByRole('button', { name: /Check out/i })).toBeVisible();
+});
+
+test('a sold-out build says so and cannot be added', async ({ page }) => {
+  await page.goto('/products/datum-65');
+  const info = page.locator('.product__info');
+  await choose(page, 'Case finish', 'Bone');
+  await choose(page, 'Switches', 'Clicky');
+  await choose(page, 'Keycaps', 'Signal');
+  const add = info.locator('product-form [data-add-button]');
+  await expect(add).toHaveAttribute('aria-disabled', 'true');
+  await expect(add).toHaveText('Sold out');
+});
+
+test('the sticky bar appears once the buy buttons are passed, even by a jump, and adds the build', async ({ page }) => {
+  await page.goto('/products/vernier-75');
+  const bar = page.locator('sticky-add');
+  await expect(bar).not.toHaveClass(/is-visible/);
+  // A jump straight past the buttons (fling, anchor link) never shows them on screen.
+  await page.evaluate(`window.scrollTo(0, document.querySelector('[data-sticky-source]').getBoundingClientRect().bottom + scrollY + 600)`);
+  await expect(bar).toHaveClass(/is-visible/);
+  await bar.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.locator('#CartDrawer .cart-line')).toHaveCount(1);
+  await expect(page.locator('#CartDrawer .cart-line')).toContainText('Vernier 75');
+  await page.evaluate('window.scrollTo(0, 0)');
+  await expect(bar).not.toHaveClass(/is-visible/);
+  await page.waitForLoadState('networkidle');
+});
+
+test('type-to-test answers each key with its name', async ({ page }) => {
+  await page.goto('/products/detent-tactile');
+  const test = page.locator('type-test');
+  await test.scrollIntoViewIfNeeded();
+  await expect(test.locator('input[value="tactile"]')).toBeChecked();
+  const field = test.getByRole('textbox');
+  await field.click();
+  await field.press('KeyQ');
+  await expect(test.locator('[data-readout]')).toHaveText('Q');
+  await field.press('Space');
+  await expect(test.locator('[data-readout]')).toHaveText('Space');
+});
+
+test('filters by price with the range slider', async ({ page, isMobile }) => {
+  await page.goto('/collections/all');
+  const filter = page.getByRole('button', { name: /^Filter/ });
+  if (await filter.isVisible()) await filter.click();
+  const range = page.locator('price-range[data-ready]').first();
+  await expect(range).toBeVisible();
+  const max = range.getByRole('slider', { name: 'Highest price' });
+  const label = range.locator('[data-tag="hi"]');
+  await expect(label).toHaveText('$314');
+
+  if (isMobile) {
+    // Touch drags can't be scripted; the keyboard path is the same native range input.
+    await max.focus();
+    for (let i = 0; i < 60; i += 1) await max.press('ArrowLeft');
+  } else {
+    // Drag the top thumb left; its price label follows it while dragging.
+    const box = (await range.locator('.price-range__slider').boundingBox())!;
+    await page.mouse.move(box.x + box.width - 12, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 8 });
+    expect(await label.textContent()).not.toBe('$314');
+    await page.mouse.up();
+  }
+
+  await expect(page).toHaveURL(/filter\.v\.price\.lte=/);
+  const value = Number(new URL(page.url()).searchParams.get('filter.v.price.lte'));
+  expect(value).toBeGreaterThan(10);
+  expect(value).toBeLessThan(200);
+  await expect(max).toHaveAttribute('aria-valuetext', /^\$\d/);
+  // Every board costs $219 or more, so a lower ceiling leaves only parts.
+  await expect(page.locator('.card__title', { hasText: 'Datum 65' })).toHaveCount(0);
+  await expect(page.locator('.card__title').first()).toBeVisible();
+});
+
+test('predictive search suggests parts as you type', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Search the shop' }).click();
+  const input = page.getByRole('combobox', { name: 'Search' });
+  await expect(input).toBeFocused();
+  await input.pressSequentially('tact', { delay: 40 });
+  const results = page.locator('#PredictiveResults');
+  await expect(results.getByText('Detent Tactile')).toBeVisible();
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+  await input.press('ArrowDown');
+  await expect(input).toHaveAttribute('aria-activedescendant', /PredictiveOption-/);
+});
+
+test('reduced motion keeps the posters and never loads three.js', async ({ page }) => {
+  const loaded = threeRequests(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hero = page.locator('exploded-view');
+  await expect(hero).toHaveClass(/is-static/);
+  await page.mouse.wheel(0, 1800);
+  await page.locator('board-stage').first().scrollIntoViewIfNeeded();
+  await expect(page.locator('board-stage').first()).toHaveClass(/is-static/);
+  await expect(hero.locator('img').first()).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(loaded).toEqual([]);
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('without WebGL every stage stays a picture with its text', async ({ page }) => {
+  const loaded = threeRequests(page);
+  await page.addInitScript(NO_WEBGL);
+  await page.goto('/products/datum-65');
+  const stage = page.locator('board-stage').first();
+  await expect(stage).toHaveClass(/is-static/);
+  await expect(stage.locator('img').first()).toBeVisible();
+  await page.locator('type-test').scrollIntoViewIfNeeded();
+  await expect(page.locator('type-test')).toHaveClass(/is-static/);
+  await page.waitForTimeout(600);
+  expect(loaded).toEqual([]);
+});
+
+test('with WebGL the board mounts in 3D once someone interacts, and follows the picker', async ({ page }) => {
+  const loaded = threeRequests(page);
+  await page.goto('/products/datum-65');
+  const gl = await page.evaluate(`Boolean(document.createElement('canvas').getContext('webgl2'))`);
+  test.skip(!gl, 'this browser has no WebGL');
+  const stage = page.locator('.product__media board-stage');
+  // Nobody has touched the page yet, so it is still the poster and three.js has not loaded.
+  await page.waitForTimeout(800);
+  expect(loaded).toEqual([]);
+  await expect(stage).not.toHaveClass(/is-live/);
+  await page.mouse.move(200, 300);
+  await expect(stage).toHaveClass(/is-live/, { timeout: 15_000 });
+  await expect(stage.locator('canvas')).toHaveCount(1);
+  expect(loaded.some((url) => url.includes('actuate-3d.js'))).toBe(true);
+  await choose(page, 'Case finish', 'Graphite');
+  await expect(stage).toHaveClass(/is-live/);
+});
+
+test('cached pages pick up the cart from the cookie', async ({ page }) => {
+  await page.goto('/products/ferrule-linear');
+  await page.locator('.product__info product-form').getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.locator('#CartDrawer .cart-line')).toHaveCount(1);
+  // Like a shopper, let the page settle before leaving: WebKit logs module scripts
+  // that a navigation cuts off mid-download, which no page can catch.
+  await page.waitForLoadState('networkidle');
+  await page.goto('/collections/keycaps');
+  await expect(page.locator('.header .cart-count')).toHaveText('1');
+  await page.locator('#CartLink').click();
+  await expect(page.locator('#CartDrawer').getByRole('link', { name: 'Ferrule Linear', exact: true })).toBeVisible();
+});
