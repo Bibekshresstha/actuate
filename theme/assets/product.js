@@ -1,0 +1,241 @@
+/* Product page: the variant picker (radio groups that also work as plain GET forms),
+   the deferred native 3D model and AR button, the quantity stepper, the sticky add
+   bar and the recently-viewed record. */
+import { defineElement } from '@theme/global';
+
+/* ---------- Variant picker ---------- */
+class VariantPicker extends HTMLElement {
+  connectedCallback() {
+    this.variants = JSON.parse(this.querySelector('[data-variants]')?.textContent || '[]');
+    this.section = this.closest('.shopify-section') || document;
+    this.live = this.querySelector('[data-variant-live]');
+    const id = Number(this.dataset.current);
+    this.current = this.variants.find((variant) => variant.id === id) || null;
+    this.onChange = (event) => {
+      if (event.target.matches('input[data-option-position]')) this.update();
+    };
+    // Without JavaScript each option group is its own GET form; with it, nothing submits.
+    this.onSubmit = (event) => event.preventDefault();
+    this.addEventListener('change', this.onChange);
+    this.addEventListener('submit', this.onSubmit);
+    this.markAvailability();
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener('change', this.onChange);
+    this.removeEventListener('submit', this.onSubmit);
+  }
+
+  selection() {
+    const chosen = [];
+    for (const input of this.querySelectorAll('input[data-option-position]:checked')) {
+      chosen[Number(input.dataset.optionPosition) - 1] = input.dataset.value;
+    }
+    return chosen;
+  }
+
+  find(chosen) {
+    return this.variants.find((variant) => variant.options.every((value, i) => chosen[i] === undefined || chosen[i] === value));
+  }
+
+  /** Each value shows whether the combination it would make can be bought. */
+  markAvailability() {
+    const chosen = this.selection();
+    for (const input of this.querySelectorAll('input[data-option-position]')) {
+      const position = Number(input.dataset.optionPosition) - 1;
+      const next = [...chosen];
+      next[position] = input.dataset.value;
+      const variant = this.find(next);
+      if (variant) input.value = String(variant.id);
+      const label = this.querySelector(`label[for="${input.id}"]`);
+      label?.classList.toggle('is-unavailable', !variant || !variant.available);
+    }
+  }
+
+  update() {
+    const variant = this.find(this.selection());
+    const scope = this.section;
+    const strings = window.theme.strings;
+    const addButton = scope.querySelector('[data-add-button]');
+    const addLabel = scope.querySelector('[data-add-label]');
+    const stickyButton = scope.querySelector('[data-sticky-button]');
+    this.markAvailability();
+
+    if (!variant) {
+      addButton?.setAttribute('aria-disabled', 'true');
+      stickyButton?.setAttribute('aria-disabled', 'true');
+      if (addLabel) addLabel.textContent = strings.unavailable;
+      this.announce(null);
+      return;
+    }
+    this.current = variant;
+    const idInput = scope.querySelector('[data-variant-id]');
+    if (idInput) idInput.value = variant.id;
+    for (const button of [addButton, stickyButton]) {
+      if (!button) continue;
+      if (variant.available) button.removeAttribute('aria-disabled');
+      else button.setAttribute('aria-disabled', 'true');
+    }
+    if (addLabel) addLabel.textContent = variant.available ? strings.addToCart : strings.soldOut;
+    const stock = scope.querySelector('[data-stock]');
+    if (stock) stock.textContent = variant.available ? this.dataset.inStock || '' : '';
+    for (const price of scope.querySelectorAll('[data-product-price] [data-price], [data-sticky-price] [data-price]')) {
+      const now = document.createElement('span');
+      now.textContent = variant.price;
+      price.replaceChildren(now);
+      if (variant.compare) {
+        const was = document.createElement('s');
+        was.textContent = variant.compare;
+        price.append(' ', was);
+      }
+    }
+    for (const node of scope.querySelectorAll('[data-option-current]')) {
+      node.textContent = variant.options[Number(node.dataset.optionCurrent) - 1] || '';
+    }
+    this.swapPoster(variant.image);
+    this.announce(variant);
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('variant', variant.id);
+    window.history.replaceState(window.history.state, '', url);
+    document.dispatchEvent(new CustomEvent('variant:change', { detail: { section: this.dataset.section, variant } }));
+  }
+
+  swapPoster(image) {
+    if (!image) return;
+    for (const img of this.section.querySelectorAll('img.variant-poster')) {
+      if (img.currentSrc === image.src || img.getAttribute('src') === image.src) continue;
+      img.srcset = image.srcset;
+      img.src = image.src;
+      img.alt = image.alt;
+    }
+  }
+
+  /** One polite line for screen readers: what is selected, its price and stock. */
+  announce(variant) {
+    if (!this.live) return;
+    const template = this.live.dataset.template || '';
+    if (!variant) {
+      this.live.textContent = window.theme.strings.unavailable;
+      return;
+    }
+    this.live.textContent = template
+      .replace('[options]', variant.options.join(', '))
+      .replace('[price]', variant.price)
+      .replace('[availability]', variant.available ? this.dataset.inStockShort || '' : window.theme.strings.soldOut);
+  }
+}
+defineElement('variant-picker', VariantPicker);
+
+/* ---------- Native 3D model (Shopify model viewer), loaded on request ---------- */
+class ProductModel extends HTMLElement {
+  connectedCallback() {
+    this.button = this.querySelector('[data-model-load]');
+    this.onClick = () => this.load();
+    this.button?.addEventListener('click', this.onClick);
+  }
+
+  disconnectedCallback() {
+    this.button?.removeEventListener('click', this.onClick);
+  }
+
+  load() {
+    const template = this.querySelector('template');
+    const slot = this.querySelector('[data-model-slot]');
+    if (!template || !slot || this.loaded) return;
+    this.loaded = true;
+    slot.replaceChildren(template.content.cloneNode(true));
+    this.classList.add('is-loaded');
+    const viewer = slot.querySelector('model-viewer');
+    const ready = (errors) => {
+      if (errors || !viewer) return;
+      if (window.Shopify?.ModelViewerUI) this.ui = new window.Shopify.ModelViewerUI(viewer);
+      viewer.focus?.();
+    };
+    if (window.Shopify?.loadFeatures) {
+      window.Shopify.loadFeatures([{ name: 'model-viewer-ui', version: '1.0', onLoad: ready }]);
+    }
+  }
+}
+defineElement('product-model', ProductModel);
+
+/* AR: Shopify XR adds the models and reveals [data-shopify-xr] buttons where AR works.
+   It loads on the first sign of a person, so it stays off the first paint. */
+function setupXR() {
+  const sources = document.querySelectorAll('script[data-product-models]');
+  if (!sources.length || !window.Shopify?.loadFeatures) return;
+  const attach = (errors) => {
+    if (errors) return;
+    if (!window.ShopifyXR) {
+      document.addEventListener('shopify_xr_initialized', () => attach(), { once: true });
+      return;
+    }
+    for (const node of sources) {
+      try {
+        window.ShopifyXR.addModels(JSON.parse(node.textContent));
+      } catch {
+        /* a broken model list simply leaves the AR button hidden */
+      }
+      node.remove();
+    }
+    window.ShopifyXR.setupXRElements();
+  };
+  window.Shopify.loadFeatures([{ name: 'shopify-xr', version: '1.0', onLoad: attach }]);
+}
+if (document.querySelector('script[data-product-models]')) {
+  const events = ['scroll', 'touchstart', 'pointerdown', 'pointermove', 'keydown'];
+  const go = () => {
+    for (const name of events) removeEventListener(name, go);
+    setupXR();
+  };
+  for (const name of events) addEventListener(name, go, { passive: true, once: true });
+}
+
+/* ---------- Quantity stepper ---------- */
+document.addEventListener('click', (event) => {
+  const step = event.target.closest('[data-qty-step]');
+  if (!step) return;
+  const input = step.parentElement.querySelector('input');
+  input.value = String(Math.min(99, Math.max(1, Number(input.value || 1) + Number(step.dataset.qtyStep))));
+});
+
+/* ---------- Sticky add bar ---------- */
+class StickyAdd extends HTMLElement {
+  connectedCallback() {
+    const source = document.querySelector('[data-sticky-source]');
+    if (!source || !('IntersectionObserver' in window)) return;
+    this.hidden = false;
+    this.inert = true;
+    // Shown once the main buy buttons have scrolled away above, so the action stays in reach.
+    // The root reaches far below the screen, so "not intersecting" can only mean "above it":
+    // on phones the buttons start below the fold, and a fling or a jump link that carries
+    // them straight past the screen would otherwise never cross a threshold.
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        const away = !entry.isIntersecting;
+        this.classList.toggle('is-visible', away);
+        this.inert = !away;
+      },
+      { rootMargin: '0px 0px 100000px 0px' },
+    );
+    this.observer.observe(source);
+  }
+
+  disconnectedCallback() {
+    this.observer?.disconnect();
+  }
+}
+defineElement('sticky-add', StickyAdd);
+
+/* ---------- Recently viewed (newest first, 8 kept) ---------- */
+try {
+  const entry = JSON.parse(document.querySelector('[data-recently-viewed-entry]')?.textContent || 'null');
+  if (entry) {
+    const key = 'actuate:recently-viewed';
+    const list = JSON.parse(localStorage.getItem(key) || '[]').filter((item) => item.handle !== entry.handle);
+    list.unshift({ ...entry, at: Date.now() });
+    localStorage.setItem(key, JSON.stringify(list.slice(0, 8)));
+  }
+} catch {
+  /* storage can be unavailable (private mode); recently viewed simply stays empty */
+}

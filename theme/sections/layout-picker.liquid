@@ -1,0 +1,225 @@
+{{ 'section-layout-picker.css' | asset_url | stylesheet_tag }}
+<div class="section color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width layout-picker">
+    {%- render 'section-head', meta: section.settings.meta, heading: section.settings.heading, text: section.settings.text -%}
+
+    <fieldset class="layout-picker__sizes">
+      <legend class="label">{{ 'sections.layout_picker.legend' | t }}</legend>
+      {%- for block in section.blocks -%}
+        <input
+          type="radio"
+          class="visually-hidden layout-picker__radio"
+          id="Layout-{{ section.id }}-{{ forloop.index }}"
+          name="layout-{{ section.id }}"
+          aria-controls="LayoutPanel-{{ section.id }}-{{ forloop.index }}"
+          {% if forloop.index == section.settings.selected %}checked{% endif %}
+        >
+        <label class="layout-picker__size" for="Layout-{{ section.id }}-{{ forloop.index }}">
+          <span class="layout-picker__size-name">{{ block.settings.title }}</span>
+          <span class="mono text-xs muted">{{ block.settings.keys }}</span>
+        </label>
+      {%- endfor -%}
+    </fieldset>
+
+    <div class="layout-picker__panels">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          case block.settings.layout
+            when '60'
+              assign w = 316
+            when 'tkl'
+              assign w = 381
+            else
+              assign w = 336
+          endcase
+        -%}
+        <div class="layout-picker__panel" id="LayoutPanel-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+          <div class="layout-picker__stage">
+            <div class="layout-picker__diagram" style="--w: {{ w }}">
+              {%- render 'layout-diagram', id: block.settings.layout -%}
+            </div>
+            <p class="layout-picker__scale mono text-xs muted" aria-hidden="true">{{ 'sections.layout_picker.scale' | t }}</p>
+          </div>
+          <div class="layout-picker__copy">
+            <h3 class="h4">{{ block.settings.title }} <span class="mono text-sm muted">{{ block.settings.keys }}</span></h3>
+            {%- if block.settings.text != blank -%}
+              <div class="text-sm">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.link != blank and block.settings.link_label != blank -%}
+              <p><a class="button button--secondary button--small" href="{{ block.settings.link }}">{{ block.settings.link_label }}</a></p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.layout_picker.name",
+  "tag": "section",
+  "class": "section-layout-picker",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.layout_picker.settings.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.layout_picker.settings.meta.label",
+      "default": "07 / Layout sizes"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.layout_picker.settings.heading.label",
+      "default": "How many keys do you need?"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.layout_picker.settings.text.label"
+    },
+    {
+      "type": "range",
+      "id": "selected",
+      "label": "t:sections.layout_picker.settings.selected.label",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "t:sections.layout_picker.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.layout_picker.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.layout_picker.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "size",
+      "name": "t:sections.layout_picker.blocks.size.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "t:sections.layout_picker.blocks.size.settings.layout.label",
+          "options": [
+            {
+              "value": "60",
+              "label": "t:sections.layout_picker.blocks.size.settings.layout.options__1.label"
+            },
+            {
+              "value": "65",
+              "label": "t:sections.layout_picker.blocks.size.settings.layout.options__2.label"
+            },
+            {
+              "value": "75",
+              "label": "t:sections.layout_picker.blocks.size.settings.layout.options__3.label"
+            },
+            {
+              "value": "tkl",
+              "label": "t:sections.layout_picker.blocks.size.settings.layout.options__4.label"
+            }
+          ],
+          "default": "65"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.layout_picker.blocks.size.settings.title.label",
+          "default": "65%"
+        },
+        {
+          "type": "text",
+          "id": "keys",
+          "label": "t:sections.layout_picker.blocks.size.settings.keys.label",
+          "default": "68 keys"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.layout_picker.blocks.size.settings.text.label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.layout_picker.blocks.size.settings.link.label"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "t:sections.layout_picker.blocks.size.settings.link_label.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.layout_picker.presets.name",
+      "blocks": [
+        {
+          "type": "size",
+          "settings": {
+            "layout": "60",
+            "title": "60%",
+            "keys": "61 keys",
+            "text": "<p>No arrows, no function row. The smallest board that still types everything, with a layer key for the rest.</p>"
+          }
+        },
+        {
+          "type": "size",
+          "settings": {
+            "layout": "65",
+            "title": "65%",
+            "keys": "68 keys",
+            "text": "<p>A 60% plus arrow keys and a short column for Delete and Page Up/Down. The everyday compact.</p>"
+          }
+        },
+        {
+          "type": "size",
+          "settings": {
+            "layout": "75",
+            "title": "75%",
+            "keys": "84 keys",
+            "text": "<p>Adds the function row and keeps everything tight. For people who use F-keys and still want desk space.</p>"
+          }
+        },
+        {
+          "type": "size",
+          "settings": {
+            "layout": "tkl",
+            "title": "TKL",
+            "keys": "87 keys",
+            "text": "<p>Tenkeyless: a full board without the number pad. Spaced-out arrows and a classic navigation cluster.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

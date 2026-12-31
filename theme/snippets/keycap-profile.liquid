@@ -1,0 +1,49 @@
+{%- doc -%}
+  A side view of one keycap profile across rows R1 to R4 (back of the board on the left), drawn at 5 px per mm.
+  Heights are the usual published figures for each family, rounded; sculpted profiles tilt each row.
+
+  @param {string} profile - cherry, oem, sa, dsa or xda
+{%- enddoc -%}
+{%- liquid
+  case profile
+    when 'oem'
+      assign heights = '11.9,9.8,9.0,9.4'
+      assign tilts = '2.4,1.2,0,-1.2'
+    when 'sa'
+      assign heights = '14.6,12.8,12.0,13.3'
+      assign tilts = '3,1.5,0,-1.5'
+    when 'dsa'
+      assign heights = '7.6,7.6,7.6,7.6'
+      assign tilts = '0,0,0,0'
+    when 'xda'
+      assign heights = '9.1,9.1,9.1,9.1'
+      assign tilts = '0,0,0,0'
+    else
+      assign heights = '9.4,7.9,7.6,8.4'
+      assign tilts = '2,1,0,-1'
+  endcase
+  assign height_list = heights | split: ','
+  assign tilt_list = tilts | split: ','
+-%}
+<svg class="keycap-profile__svg" viewBox="0 0 392 104" aria-hidden="true" focusable="false">
+  <line class="keycap-profile__base" x1="0" y1="96" x2="392" y2="96" />
+  {%- for h in height_list -%}
+    {%- liquid
+      assign i = forloop.index0
+      assign t = tilt_list[i] | times: 1.0
+      assign x0 = i | times: 96 | plus: 6
+      assign x1 = x0 | plus: 12
+      assign x2 = x0 | plus: 72
+      assign x3 = x0 | plus: 84
+      assign mid = x0 | plus: 42
+      assign half = t | divided_by: 2.0
+      assign back_h = h | times: 1.0 | plus: half | times: 5
+      assign front_h = h | times: 1.0 | minus: half | times: 5
+      assign yb = 96 | minus: back_h | round: 1
+      assign yf = 96 | minus: front_h | round: 1
+      assign ym = yb | plus: yf | divided_by: 2.0 | plus: 2.5 | round: 1
+    -%}
+    <path class="keycap-profile__cap" d="M{{ x0 }} 96 L{{ x1 }} {{ yb }} Q{{ mid }} {{ ym }} {{ x2 }} {{ yf }} L{{ x3 }} 96 Z" />
+    <text class="keycap-profile__row" x="{{ mid }}" y="88" text-anchor="middle">R{{ forloop.index }}</text>
+  {%- endfor -%}
+</svg>

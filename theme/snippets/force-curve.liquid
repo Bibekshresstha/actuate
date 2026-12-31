@@ -1,0 +1,54 @@
+{%- doc -%}
+  The force curve of a switch as SVG points ("x,y x,y ..."): x = 30 + mm x 64, y = 170 - grams x 2,
+  drawn from its travel, actuation point, tactile bump, actuation force and bottom-out force.
+
+  @param {string} kind - linear, tactile or clicky
+  @param {number} travel - total travel in mm
+  @param {number} actuation - actuation point in mm
+  @param {number} bump - tactile or click point in mm
+  @param {number} force - actuation (or peak) force in grams
+  @param {number} bottom - bottom-out force in grams
+{%- enddoc -%}
+{%- liquid
+  assign travel = travel | times: 1.0
+  assign actuation = actuation | times: 1.0
+  assign bump = bump | times: 1.0
+  assign force = force | times: 1.0
+  assign bottom = bottom | times: 1.0
+  assign late = travel | times: 0.9
+  assign late_force = bottom | times: 0.85
+
+  case kind
+    when 'linear'
+      assign rise = bottom | minus: force
+      assign run = travel | minus: actuation
+      assign slope = rise | divided_by: run
+      assign start = slope | times: actuation
+      assign start = force | minus: start
+      assign mms = '0,' | append: travel
+      assign grams = start | append: ',' | append: bottom
+    when 'clicky'
+      assign snap = bump | plus: 0.15
+      assign snap_force = force | times: 0.62
+      assign act_force = force | times: 0.7
+      assign mms = '0,' | append: bump | append: ',' | append: snap | append: ',' | append: actuation | append: ',' | append: late | append: ',' | append: travel
+      assign grams = '32,' | append: force | append: ',' | append: snap_force | append: ',' | append: act_force | append: ',' | append: late_force | append: ',' | append: bottom
+    else
+      assign act_force = force | times: 0.78
+      assign mms = '0,' | append: bump | append: ',' | append: actuation | append: ',' | append: late | append: ',' | append: travel
+      assign grams = '30,' | append: force | append: ',' | append: act_force | append: ',' | append: late_force | append: ',' | append: bottom
+  endcase
+
+  assign mm_list = mms | split: ','
+  assign gram_list = grams | split: ','
+  for mm in mm_list
+    assign g = gram_list[forloop.index0] | times: 1.0
+    assign x = mm | times: 64.0 | plus: 30 | round: 1
+    assign y = g | times: 2.0
+    assign y = 170 | minus: y | round: 1
+    unless forloop.first
+      echo ' '
+    endunless
+    echo x | append: ',' | append: y
+  endfor
+-%}

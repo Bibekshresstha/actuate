@@ -1,0 +1,385 @@
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign keeb = product.metafields.keeb
+  assign form_id = 'ProductForm-' | append: section.id
+  assign is_board = false
+  if keeb.layout != blank and settings.enable_3d and section.settings.show_stage
+    assign is_board = true
+  endif
+  assign poster_media = current_variant.featured_media | default: product.featured_media
+  assign poster = poster_media.preview_image
+
+  # Images that belong to a variant are shown through the stage, not repeated below it.
+  assign variant_media = ','
+  for variant in product.variants
+    if variant.featured_media
+      assign variant_media = variant_media | append: variant.featured_media.id | append: ','
+    endif
+  endfor
+  assign models = product.media | where: 'media_type', 'model'
+  assign first_model = models | first
+-%}
+<div class="section product-page color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width product">
+    <div class="product__media">
+      <div class="product__stage">
+        {%- if is_board -%}
+          {%- render 'board-stage',
+            product: product,
+            variant: current_variant,
+            section_id: section.id,
+            sizes: '(min-width: 990px) 56vw, 100vw',
+            preload: true,
+            loading: 'eager'
+          -%}
+        {%- else -%}
+          <div class="media product__poster">
+            {%- if poster -%}
+              {{
+                poster
+                | image_url: width: 1600
+                | image_tag:
+                  class: 'variant-poster',
+                  sizes: '(min-width: 990px) 56vw, 100vw',
+                  widths: '352, 540, 720, 960, 1200, 1600',
+                  loading: 'eager',
+                  preload: true,
+                  alt: poster.alt
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if first_model -%}
+          <div class="product__stage-actions">
+            <a class="link text-sm" href="#Model-{{ section.id }}">{% render 'icon', name: 'cube' %}{{ 'products.product.jump_to_model' | t }}</a>
+            <button
+              type="button"
+              class="button button--secondary button--small product__ar"
+              data-shopify-xr
+              data-shopify-model3d-id="{{ first_model.id }}"
+              data-shopify-title="{{ product.title | escape }}"
+              data-shopify-xr-hidden
+            >
+              {% render 'icon', name: 'ar' %}{{ 'products.product.view_ar' | t }}
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="product__info">
+      <nav class="breadcrumbs text-xs mono" aria-label="{{ 'general.breadcrumbs.label' | t }}">
+        <ol>
+          <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumbs.home' | t }}</a></li>
+          {%- liquid
+            assign crumb = nil
+            for candidate in product.collections
+              if candidate.handle != 'all'
+                assign crumb = candidate
+                break
+              endif
+            endfor
+          -%}
+          {%- if crumb -%}
+            <li><a href="{{ crumb.url }}">{{ crumb.title }}</a></li>
+          {%- endif -%}
+          <li aria-current="page">{{ product.title }}</li>
+        </ol>
+      </nav>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'title' -%}
+            <div class="product__title-block" {{ block.shopify_attributes }}>
+              {%- if keeb.model_code != blank or product.type != blank -%}
+                <p class="eyebrow">{{ product.type }}{% if keeb.layout != blank %} / {{ keeb.layout.value }}{% endif %}{% if keeb.switch_type != blank %} / {{ keeb.switch_type.value }}{% endif %}</p>
+              {%- endif -%}
+              <h1 class="product__title">{{ product.title }}</h1>
+            </div>
+
+          {%- when 'price' -%}
+            <div class="product__price" data-product-price {{ block.shopify_attributes }}>
+              {% render 'price', product: product, variant: current_variant, class: 'price--large' %}
+            </div>
+
+          {%- when 'variant_picker' -%}
+            {%- render 'product-options', product: product, variant: current_variant, section_id: section.id, attributes: block.shopify_attributes -%}
+
+          {%- when 'buy_buttons' -%}
+            {%- render 'buy-form', product: product, variant: current_variant, form_id: form_id, section_id: section.id, sticky_source: true, attributes: block.shopify_attributes -%}
+
+          {%- when 'specs' -%}
+            <div class="product__specs" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}
+                <h2 class="label">{{ block.settings.heading }}</h2>
+              {%- endif -%}
+              {% render 'spec-sheet', product: product %}
+            </div>
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              <div class="product__description prose" {{ block.shopify_attributes }}>{{ product.description }}</div>
+            {%- endif -%}
+
+          {%- when 'collapsible' -%}
+            <details class="product__tab" {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.heading }}{% render 'icon', name: 'plus' %}</summary>
+              <div class="prose">{{ block.settings.content }}</div>
+            </details>
+
+          {%- when 'text' -%}
+            <div class="product__text {{ block.settings.style }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- liquid
+    assign extra = 0
+    for media in product.media
+      assign key = ',' | append: media.id | append: ','
+      if media.media_type == 'image' and variant_media contains key
+        continue
+      endif
+      if media.id == poster_media.id
+        continue
+      endif
+      assign extra = extra | plus: 1
+    endfor
+  -%}
+  {%- if extra > 0 -%}
+    <div class="page-width product__views">
+      <h2 class="label">{{ 'products.product.more_views' | t }}</h2>
+      <ul class="product__views-list" role="list">
+        {%- for media in product.media -%}
+          {%- assign key = ',' | append: media.id | append: ',' -%}
+          {%- if media.media_type == 'image' and variant_media contains key -%}{%- continue -%}{%- endif -%}
+          {%- if media.id == poster_media.id -%}{%- continue -%}{%- endif -%}
+          <li class="product__view">
+            {%- case media.media_type -%}
+              {%- when 'model' -%}
+                <product-model class="product-model media" id="Model-{{ section.id }}" style="--ratio: 1">
+                  <div class="product-model__slot" data-model-slot>
+                    {{
+                      media.preview_image
+                      | image_url: width: 1200
+                      | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 85vw', widths: '540, 720, 960, 1200', alt: media.alt
+                    }}
+                  </div>
+                  <button type="button" class="button button--secondary button--small product-model__load" data-model-load>
+                    {% render 'icon', name: 'cube' %}{{ 'products.product.view_3d' | t }}
+                    <span class="visually-hidden">: {{ media.alt | escape }}</span>
+                  </button>
+                  <template>{{ media | model_viewer_tag: image_size: '1024x', reveal: 'interaction', toggleable: true }}</template>
+                </product-model>
+              {%- when 'image' -%}
+                <figure class="media">
+                  {{
+                    media.preview_image
+                    | image_url: width: 1200
+                    | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 85vw', widths: '540, 720, 960, 1200', alt: media.alt
+                  }}
+                </figure>
+              {%- else -%}
+                <figure class="media">{{ media | media_tag: image_size: '1200x' }}</figure>
+            {%- endcase -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if models.size > 0 -%}
+    <script type="application/json" data-product-models>{{ models | json }}</script>
+  {%- endif -%}
+
+  {%- if section.settings.sticky_bar -%}
+    <sticky-add class="sticky-add color-{{ section.settings.color_scheme }}" hidden>
+      <div class="sticky-add__text">
+        <p class="sticky-add__title">{{ product.title }}</p>
+        <p class="text-sm" data-sticky-price>{% render 'price', product: product, variant: current_variant %}</p>
+      </div>
+      <button type="submit" form="{{ form_id }}" class="button button--small" data-sticky-button{% unless current_variant.available %} aria-disabled="true"{% endunless %}>
+        {{- 'products.product.add_to_cart' | t -}}
+      </button>
+    </sticky-add>
+  {%- endif -%}
+</div>
+
+<script src="{{ 'product.js' | asset_url }}" type="module"></script>
+{%- if is_board -%}
+  <script src="{{ 'keeb.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "description": {{ product.description | strip_html | strip | json }},
+    "url": {{ request.origin | append: product.url | json }},
+    {%- if product.featured_image %}
+      "image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+    {%- endif %}
+    "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          "name": {{ variant.title | json }},
+          {%- if variant.sku != blank %}"sku": {{ variant.sku | json }},{% endif %}
+          "availability": "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price": {{ variant.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "url": {{ request.origin | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main_product.name",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.main_product.settings.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stage",
+      "label": "t:sections.main_product.settings.show_stage.label",
+      "info": "t:sections.main_product.settings.show_stage.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_bar",
+      "label": "t:sections.main_product.settings.sticky_bar.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main_product.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.main_product.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.main_product.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "title",
+      "name": "t:sections.main_product.blocks.title.name",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "t:sections.main_product.blocks.price.name",
+      "limit": 1
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.main_product.blocks.variant_picker.name",
+      "limit": 1
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.main_product.blocks.buy_buttons.name",
+      "limit": 1
+    },
+    {
+      "type": "specs",
+      "name": "t:sections.main_product.blocks.specs.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.main_product.blocks.specs.settings.heading.label",
+          "default": "Spec sheet"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:sections.main_product.blocks.description.name",
+      "limit": 1
+    },
+    {
+      "type": "collapsible",
+      "name": "t:sections.main_product.blocks.collapsible.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.main_product.blocks.collapsible.settings.heading.label",
+          "default": "Shipping and returns"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.main_product.blocks.collapsible.settings.content.label"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.main_product.blocks.text.name",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.main_product.blocks.text.settings.text.label"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "t:sections.main_product.blocks.text.settings.style.label",
+          "options": [
+            {
+              "value": "text-sm",
+              "label": "t:sections.main_product.blocks.text.settings.style.options__1.label"
+            },
+            {
+              "value": "text-sm muted",
+              "label": "t:sections.main_product.blocks.text.settings.style.options__2.label"
+            }
+          ],
+          "default": "text-sm muted"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Actuate",
+    "theme_version": "1.0.0",
+    "theme_author": "Bibek Shrestha",
+    "theme_documentation_url": "https://github.com/Bibekshresstha/actuate",
+    "theme_support_url": "https://github.com/Bibekshresstha/actuate/issues"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      { "type": "header", "content": "Color schemes" },
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          { "type": "color", "id": "background", "label": "Background", "default": "#F1EEE7" },
+          { "type": "color", "id": "surface", "label": "Media plate and panels", "default": "#E4E0D6" },
+          { "type": "color", "id": "text", "label": "Text", "default": "#1B1712" },
+          { "type": "color", "id": "muted", "label": "Secondary text", "default": "#57524A" },
+          { "type": "color", "id": "accent", "label": "Signal (buttons, highlights)", "default": "#E8590C" },
+          { "type": "color", "id": "on_accent", "label": "Text on signal", "default": "#1B1712" },
+          { "type": "color", "id": "accent_text", "label": "Signal as text (links, labels)", "info": "Keep 4.5:1 contrast with the background.", "default": "#B3410A" },
+          { "type": "color", "id": "rule", "label": "Hairlines", "default": "#CDC8BD" }
+        ],
+        "role": {
+          "background": "background",
+          "text": "text",
+          "primary_button": "accent",
+          "on_primary_button": "on_accent",
+          "primary_button_border": "accent",
+          "secondary_button": "background",
+          "on_secondary_button": "text",
+          "secondary_button_border": "text",
+          "icons": "text",
+          "links": "accent_text"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      { "type": "font_picker", "id": "type_display_font", "label": "Display", "default": "archivo_n6" },
+      { "type": "range", "id": "display_scale", "label": "Display size", "min": 80, "max": 130, "step": 5, "unit": "%", "default": 100 },
+      { "type": "font_picker", "id": "type_body_font", "label": "Body", "default": "archivo_n4" },
+      { "type": "font_picker", "id": "type_mono_font", "label": "Specs and labels (monospace)", "default": "azeret_mono_n4" }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "label": "Page width", "min": 1000, "max": 1600, "step": 40, "unit": "px", "default": 1440 },
+      {
+        "type": "select",
+        "id": "button_shape",
+        "label": "Button corners",
+        "options": [
+          { "value": "square", "label": "Square" },
+          { "value": "crisp", "label": "Crisp (2 px)" },
+          { "value": "round", "label": "Rounded (6 px)" }
+        ],
+        "default": "crisp"
+      }
+    ]
+  },
+  {
+    "name": "3D and sound",
+    "settings": [
+      { "type": "paragraph", "content": "3D scenes load only near the screen, after the page has painted. Visitors with reduced motion, Save-Data or no WebGL always see the still images." },
+      { "type": "checkbox", "id": "enable_3d", "label": "Enable live 3D scenes", "default": true },
+      { "type": "checkbox", "id": "motion_enabled", "label": "Enable scroll and press motion", "info": "Always off for visitors who ask for reduced motion.", "default": true },
+      { "type": "paragraph", "content": "Switch sounds are always off until the visitor turns them on." }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "options": [
+          { "value": "drawer", "label": "Drawer" },
+          { "value": "page", "label": "Page" },
+          { "value": "notification", "label": "Notification" }
+        ],
+        "default": "drawer"
+      },
+      { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping from (store currency, 0 to hide)", "default": 150 },
+      { "type": "checkbox", "id": "cart_gift_note", "label": "Show order note", "default": true }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [{ "type": "checkbox", "id": "predictive_search_enabled", "label": "Enable search suggestions", "default": true }]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      { "type": "image_picker", "id": "share_image", "label": "Default social sharing image" },
+      { "type": "text", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "text", "id": "social_youtube", "label": "YouTube URL" }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [{ "type": "image_picker", "id": "favicon", "label": "Favicon image", "info": "Shown at 32 x 32 px." }]
+  }
+]

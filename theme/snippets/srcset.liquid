@@ -1,0 +1,21 @@
+{%- doc -%}
+  A srcset string for an image at the theme's standard widths, capped at the image's own width.
+
+  @param {object} image - the image
+{%- enddoc -%}
+{%- liquid
+  assign widths = '352,540,720,960,1200,1600' | split: ','
+  assign first = true
+  for w in widths
+    assign size = w | times: 1
+    if size > image.width and first == false
+      break
+    endif
+    unless first
+      echo ', '
+    endunless
+    echo image | image_url: width: size
+    echo ' ' | append: size | append: 'w'
+    assign first = false
+  endfor
+-%}

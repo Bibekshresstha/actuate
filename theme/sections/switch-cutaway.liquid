@@ -1,0 +1,242 @@
+{{ 'section-switch-cutaway.css' | asset_url | stylesheet_tag }}
+<div class="section color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width cutaway">
+    {%- render 'section-head', meta: section.settings.meta, heading: section.settings.heading, text: section.settings.text -%}
+
+    {%- if section.blocks.size > 1 -%}
+      <fieldset class="cutaway__tabs">
+        <legend class="visually-hidden">{{ 'sections.cutaway.choose' | t }}</legend>
+        {%- for block in section.blocks -%}
+          {%- assign tab_label = block.settings.product.title | default: block.settings.label -%}
+          <input
+            type="radio"
+            class="visually-hidden cutaway__radio"
+            id="Cutaway-{{ section.id }}-{{ forloop.index }}"
+            name="cutaway-{{ section.id }}"
+            aria-controls="CutawayPanel-{{ section.id }}-{{ forloop.index }}"
+            {% if forloop.first %}checked{% endif %}
+          >
+          <label class="cutaway__tab" for="Cutaway-{{ section.id }}-{{ forloop.index }}">
+            {%- assign kind = block.settings.product.metafields.keeb.switch_type.value | handle -%}
+            <span class="swatch" data-swatch="{{ kind }}" aria-hidden="true"></span>{{ tab_label }}
+          </label>
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+
+    <div class="cutaway__panels">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign product = block.settings.product
+          assign keeb = product.metafields.keeb
+          assign kind = keeb.switch_type.value | handle
+          assign travel = keeb.travel_mm.value | times: 1.0
+          assign actuation = keeb.actuation_mm.value | times: 1.0
+          assign bump = keeb.bump_mm.value | times: 1.0
+          assign force = keeb.actuation_force_g.value | times: 1.0
+          assign bottom = keeb.bottom_out_g.value | times: 1.0
+          assign ready = false
+          if travel > 0 and actuation > 0 and actuation < travel and force > 0 and bottom > 0
+            assign ready = true
+          endif
+          if kind != 'tactile' and kind != 'clicky'
+            assign kind = 'linear'
+          endif
+          if kind != 'linear' and bump <= 0
+            assign bump = actuation | times: 0.6
+          endif
+          assign travel_px = travel | times: 12
+          assign end_x = travel | times: 64 | plus: 30
+          assign act_x = actuation | times: 64 | plus: 30 | round: 1
+          assign bump_x = bump | times: 64 | plus: 30 | round: 1
+          assign whole_mm = travel | floor
+          assign bump_y = force | times: 2 | plus: 8
+          assign bump_y = 170 | minus: bump_y
+          assign range_id = 'Depth-' | append: section.id | append: '-' | append: forloop.index
+          capture act_label
+            render 'decimal', value: keeb.actuation_mm.value
+          endcapture
+        -%}
+        <div class="cutaway__panel" id="CutawayPanel-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+          {%- if ready -%}
+            {%- capture curve -%}{% render 'force-curve', kind: kind, travel: travel, actuation: actuation, bump: bump, force: force, bottom: bottom %}{%- endcapture -%}
+            <switch-cutaway
+              class="cutaway__figure"
+              data-module="@theme/keeb"
+              data-kind="{{ kind }}"
+              data-actuation="{{ actuation }}"
+              data-curve="{{ curve | strip }}"
+              data-origin-x="30"
+              data-scale-x="64"
+              data-label-on="{{ 'sections.cutaway.depth_on' | t }}"
+              data-label-off="{{ 'sections.cutaway.depth_off' | t }}"
+              style="--travel: {{ travel_px }}"
+            >
+              <div class="cutaway__drawings">
+                <svg class="cutaway__switch" viewBox="0 0 200 230" aria-hidden="true" focusable="false">
+                  <rect class="cw-pcb" x="6" y="196" width="188" height="10" />
+                  <path class="cw-housing" d="M38 108 H162 V188 H38 Z" />
+                  <path class="cw-plate" d="M6 100 H54 V108 H6 Z M146 100 H194 V108 H146 Z" />
+                  <path class="cw-housing cw-housing--top" d="M46 74 H154 L162 108 H38 Z" />
+                  <line class="cw-leaf" x1="134" y1="128" x2="134" y2="176" />
+                  <line class="cw-leaf cw-leaf--moving" x1="124" y1="124" x2="124" y2="176" />
+                  <g class="cw-spring-wrap">
+                    <polyline class="cw-spring" points="86,132 114,138 86,144 114,150 86,156 114,162 86,168 114,174 86,180 100,184" />
+                  </g>
+                  <g class="cw-stem">
+                    <path class="cw-stem__body" d="M88 30 H112 V62 H124 V100 H116 V126 H84 V100 H76 V62 H88 Z" />
+                    <path class="cw-stem__cross" d="M96 18 H104 V30 H96 Z M90 22 H110 V26 H90 Z" />
+                    {%- if kind == 'tactile' or kind == 'clicky' -%}
+                      <path class="cw-stem__bump" d="M116 104 L123 110 L116 116 Z" />
+                    {%- endif -%}
+                  </g>
+                  <line class="cw-act-line" x1="30" y1="{{ actuation | times: 12 | plus: 126 }}" x2="170" y2="{{ actuation | times: 12 | plus: 126 }}" />
+                </svg>
+
+                <svg class="cutaway__graph" viewBox="0 0 {{ end_x | plus: 34 | ceil }} 200" aria-hidden="true" focusable="false">
+                  {%- for g in (1..3) -%}
+                    {%- assign gy = g | times: 40 -%}
+                    {%- assign gy = 170 | minus: gy -%}
+                    <line class="cw-grid" x1="30" y1="{{ gy }}" x2="{{ end_x }}" y2="{{ gy }}" />
+                    <text class="cw-tick" x="24" y="{{ gy | plus: 3 }}" text-anchor="end">{{ g | times: 20 }}</text>
+                  {%- endfor -%}
+                  {%- for mm in (0..whole_mm) -%}
+                    <text class="cw-tick" x="{{ mm | times: 64 | plus: 30 }}" y="186" text-anchor="middle">{{ mm }}</text>
+                  {%- endfor -%}
+                  <text class="cw-axis" x="{{ end_x }}" y="198" text-anchor="end">{{ 'sections.cutaway.axis_mm' | t }}</text>
+                  <text class="cw-axis" x="30" y="14">{{ 'sections.cutaway.axis_g' | t }}</text>
+                  <path class="cw-axes" d="M30 24 V170 H{{ end_x }}" />
+                  <line class="cw-act" x1="{{ act_x }}" y1="24" x2="{{ act_x }}" y2="170" />
+                  <text class="cw-note" x="{{ act_x | plus: 4 }}" y="34">{{ 'sections.cutaway.actuation_at' | t: mm: act_label }}</text>
+                  {%- if kind != 'linear' -%}
+                    <text class="cw-note cw-note--bump" x="{{ bump_x }}" y="{{ bump_y }}" text-anchor="middle">{% if kind == 'clicky' %}{{ 'sections.cutaway.click' | t }}{% else %}{{ 'sections.cutaway.bump' | t }}{% endif %}</text>
+                  {%- endif -%}
+                  <polyline class="cw-curve" points="{{ curve | strip }}" />
+                  <g class="cw-marker" data-marker transform="translate(30 170)"><circle r="5" /></g>
+                </svg>
+              </div>
+
+              <div class="cutaway__control" hidden>
+                <label class="label" for="{{ range_id }}">{{ 'sections.cutaway.press' | t }}</label>
+                <input class="cutaway__range" type="range" id="{{ range_id }}" data-depth min="0" max="{{ travel }}" step="0.1" value="0">
+                <output class="cutaway__readout mono text-sm" for="{{ range_id }}" data-depth-readout></output>
+              </div>
+            </switch-cutaway>
+          {%- elsif request.design_mode -%}
+            <p class="muted">{{ 'sections.cutaway.missing' | t }}</p>
+          {%- endif -%}
+
+          <div class="cutaway__copy">
+            <h3 class="h4">{{ product.title | default: block.settings.label }}</h3>
+            {%- if block.settings.text != blank -%}
+              <div class="text-sm">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if product -%}
+              {% render 'spec-sheet', product: product, class: 'specs--compact' %}
+              <p><a class="link text-sm" href="{{ product.url }}">{{ 'sections.cutaway.shop' | t: title: product.title }}</a></p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.switch_cutaway.name",
+  "tag": "section",
+  "class": "section-switch-cutaway",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.switch_cutaway.settings.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.switch_cutaway.settings.meta.label",
+      "default": "04 / Inside the switch"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.switch_cutaway.settings.heading.label",
+      "default": "Where the key actually fires"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.switch_cutaway.settings.text.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.switch_cutaway.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.switch_cutaway.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.switch_cutaway.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "switch",
+      "name": "t:sections.switch_cutaway.blocks.switch.name",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.switch_cutaway.blocks.switch.settings.product.label",
+          "info": "t:sections.switch_cutaway.blocks.switch.settings.product.info"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.switch_cutaway.blocks.switch.settings.label.label",
+          "info": "t:sections.switch_cutaway.blocks.switch.settings.label.info"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.switch_cutaway.blocks.switch.settings.text.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.switch_cutaway.presets.name",
+      "blocks": [
+        {
+          "type": "switch"
+        },
+        {
+          "type": "switch"
+        },
+        {
+          "type": "switch"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

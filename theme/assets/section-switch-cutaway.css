@@ -1,0 +1,217 @@
+.cutaway__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cutaway__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  cursor: pointer;
+}
+.cutaway__radio:checked + .cutaway__tab {
+  border-color: var(--color-text);
+  box-shadow: inset 0 -3px 0 var(--color-accent);
+}
+.cutaway__radio:focus-visible + .cutaway__tab {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.cutaway__panel {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+/* Only the checked tab's panel shows; the radios work without JavaScript. */
+.cutaway__tabs ~ .cutaway__panels .cutaway__panel {
+  display: none;
+}
+.cutaway__tabs:has(.cutaway__radio:nth-of-type(1):checked) ~ .cutaway__panels .cutaway__panel:nth-child(1),
+.cutaway__tabs:has(.cutaway__radio:nth-of-type(2):checked) ~ .cutaway__panels .cutaway__panel:nth-child(2),
+.cutaway__tabs:has(.cutaway__radio:nth-of-type(3):checked) ~ .cutaway__panels .cutaway__panel:nth-child(3) {
+  display: grid;
+}
+
+.cutaway__figure {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  --depth: 0;
+}
+.cutaway__drawings {
+  display: grid;
+  gap: 1rem;
+  align-items: end;
+}
+/* On a phone the drawings stack, so the graph keeps readable labels. */
+.cutaway__switch {
+  justify-self: center;
+  max-width: 11rem;
+}
+@media (min-width: 750px) {
+  .cutaway__drawings {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .cutaway__switch {
+    max-width: none;
+  }
+}
+.cutaway__drawings svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Cross-section */
+.cw-pcb {
+  fill: #2f4a3a;
+}
+.cw-housing {
+  fill: rgb(var(--color-text-rgb) / 0.06);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+.cw-housing--top {
+  fill: rgb(var(--color-text-rgb) / 0.12);
+}
+.cw-plate {
+  fill: var(--color-muted);
+}
+.cw-leaf {
+  stroke: var(--color-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cw-leaf--moving {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform var(--dur-click) var(--ease-actuate), stroke var(--dur-click) linear;
+}
+[data-actuated] .cw-leaf {
+  stroke: var(--color-accent);
+}
+[data-actuated] .cw-leaf--moving {
+  transform: rotate(6deg);
+}
+.cw-spring-wrap {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(calc(1 - var(--depth) * var(--travel, 48) / 52));
+}
+.cw-spring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.cw-stem {
+  transform: translateY(calc(var(--depth) * var(--travel, 48) * 1px));
+}
+.cw-stem__body,
+.cw-stem__cross {
+  fill: var(--stem-color, #e6dcc0);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+switch-cutaway[data-kind='tactile'] {
+  --stem-color: #6e7f8d;
+}
+switch-cutaway[data-kind='clicky'] {
+  --stem-color: #e8590c;
+}
+.cw-stem__bump {
+  fill: var(--color-text);
+}
+.cw-act-line {
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+/* Force curve */
+.cw-grid {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+.cw-axes {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+.cw-tick,
+.cw-axis,
+.cw-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-muted);
+}
+.cw-note {
+  fill: var(--color-text);
+}
+.cw-act {
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.cw-curve {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cw-marker circle {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+[data-actuated] .cw-marker circle {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.cutaway__control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+.cutaway__control .label {
+  grid-column: 1 / -1;
+}
+.cutaway__range {
+  width: 100%;
+  accent-color: var(--color-accent);
+  min-height: 2.75rem;
+}
+.cutaway__readout {
+  min-width: 11ch;
+  text-align: right;
+}
+.cutaway__copy {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.specs--compact {
+  font-size: var(--step--1);
+}
+
+@media (min-width: 990px) {
+  .cutaway__panel {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: start;
+  }
+}

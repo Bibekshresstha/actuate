@@ -1,0 +1,1181 @@
+{
+  "sections": {
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        }
+      },
+      "blocks": {
+        "announcement": {
+          "name": "Announcement",
+          "settings": {
+            "text": {
+              "label": "Text"
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Announcement bar"
+      }
+    },
+    "cart_drawer": {
+      "name": "Cart drawer",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "empty_collection": {
+          "label": "Collection for an empty cart"
+        }
+      }
+    },
+    "cart_icon_bubble": {
+      "name": "Cart count"
+    },
+    "contact_form": {
+      "name": "Contact form",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Contact form"
+      }
+    },
+    "faq": {
+      "name": "FAQ",
+      "settings": {
+        "meta": {
+          "label": "Margin note"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "schema": {
+          "label": "Add FAQ structured data"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "FAQ"
+      }
+    },
+    "featured_collection": {
+      "name": "Featured collection",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "meta": {
+          "label": "Margin note",
+          "info": "Shown in the left margin. Leave blank to show the product count."
+        },
+        "collection": {
+          "label": "Collection"
+        },
+        "products_to_show": {
+          "label": "Products to show"
+        },
+        "columns": {
+          "label": "Columns on desktop"
+        },
+        "quick_add": {
+          "label": "Show quick add"
+        },
+        "show_view_all": {
+          "label": "Show link to the collection"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Featured collection"
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "credit": {
+          "label": "Credit line",
+          "info": "A short line beside the copyright, such as a theme or studio credit."
+        },
+        "show_powered_by": {
+          "label": "Show \"Powered by Shopify\""
+        }
+      },
+      "blocks": {
+        "brand": {
+          "name": "Store name and text",
+          "settings": {
+            "text": {
+              "label": "Text"
+            }
+          }
+        },
+        "menu": {
+          "name": "Menu",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            },
+            "menu": {
+              "label": "Menu"
+            }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            },
+            "text": {
+              "label": "Text"
+            }
+          }
+        }
+      }
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "logo": {
+          "label": "Logo"
+        },
+        "logo_width": {
+          "label": "Logo width"
+        },
+        "menu": {
+          "label": "Menu"
+        },
+        "sticky": {
+          "label": "Stick to the top on scroll"
+        },
+        "show_search": {
+          "label": "Show search"
+        }
+      }
+    },
+    "main_404": {
+      "name": "Page not found",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_article": {
+      "name": "Blog post",
+      "settings": {
+        "show_image": {
+          "label": "Show the post image"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_blog": {
+      "name": "Blog posts",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_cart": {
+      "name": "Cart",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_collection": {
+      "name": "Product grid",
+      "settings": {
+        "products_per_page": {
+          "label": "Products per page"
+        },
+        "columns": {
+          "label": "Columns on desktop"
+        },
+        "default_view": {
+          "label": "Default view",
+          "options__1": {
+            "label": "Grid"
+          },
+          "options__2": {
+            "label": "List"
+          }
+        },
+        "show_description": {
+          "label": "Show collection description"
+        },
+        "enable_filtering": {
+          "label": "Enable filtering",
+          "info": "Customize filters with the Search & Discovery app."
+        },
+        "enable_sorting": {
+          "label": "Enable sorting"
+        },
+        "quick_add": {
+          "label": "Show quick add"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_list_collections": {
+      "name": "Collections list",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_page": {
+      "name": "Page",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "main_search": {
+      "name": "Search results",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "newsletter": {
+      "name": "Newsletter",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button label"
+        }
+      },
+      "presets": {
+        "name": "Newsletter"
+      }
+    },
+    "predictive_search": {
+      "name": "Predictive search"
+    },
+    "product_recommendations": {
+      "name": "Product recommendations",
+      "settings": {
+        "paragraph__1": {
+          "content": "Complementary picks come from the keeb.pairs_with metafield first, then Shopify's complementary recommendations (Search & Discovery). Related picks come from Shopify's related recommendations."
+        },
+        "intent": {
+          "label": "Show",
+          "options__1": {
+            "label": "Products that go with it"
+          },
+          "options__2": {
+            "label": "Similar products"
+          }
+        },
+        "meta": {
+          "label": "Margin note"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "limit": {
+          "label": "Products to show"
+        },
+        "quick_add": {
+          "label": "Show quick add"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    },
+    "rich_text": {
+      "name": "Rich text",
+      "settings": {
+        "alignment": {
+          "label": "Alignment",
+          "options__1": {
+            "label": "Left"
+          },
+          "options__2": {
+            "label": "Center"
+          }
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "heading": {
+          "name": "Heading",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "text": {
+              "label": "Text"
+            },
+            "serif": {
+              "label": "Larger text"
+            }
+          }
+        },
+        "button": {
+          "name": "Button",
+          "settings": {
+            "label": {
+              "label": "Label"
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Rich text"
+      }
+    },
+    "main_password": {
+      "name": "Opening soon",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        }
+      }
+    },
+    "build_guide": {
+      "name": "Build guide",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "link_label": {
+          "label": "Link label"
+        },
+        "link": {
+          "label": "Link"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "step": {
+          "name": "Step",
+          "settings": {
+            "layer": {
+              "label": "Layer it lights",
+              "options__1": {
+                "label": "Case"
+              },
+              "options__2": {
+                "label": "Gaskets"
+              },
+              "options__3": {
+                "label": "PCB"
+              },
+              "options__4": {
+                "label": "Plate"
+              },
+              "options__5": {
+                "label": "Switches"
+              },
+              "options__6": {
+                "label": "Keycaps"
+              }
+            },
+            "title": {
+              "label": "Title"
+            },
+            "time": {
+              "label": "Time"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "tool": {
+              "label": "Tool for this step"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Build guide"
+      }
+    },
+    "configurator": {
+      "name": "Build your board",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "product": {
+          "label": "Board",
+          "info": "Each option of the board (case finish, switches, keycaps) is a real variant. The 3D board follows the selected one."
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "link_label": {
+          "label": "Product link label"
+        },
+        "show_specs": {
+          "label": "Show the spec sheet"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Build your board"
+      }
+    },
+    "hero_exploded": {
+      "name": "Exploded view hero",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "product": {
+          "label": "Board",
+          "info": "A product with a keeb.layout metafield. Its layout and first variant set the 3D board."
+        },
+        "image": {
+          "label": "Assembled image",
+          "info": "Shown first, and wherever 3D is off. Defaults to the board's photo."
+        },
+        "image_exploded": {
+          "label": "Exploded image",
+          "info": "Shown where 3D is off or motion is reduced."
+        },
+        "caption": {
+          "label": "Exploded image caption"
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "First button label"
+        },
+        "button_link": {
+          "label": "First button link"
+        },
+        "button2_label": {
+          "label": "Second button label"
+        },
+        "button2_link": {
+          "label": "Second button link"
+        },
+        "legend_heading": {
+          "label": "Layer list heading"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "layer": {
+          "name": "Layer",
+          "settings": {
+            "layer": {
+              "label": "Layer in the 3D board",
+              "options__1": {
+                "label": "Keycaps"
+              },
+              "options__2": {
+                "label": "Switches"
+              },
+              "options__3": {
+                "label": "Plate"
+              },
+              "options__4": {
+                "label": "PCB"
+              },
+              "options__5": {
+                "label": "Gaskets and foam"
+              },
+              "options__6": {
+                "label": "Case"
+              }
+            },
+            "title": {
+              "label": "Name"
+            },
+            "detail": {
+              "label": "Detail"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Exploded view hero"
+      }
+    },
+    "keycap_profiles": {
+      "name": "Keycap profiles",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "profile": {
+          "name": "Profile",
+          "settings": {
+            "profile": {
+              "label": "Profile drawing",
+              "options__1": {
+                "label": "Cherry"
+              },
+              "options__2": {
+                "label": "OEM"
+              },
+              "options__3": {
+                "label": "SA"
+              },
+              "options__4": {
+                "label": "DSA"
+              },
+              "options__5": {
+                "label": "XDA"
+              }
+            },
+            "title": {
+              "label": "Title"
+            },
+            "shape": {
+              "label": "Shape note"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "product": {
+              "label": "Keycap set in this profile"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Keycap profiles"
+      }
+    },
+    "layout_picker": {
+      "name": "Layout size picker",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "selected": {
+          "label": "Size selected first"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "size": {
+          "name": "Size",
+          "settings": {
+            "layout": {
+              "label": "Layout",
+              "options__1": {
+                "label": "60%"
+              },
+              "options__2": {
+                "label": "65%"
+              },
+              "options__3": {
+                "label": "75%"
+              },
+              "options__4": {
+                "label": "TKL"
+              }
+            },
+            "title": {
+              "label": "Title"
+            },
+            "keys": {
+              "label": "Key count"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "link": {
+              "label": "Link"
+            },
+            "link_label": {
+              "label": "Link label"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Layout size picker"
+      }
+    },
+    "main_product": {
+      "name": "Product information",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "show_stage": {
+          "label": "Show the 3D configurator on boards",
+          "info": "Boards are products with a keeb.layout metafield. The variant's photo shows until the 3D board is ready, and stays where 3D is off."
+        },
+        "sticky_bar": {
+          "label": "Show the sticky add-to-cart bar"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "title": {
+          "name": "Title"
+        },
+        "price": {
+          "name": "Price"
+        },
+        "variant_picker": {
+          "name": "Build options"
+        },
+        "buy_buttons": {
+          "name": "Buy buttons"
+        },
+        "specs": {
+          "name": "Spec sheet",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            }
+          }
+        },
+        "description": {
+          "name": "Description"
+        },
+        "collapsible": {
+          "name": "Collapsible tab",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            },
+            "content": {
+              "label": "Content"
+            }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "text": {
+              "label": "Text"
+            },
+            "style": {
+              "label": "Style",
+              "options__1": {
+                "label": "Small"
+              },
+              "options__2": {
+                "label": "Small, muted"
+              }
+            }
+          }
+        }
+      }
+    },
+    "reviews": {
+      "name": "Reviews",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "demo_note": {
+          "label": "Show the demo content note",
+          "info": "Keep this on until the quotes are from real customers."
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "review": {
+          "name": "Review",
+          "settings": {
+            "rating": {
+              "label": "Rating"
+            },
+            "quote": {
+              "label": "Quote"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "product": {
+              "label": "Product"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Reviews"
+      }
+    },
+    "sound_test": {
+      "name": "Sound test",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "sample": {
+          "name": "Sample",
+          "settings": {
+            "type": {
+              "label": "Switch type",
+              "options__1": {
+                "label": "Linear"
+              },
+              "options__2": {
+                "label": "Tactile"
+              },
+              "options__3": {
+                "label": "Clicky"
+              }
+            },
+            "title": {
+              "label": "Title"
+            },
+            "text": {
+              "label": "What it sounds like"
+            },
+            "product": {
+              "label": "Switch product"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Sound test"
+      }
+    },
+    "spec_compare": {
+      "name": "Spec compare",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "products": {
+          "label": "Products"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Spec compare"
+      }
+    },
+    "switch_cutaway": {
+      "name": "Switch cut-away",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "switch": {
+          "name": "Switch",
+          "settings": {
+            "product": {
+              "label": "Switch product",
+              "info": "Its keeb.travel_mm, actuation_mm, bump_mm, actuation_force_g and bottom_out_g metafields draw the diagram."
+            },
+            "label": {
+              "label": "Tab label",
+              "info": "Used when no product is picked."
+            },
+            "text": {
+              "label": "Text"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Switch cut-away"
+      }
+    },
+    "type_test": {
+      "name": "Type to test",
+      "settings": {
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "product": {
+          "label": "Board",
+          "info": "Its layout and first variant set the 3D board. Keys the layout lacks are named as missing."
+        },
+        "image": {
+          "label": "Top view image",
+          "info": "Shown until the 3D board loads, and wherever 3D is off."
+        },
+        "meta": {
+          "label": "Index line"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "default_switch": {
+          "label": "Switch selected first",
+          "options__1": {
+            "label": "Linear"
+          },
+          "options__2": {
+            "label": "Tactile"
+          },
+          "options__3": {
+            "label": "Clicky"
+          }
+        },
+        "header__1": {
+          "content": "Padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Type to test"
+      }
+    }
+  }
+}

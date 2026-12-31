@@ -1,0 +1,209 @@
+{{ 'section-type-test.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  # On a board's own page the test uses that board; elsewhere the board picked here.
+  assign board = section.settings.product
+  assign off_here = false
+  if product.metafields.keeb.layout != blank
+    assign board = product
+  elsif product != blank and product.metafields.keeb.switch_type == blank
+    # Keycaps, desk mats and tools have nothing to press, so the test stays off their pages.
+    assign off_here = true
+  endif
+  assign default_switch = section.settings.default_switch
+  if product.metafields.keeb.switch_type != blank
+    assign default_switch = product.metafields.keeb.switch_type.value | downcase
+  endif
+  assign poster = section.settings.image | default: board.featured_media.preview_image
+  assign field_id = 'TypeField-' | append: section.id
+  assign switches = 'linear,tactile,clicky' | split: ','
+  if board
+    assign variant = board.selected_or_first_available_variant
+    capture layout_id
+      render 'layout-id', product: board
+    endcapture
+    assign layout_id = layout_id | strip
+  endif
+-%}
+{%- if off_here -%}
+{%- elsif board == blank -%}
+  {%- if request.design_mode -%}
+    <div class="section page-width"><p class="text-sm muted">{{ 'sections.type_test.empty' | t }}</p></div>
+  {%- endif -%}
+{%- else -%}
+<type-test
+  class="type-test section color-{{ section.settings.color_scheme }}"
+  style="{% render 'section-padding', settings: section.settings %}"
+  data-module="@theme/keeb"
+>
+  <script type="application/json" data-look>{% render 'variant-look', product: board, variant: variant, layout_id: layout_id %}</script>
+  <div class="page-width">
+    {%- render 'section-head', meta: section.settings.meta, heading: section.settings.heading, text: section.settings.text -%}
+    <div class="type-test__grid">
+      <div class="type-test__stage media" data-stage>
+        {%- if poster -%}
+          {{
+            poster
+            | image_url: width: 1600
+            | image_tag:
+              class: 'type-test__poster',
+              loading: 'lazy',
+              sizes: '(min-width: 990px) 62vw, 100vw',
+              widths: '540, 720, 960, 1200, 1600',
+              alt: poster.alt
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+        {%- endif -%}
+      </div>
+
+      <div class="type-test__panel">
+        <fieldset class="type-test__switches">
+          <legend class="label">{{ 'sections.type_test.switch_legend' | t }}</legend>
+          {%- for kind in switches -%}
+            {%- assign input_id = section.id | append: '-switch-' | append: kind -%}
+            {%- assign name_key = 'sections.type_test.' | append: kind -%}
+            {%- assign note_key = 'sections.type_test.' | append: kind | append: '_note' -%}
+            <input
+              type="radio"
+              class="visually-hidden type-test__input"
+              id="{{ input_id }}"
+              name="switch-{{ section.id }}"
+              value="{{ kind }}"
+              data-switch
+              {% if kind == default_switch %}checked{% endif %}
+            >
+            <label class="type-test__switch" for="{{ input_id }}">
+              <span class="swatch" data-swatch="{{ kind }}" aria-hidden="true"></span>
+              <span class="type-test__switch-name">{{ name_key | t }}</span>
+              <span class="type-test__switch-note text-sm muted">{{ note_key | t }}</span>
+            </label>
+          {%- endfor -%}
+        </fieldset>
+
+        <div class="type-test__field">
+          <label class="label" for="{{ field_id }}">{{ 'sections.type_test.field_label' | t }}</label>
+          <input
+            class="input type-test__input-field"
+            id="{{ field_id }}"
+            type="text"
+            data-type-field
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-describedby="{{ field_id }}-hint"
+          >
+          <p class="text-sm muted" id="{{ field_id }}-hint">{{ 'sections.type_test.field_hint' | t }}</p>
+        </div>
+
+        <p class="type-test__readout js-only">
+          <span class="label">{{ 'sections.type_test.last_key' | t }}</span>
+          <span class="type-test__key mono" data-readout>&mdash;</span>
+          <span class="type-test__miss text-sm">{{ 'sections.type_test.not_on_board' | t }}</span>
+        </p>
+
+        <button type="button" class="button button--secondary button--small type-test__sound" data-sound aria-pressed="false" hidden>
+          <span class="type-test__sound-off">{% render 'icon', name: 'mute' %}</span>
+          <span class="type-test__sound-on">{% render 'icon', name: 'sound' %}</span>
+          {{ 'sections.type_test.sound' | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+</type-test>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.type_test.name",
+  "tag": "section",
+  "class": "section-type-test",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.type_test.settings.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.type_test.settings.product.label",
+      "info": "t:sections.type_test.settings.product.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.type_test.settings.image.label",
+      "info": "t:sections.type_test.settings.image.info"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.type_test.settings.meta.label",
+      "default": "03 / Type to test"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.type_test.settings.heading.label",
+      "default": "Type on it before you buy it"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.type_test.settings.text.label"
+    },
+    {
+      "type": "select",
+      "id": "default_switch",
+      "label": "t:sections.type_test.settings.default_switch.label",
+      "options": [
+        {
+          "value": "linear",
+          "label": "t:sections.type_test.settings.default_switch.options__1.label"
+        },
+        {
+          "value": "tactile",
+          "label": "t:sections.type_test.settings.default_switch.options__2.label"
+        },
+        {
+          "value": "clicky",
+          "label": "t:sections.type_test.settings.default_switch.options__3.label"
+        }
+      ],
+      "default": "tactile"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.type_test.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.type_test.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.type_test.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.type_test.presets.name"
+    }
+  ]
+}
+{% endschema %}

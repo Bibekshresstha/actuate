@@ -1,0 +1,46 @@
+.keycap-profile__list {
+  display: grid;
+  gap: 0.75rem;
+}
+.keycap-profile {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+.keycap-profile__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.keycap-profile__base {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+.keycap-profile__cap {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.keycap-profile__row {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--color-muted);
+}
+.keycap-profile__copy {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+}
+.keycap-profile__note {
+  margin-top: 1rem;
+}
+@media (min-width: 750px) {
+  .keycap-profile {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+}

@@ -1,0 +1,257 @@
+{{ 'section-build-guide.css' | asset_url | stylesheet_tag }}
+<div class="section color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width">
+    {%- render 'section-head', meta: section.settings.meta, heading: section.settings.heading, text: section.settings.text, link_label: section.settings.link_label, link_url: section.settings.link -%}
+    <build-guide class="build-guide" data-module="@theme/keeb">
+      <div class="build-guide__figure">
+        <div class="build-guide__sticky">
+          <svg class="build-guide__stack" viewBox="0 0 360 232" aria-hidden="true" focusable="false">
+            <g data-part="keycaps">
+              {%- for i in (0..9) -%}
+                {%- assign x = i | times: 34 | plus: 12 -%}
+                <path d="M{{ x | plus: 2 }} 46 L{{ x | plus: 6 }} 18 H{{ x | plus: 28 }} L{{ x | plus: 32 }} 46 Z" />
+              {%- endfor -%}
+            </g>
+            <g data-part="switches">
+              {%- for i in (0..9) -%}
+                {%- assign x = i | times: 34 | plus: 12 -%}
+                <rect x="{{ x | plus: 14 }}" y="56" width="6" height="7" />
+                <rect x="{{ x | plus: 6 }}" y="63" width="22" height="24" />
+                <path d="M{{ x | plus: 12 }} 87 V95 M{{ x | plus: 22 }} 87 V95" />
+              {%- endfor -%}
+            </g>
+            <g data-part="plate"><rect x="10" y="102" width="340" height="6" /></g>
+            <g data-part="pcb">
+              <rect x="10" y="120" width="340" height="8" />
+              {%- for i in (0..9) -%}
+                <rect class="build-guide__socket" x="{{ i | times: 34 | plus: 22 }}" y="128" width="14" height="4" />
+              {%- endfor -%}
+            </g>
+            <g data-part="gasket">
+              {%- for i in (0..5) -%}
+                <rect x="{{ i | times: 64 | plus: 14 }}" y="144" width="28" height="6" rx="2" />
+              {%- endfor -%}
+            </g>
+            <g data-part="case"><path d="M4 160 V222 H356 V160 H348 V212 H12 V160 Z" /></g>
+          </svg>
+          <ol class="build-guide__key mono text-xs" aria-hidden="true">
+            {%- for block in section.blocks -%}
+              <li data-key="{{ block.settings.layer }}">{{ forloop.index | prepend: '0' | slice: -2, 2 }} {{ block.settings.title }}</li>
+            {%- endfor -%}
+          </ol>
+        </div>
+      </div>
+      <ol class="build-guide__steps" role="list">
+        {%- for block in section.blocks -%}
+          <li class="build-guide__step" data-step-layer="{{ block.settings.layer }}" {{ block.shopify_attributes }}>
+            <p class="build-guide__index mono text-xs">
+              {{ 'sections.build_guide.step' | t: number: forloop.index, total: forloop.length }}
+              {%- if block.settings.time != blank %} &middot; {{ block.settings.time }}{% endif -%}
+            </p>
+            <h3 class="h4">{{ block.settings.title }}</h3>
+            {%- if block.settings.text != blank -%}
+              <div class="text-sm">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.tool -%}
+              <p class="text-sm">
+                {{- 'sections.build_guide.tool' | t -}}
+                <a class="link" href="{{ block.settings.tool.url }}">{{ block.settings.tool.title }}</a>
+              </p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </build-guide>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.build_guide.name",
+  "tag": "section",
+  "class": "section-build-guide",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.build_guide.settings.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.build_guide.settings.meta.label",
+      "default": "08 / Build guide"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.build_guide.settings.heading.label",
+      "default": "Bottom up, in six steps"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.build_guide.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.build_guide.settings.link_label.label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.build_guide.settings.link.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.build_guide.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.build_guide.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.build_guide.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.build_guide.blocks.step.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "layer",
+          "label": "t:sections.build_guide.blocks.step.settings.layer.label",
+          "options": [
+            {
+              "value": "case",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__1.label"
+            },
+            {
+              "value": "gasket",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__2.label"
+            },
+            {
+              "value": "pcb",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__3.label"
+            },
+            {
+              "value": "plate",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__4.label"
+            },
+            {
+              "value": "switches",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__5.label"
+            },
+            {
+              "value": "keycaps",
+              "label": "t:sections.build_guide.blocks.step.settings.layer.options__6.label"
+            }
+          ],
+          "default": "case"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.build_guide.blocks.step.settings.title.label",
+          "default": "Open the case"
+        },
+        {
+          "type": "text",
+          "id": "time",
+          "label": "t:sections.build_guide.blocks.step.settings.time.label",
+          "default": "5 min"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.build_guide.blocks.step.settings.text.label"
+        },
+        {
+          "type": "product",
+          "id": "tool",
+          "label": "t:sections.build_guide.blocks.step.settings.tool.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.build_guide.presets.name",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "layer": "case",
+            "title": "Open the case",
+            "time": "2 min",
+            "text": "<p>Undo the four screws on the underside and lift the top half away. Keep the screws in the lid.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "layer": "gasket",
+            "title": "Seat the gaskets",
+            "time": "3 min",
+            "text": "<p>Press each foam strip into its slot so the plate floats instead of touching metal.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "layer": "pcb",
+            "title": "Test the PCB",
+            "time": "5 min",
+            "text": "<p>Plug it in before anything else and short each socket with tweezers. Every key should register.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "layer": "plate",
+            "title": "Fit the plate",
+            "time": "2 min",
+            "text": "<p>Line up the plate with the sockets and set it onto the gaskets.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "layer": "switches",
+            "title": "Press in the switches",
+            "time": "15 min",
+            "text": "<p>Check every pin is straight, then push each switch through the plate until it clicks into the socket.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "layer": "keycaps",
+            "title": "Cap it",
+            "time": "10 min",
+            "text": "<p>Start with the spacebar and modifiers, then the alphas row by row.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

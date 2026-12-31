@@ -1,0 +1,45 @@
+{%- doc -%}
+  The spec sheet of a board, switch or keycap set, read from its keeb metafields, as a definition list.
+
+  @param {object} product - the product
+  @param {string} [class] - extra classes
+{%- enddoc -%}
+{%- assign keeb = product.metafields.keeb -%}
+{%- capture rows -%}
+  {%- if keeb.layout != blank -%}
+    <div><dt>{{ 'specs.layout' | t }}</dt><dd>{{ keeb.layout.value }}{% if keeb.key_count != blank %}, {{ 'specs.keys_value' | t: count: keeb.key_count.value }}{% endif %}</dd></div>
+  {%- endif -%}
+  {%- if keeb.mount != blank -%}<div><dt>{{ 'specs.mount' | t }}</dt><dd>{{ keeb.mount.value }}</dd></div>{%- endif -%}
+  {%- if keeb.plate != blank -%}<div><dt>{{ 'specs.plate' | t }}</dt><dd>{{ keeb.plate.value }}</dd></div>{%- endif -%}
+  {%- if keeb.case_material != blank -%}<div><dt>{{ 'specs.case' | t }}</dt><dd>{{ keeb.case_material.value }}</dd></div>{%- endif -%}
+  {%- if keeb.weight_g != blank -%}<div><dt>{{ 'specs.weight' | t }}</dt><dd class="tabular">{{ 'specs.grams' | t: value: keeb.weight_g.value }}</dd></div>{%- endif -%}
+  {%- if keeb.typing_angle != blank -%}
+    {%- capture angle -%}{% render 'decimal', value: keeb.typing_angle.value %}{%- endcapture -%}
+    <div><dt>{{ 'specs.typing_angle' | t }}</dt><dd class="tabular">{{ 'specs.degrees' | t: value: angle }}</dd></div>
+  {%- endif -%}
+  {%- if keeb.connectivity != blank -%}<div><dt>{{ 'specs.connectivity' | t }}</dt><dd>{{ keeb.connectivity.value }}</dd></div>{%- endif -%}
+  {%- if keeb.hot_swap != blank -%}<div><dt>{{ 'specs.hot_swap' | t }}</dt><dd>{% if keeb.hot_swap.value %}{{ 'specs.yes' | t }}{% else %}{{ 'specs.no' | t }}{% endif %}</dd></div>{%- endif -%}
+
+  {%- if keeb.switch_type != blank -%}<div><dt>{{ 'specs.type' | t }}</dt><dd>{{ keeb.switch_type.value }}</dd></div>{%- endif -%}
+  {%- if keeb.travel_mm != blank -%}
+    {%- capture mm -%}{% render 'decimal', value: keeb.travel_mm.value %}{%- endcapture -%}
+    <div><dt>{{ 'specs.travel' | t }}</dt><dd class="tabular">{{ 'specs.mm' | t: value: mm }}</dd></div>
+  {%- endif -%}
+  {%- if keeb.actuation_mm != blank -%}
+    {%- capture mm -%}{% render 'decimal', value: keeb.actuation_mm.value %}{%- endcapture -%}
+    <div><dt>{{ 'specs.actuation' | t }}</dt><dd class="tabular">{{ 'specs.mm' | t: value: mm }}</dd></div>
+  {%- endif -%}
+  {%- if keeb.actuation_force_g != blank -%}<div><dt>{{ 'specs.force' | t }}</dt><dd class="tabular">{{ 'specs.grams' | t: value: keeb.actuation_force_g.value }}</dd></div>{%- endif -%}
+  {%- if keeb.bottom_out_g != blank -%}<div><dt>{{ 'specs.bottom_out' | t }}</dt><dd class="tabular">{{ 'specs.grams' | t: value: keeb.bottom_out_g.value }}</dd></div>{%- endif -%}
+  {%- if keeb.sound_profile != blank -%}<div><dt>{{ 'specs.sound' | t }}</dt><dd>{{ keeb.sound_profile.value }}</dd></div>{%- endif -%}
+  {%- if keeb.pins != blank -%}<div><dt>{{ 'specs.pins' | t }}</dt><dd>{{ keeb.pins.value }}</dd></div>{%- endif -%}
+  {%- if keeb.spring != blank -%}<div><dt>{{ 'specs.spring' | t }}</dt><dd>{{ keeb.spring.value }}</dd></div>{%- endif -%}
+
+  {%- if keeb.profile != blank -%}<div><dt>{{ 'specs.profile' | t }}</dt><dd>{{ keeb.profile.value }}</dd></div>{%- endif -%}
+  {%- if keeb.material != blank -%}<div><dt>{{ 'specs.material' | t }}</dt><dd>{{ keeb.material.value }}</dd></div>{%- endif -%}
+  {%- if keeb.legends != blank -%}<div><dt>{{ 'specs.legends' | t }}</dt><dd>{{ keeb.legends.value }}</dd></div>{%- endif -%}
+  {%- if keeb.fits != blank -%}<div><dt>{{ 'specs.fits' | t }}</dt><dd>{{ keeb.fits.value }}</dd></div>{%- endif -%}
+{%- endcapture -%}
+{%- if rows != blank -%}
+  <dl class="specs{% if class %} {{ class }}{% endif %}">{{ rows }}</dl>
+{%- endif -%}

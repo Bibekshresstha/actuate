@@ -1,0 +1,27 @@
+{%- doc -%}
+  Prints a number_decimal metafield value without trailing zeros: "4.0" -> "4", "1.90" -> "1.9".
+
+  @param {string} value - the number or its text
+{%- enddoc -%}
+{%- liquid
+  assign text = value | append: ''
+  if text contains '.'
+    assign parts = text | split: '.'
+    assign whole = parts[0]
+    assign fraction = parts[1]
+    for i in (1..6)
+      assign last = fraction | slice: -1
+      if last == '0'
+        assign keep = fraction.size | minus: 1
+        assign fraction = fraction | slice: 0, keep
+      endif
+    endfor
+    if fraction == blank
+      echo whole
+    else
+      echo whole | append: '.' | append: fraction
+    endif
+  else
+    echo text
+  endif
+-%}

@@ -1,0 +1,311 @@
+{{ 'section-hero-exploded.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign board = section.settings.product
+  assign poster = section.settings.image | default: board.featured_media.preview_image
+  assign exploded = section.settings.image_exploded
+  if board
+    assign variant = board.selected_or_first_available_variant
+    capture layout_id
+      render 'layout-id', product: board
+    endcapture
+    assign layout_id = layout_id | strip
+  endif
+-%}
+<exploded-view
+  class="exploded section color-{{ section.settings.color_scheme }}"
+  style="{% render 'section-padding', settings: section.settings %}"
+  data-module="@theme/keeb"
+  data-module-eager
+>
+  {%- if board -%}
+    <script type="application/json" data-look>{% render 'variant-look', product: board, variant: variant, layout_id: layout_id %}</script>
+  {%- endif -%}
+  <div class="page-width exploded__grid">
+    <div class="exploded__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow exploded__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      <h1 class="exploded__title">{{ section.settings.heading }}</h1>
+      {%- if section.settings.text != blank -%}
+        <div class="exploded__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+      <div class="exploded__actions">
+        {%- if section.settings.button_label != blank -%}
+          <a class="button" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.button2_label != blank -%}
+          <a class="button button--secondary" href="{{ section.settings.button2_link | default: routes.collections_url }}">{{ section.settings.button2_label }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="exploded__track" data-track>
+      <div class="exploded__sticky">
+        <div class="exploded__stage media" data-stage>
+          {%- if poster -%}
+            {{
+              poster
+              | image_url: width: 1600
+              | image_tag:
+                class: 'exploded__poster',
+                sizes: '(min-width: 990px) 58vw, 100vw',
+                widths: '352, 540, 720, 960, 1200, 1600',
+                loading: 'eager',
+                preload: true,
+                alt: poster.alt
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+          {%- endif -%}
+          <div class="exploded__labels" aria-hidden="true">
+            {%- for block in section.blocks -%}
+              <span class="exploded__label mono" data-layer="{{ block.settings.layer }}">{{ block.settings.title }}</span>
+            {%- endfor -%}
+          </div>
+        </div>
+        <p class="exploded__hint text-xs mono" aria-hidden="true">{{ 'sections.exploded.scroll_hint' | t }}</p>
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="exploded__legend">
+        <h2 class="label">{{ section.settings.legend_heading }}</h2>
+        <ol class="exploded__layers" role="list">
+          {%- for block in section.blocks -%}
+            <li class="exploded__layer" {{ block.shopify_attributes }}>
+              <span class="exploded__index mono" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+              <span class="exploded__layer-name">{{ block.settings.title }}</span>
+              {%- if block.settings.detail != blank -%}
+                <span class="exploded__layer-detail text-sm muted">{{ block.settings.detail }}</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if exploded -%}
+    <figure class="page-width exploded__static">
+      <div class="media">
+        {{
+          exploded
+          | image_url: width: 1600
+          | image_tag: loading: 'lazy', sizes: '(min-width: 1440px) 1360px, 94vw', widths: '540, 720, 960, 1200, 1600', alt: exploded.alt
+        }}
+      </div>
+      {%- if section.settings.caption != blank -%}
+        <figcaption class="text-sm muted">{{ section.settings.caption }}</figcaption>
+      {%- endif -%}
+    </figure>
+  {%- endif -%}
+</exploded-view>
+
+{% schema %}
+{
+  "name": "t:sections.hero_exploded.name",
+  "tag": "section",
+  "class": "section-hero-exploded",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.hero_exploded.settings.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.hero_exploded.settings.product.label",
+      "info": "t:sections.hero_exploded.settings.product.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.hero_exploded.settings.image.label",
+      "info": "t:sections.hero_exploded.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_exploded",
+      "label": "t:sections.hero_exploded.settings.image_exploded.label",
+      "info": "t:sections.hero_exploded.settings.image_exploded.info"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:sections.hero_exploded.settings.caption.label"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.hero_exploded.settings.eyebrow.label",
+      "default": "01 / Exploded view"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.hero_exploded.settings.heading.label",
+      "default": "Six layers, nothing hidden"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.hero_exploded.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.hero_exploded.settings.button_label.label",
+      "default": "Build your board"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.hero_exploded.settings.button_link.label"
+    },
+    {
+      "type": "text",
+      "id": "button2_label",
+      "label": "t:sections.hero_exploded.settings.button2_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button2_link",
+      "label": "t:sections.hero_exploded.settings.button2_link.label"
+    },
+    {
+      "type": "text",
+      "id": "legend_heading",
+      "label": "t:sections.hero_exploded.settings.legend_heading.label",
+      "default": "What is inside"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.hero_exploded.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.hero_exploded.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.hero_exploded.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "layer",
+      "name": "t:sections.hero_exploded.blocks.layer.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "layer",
+          "label": "t:sections.hero_exploded.blocks.layer.settings.layer.label",
+          "options": [
+            {
+              "value": "keycaps",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__1.label"
+            },
+            {
+              "value": "switches",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__2.label"
+            },
+            {
+              "value": "plate",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__3.label"
+            },
+            {
+              "value": "pcb",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__4.label"
+            },
+            {
+              "value": "gasket",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__5.label"
+            },
+            {
+              "value": "case",
+              "label": "t:sections.hero_exploded.blocks.layer.settings.layer.options__6.label"
+            }
+          ],
+          "default": "keycaps"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.hero_exploded.blocks.layer.settings.title.label",
+          "default": "Keycaps"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "t:sections.hero_exploded.blocks.layer.settings.detail.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero_exploded.presets.name",
+      "blocks": [
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "keycaps",
+            "title": "Keycaps"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "switches",
+            "title": "Switches"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "plate",
+            "title": "Plate"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "pcb",
+            "title": "PCB"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "gasket",
+            "title": "Gaskets"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "layer": "case",
+            "title": "Case"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

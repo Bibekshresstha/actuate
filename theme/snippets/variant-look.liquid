@@ -1,0 +1,31 @@
+{%- doc -%}
+  The 3D look of a variant as JSON: layout, finish, stem, keycaps and plate, read from option names and metafields.
+
+  @param {object} product - the board
+  @param {object} variant - the variant
+  @param {string} layout_id - '65', '75' or 'tkl'
+{%- enddoc -%}
+{%- liquid
+  echo '{"layout":'
+  echo layout_id | json
+  for option in product.options
+    assign key = option | downcase
+    assign value = variant.options[forloop.index0] | handle
+    if key contains 'finish' or key contains 'case' or key contains 'colour' or key contains 'color'
+      echo ',"finish":'
+      echo value | json
+    elsif key contains 'switch'
+      echo ',"stem":'
+      echo value | json
+    elsif key contains 'keycap' or key contains 'cap'
+      echo ',"keycaps":'
+      echo value | json
+    endif
+  endfor
+  assign plate = product.metafields.keeb.plate.value | handle
+  if plate != blank
+    echo ',"plate":'
+    echo plate | json
+  endif
+  echo '}'
+-%}

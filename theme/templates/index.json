@@ -1,0 +1,424 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-exploded",
+      "blocks": {
+        "layer-1": {
+          "type": "layer",
+          "settings": {
+            "layer": "keycaps",
+            "title": "Keycaps",
+            "detail": "Dye-sublimated PBT, Cherry profile"
+          }
+        },
+        "layer-2": {
+          "type": "layer",
+          "settings": {
+            "layer": "switches",
+            "title": "Switches",
+            "detail": "Hot-swap, 5-pin"
+          }
+        },
+        "layer-3": {
+          "type": "layer",
+          "settings": {
+            "layer": "plate",
+            "title": "Plate",
+            "detail": "1.5 mm aluminium"
+          }
+        },
+        "layer-4": {
+          "type": "layer",
+          "settings": {
+            "layer": "pcb",
+            "title": "PCB",
+            "detail": "Tri-mode, south-facing sockets"
+          }
+        },
+        "layer-5": {
+          "type": "layer",
+          "settings": {
+            "layer": "gasket",
+            "title": "Gaskets and foam",
+            "detail": "Poron strips, silicone dampener"
+          }
+        },
+        "layer-6": {
+          "type": "layer",
+          "settings": {
+            "layer": "case",
+            "title": "Case",
+            "detail": "CNC aluminium, 6.5° typing angle"
+          }
+        }
+      },
+      "block_order": [
+        "layer-1",
+        "layer-2",
+        "layer-3",
+        "layer-4",
+        "layer-5",
+        "layer-6"
+      ],
+      "settings": {
+        "product": "datum-65",
+        "image": "shopify://shop_images/datum-65-warm-grey-workstation.webp",
+        "image_exploded": "shopify://shop_images/datum-65-exploded.webp",
+        "caption": "The Datum 65, taken apart: case, gaskets, PCB, plate, switches and keycaps.",
+        "eyebrow": "01 / Exploded view",
+        "heading": "Six layers, nothing hidden",
+        "text": "<p>Every Tilde Works board is built from the same six layers. Scroll to take one apart, then build yours.</p>",
+        "button_label": "Build your board",
+        "button_link": "shopify://products/datum-65",
+        "button2_label": "Shop keyboards",
+        "button2_link": "shopify://collections/keyboards",
+        "legend_heading": "What is inside",
+        "padding_top": 24,
+        "padding_bottom": 48
+      }
+    },
+    "boards": {
+      "type": "featured-collection",
+      "settings": {
+        "meta": "02 / Boards",
+        "heading": "Three sizes, one build",
+        "collection": "keyboards",
+        "products_to_show": 3,
+        "columns": 3,
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "configurator": {
+      "type": "configurator",
+      "settings": {
+        "product": "datum-65",
+        "meta": "03 / Build your board",
+        "heading": "Pick the parts. Watch it build.",
+        "text": "<p>Choose a case finish, switches and keycaps. The board, the price and the cart follow every change.</p>",
+        "link_label": "Full spec sheet",
+        "show_specs": true
+      }
+    },
+    "type-test": {
+      "type": "type-test",
+      "settings": {
+        "product": "datum-65",
+        "image": "shopify://shop_images/datum-65-top.webp",
+        "meta": "04 / Type to test",
+        "heading": "Type on it before you buy it",
+        "text": "<p>Use your own keyboard. Each key you press goes down on the board, with the switch you pick.</p>",
+        "default_switch": "tactile",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "cutaway": {
+      "type": "switch-cutaway",
+      "blocks": {
+        "switch-1": {
+          "type": "switch",
+          "settings": {
+            "product": "ferrule-linear",
+            "text": "<p>Force climbs in a straight line. The key fires halfway down with nothing to feel.</p>"
+          }
+        },
+        "switch-2": {
+          "type": "switch",
+          "settings": {
+            "product": "detent-tactile",
+            "text": "<p>The bump peaks just before the key fires, so you can stop pressing early.</p>"
+          }
+        },
+        "switch-3": {
+          "type": "switch",
+          "settings": {
+            "product": "latch-clicky",
+            "text": "<p>A click jacket snaps past the bump. You hear the actuation as well as feel it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "switch-1",
+        "switch-2",
+        "switch-3"
+      ],
+      "settings": {
+        "meta": "05 / Inside the switch",
+        "heading": "Where the key actually fires",
+        "text": "<p>Drag the stem down and watch the force curve. The orange line is where the keyboard registers the press.</p>"
+      }
+    },
+    "sound": {
+      "type": "sound-test",
+      "blocks": {
+        "sample-1": {
+          "type": "sample",
+          "settings": {
+            "type": "linear",
+            "title": "Linear",
+            "product": "ferrule-linear",
+            "text": "<p>A low, even tap at the bottom of the press. Nothing on the way down.</p>"
+          }
+        },
+        "sample-2": {
+          "type": "sample",
+          "settings": {
+            "type": "tactile",
+            "title": "Tactile",
+            "product": "detent-tactile",
+            "text": "<p>A soft bump you feel more than hear, then a muted landing.</p>"
+          }
+        },
+        "sample-3": {
+          "type": "sample",
+          "settings": {
+            "type": "clicky",
+            "title": "Clicky",
+            "product": "latch-clicky",
+            "text": "<p>A sharp click at the bump, loud enough for the next desk to notice.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "sample-1",
+        "sample-2",
+        "sample-3"
+      ],
+      "settings": {
+        "meta": "06 / Sound test",
+        "heading": "Hear the difference"
+      }
+    },
+    "layouts": {
+      "type": "layout-picker",
+      "blocks": {
+        "size-1": {
+          "type": "size",
+          "settings": {
+            "layout": "60",
+            "title": "60%",
+            "keys": "61 keys",
+            "text": "<p>No arrows and no function row. The smallest board that still types everything, with a layer key for the rest.</p>"
+          }
+        },
+        "size-2": {
+          "type": "size",
+          "settings": {
+            "layout": "65",
+            "title": "65%",
+            "keys": "68 keys",
+            "text": "<p>A 60% plus arrows and a short column for Delete and Page Up/Down. The everyday compact.</p>",
+            "link": "shopify://products/datum-65",
+            "link_label": "See the Datum 65"
+          }
+        },
+        "size-3": {
+          "type": "size",
+          "settings": {
+            "layout": "75",
+            "title": "75%",
+            "keys": "84 keys",
+            "text": "<p>Adds the function row and keeps everything tight. For people who use F-keys and still want desk space.</p>",
+            "link": "shopify://products/vernier-75",
+            "link_label": "See the Vernier 75"
+          }
+        },
+        "size-4": {
+          "type": "size",
+          "settings": {
+            "layout": "tkl",
+            "title": "TKL",
+            "keys": "87 keys",
+            "text": "<p>Tenkeyless: a full board without the number pad. Spaced-out arrows and a classic navigation cluster.</p>",
+            "link": "shopify://products/caliper-tkl",
+            "link_label": "See the Caliper TKL"
+          }
+        }
+      },
+      "block_order": [
+        "size-1",
+        "size-2",
+        "size-3",
+        "size-4"
+      ],
+      "settings": {
+        "meta": "07 / Layout sizes",
+        "heading": "How many keys do you need?",
+        "selected": 2
+      }
+    },
+    "compare": {
+      "type": "spec-compare",
+      "settings": {
+        "meta": "08 / Compare",
+        "heading": "Three boards, side by side",
+        "products": [
+          "datum-65",
+          "vernier-75",
+          "caliper-tkl"
+        ]
+      }
+    },
+    "profiles": {
+      "type": "keycap-profiles",
+      "blocks": {
+        "profile-1": {
+          "type": "profile",
+          "settings": {
+            "profile": "cherry",
+            "title": "Cherry",
+            "shape": "Sculpted, low",
+            "text": "<p>Each row leans toward your fingers and sits low. Quick to type on and easy to get used to.</p>",
+            "product": "workstation-keycaps"
+          }
+        },
+        "profile-2": {
+          "type": "profile",
+          "settings": {
+            "profile": "sa",
+            "title": "SA",
+            "shape": "Sculpted, tall, round dish",
+            "text": "<p>Tall and rounded, like an old terminal. Deeper sound, and it wants a wrist rest.</p>"
+          }
+        },
+        "profile-3": {
+          "type": "profile",
+          "settings": {
+            "profile": "xda",
+            "title": "XDA",
+            "shape": "Uniform, flat, wide top",
+            "text": "<p>Every row the same height, so any cap fits anywhere. Wide tops, easy to hit.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "profile-1",
+        "profile-2",
+        "profile-3"
+      ],
+      "settings": {
+        "meta": "09 / Keycap profiles",
+        "heading": "Same keys, different shapes"
+      }
+    },
+    "parts": {
+      "type": "featured-collection",
+      "settings": {
+        "meta": "10 / Keycaps",
+        "heading": "Keycap sets for every board",
+        "collection": "keycaps",
+        "products_to_show": 4,
+        "columns": 4,
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "blocks": {
+        "review-1": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "quote": "Built it on a Sunday afternoon. The guide was right about every step, including the PCB test I would have skipped.",
+            "name": "Sam R.",
+            "product": "datum-65"
+          }
+        },
+        "review-2": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "quote": "I tried all three switches in the type test before ordering and picked the tactile. It feels exactly like it looked.",
+            "name": "Priya N.",
+            "product": "detent-tactile"
+          }
+        },
+        "review-3": {
+          "type": "review",
+          "settings": {
+            "rating": 4,
+            "quote": "Heavy, quiet and very flat on the desk. I swapped to the graphite caps after a month.",
+            "name": "Jonah K.",
+            "product": "caliper-tkl"
+          }
+        }
+      },
+      "block_order": [
+        "review-1",
+        "review-2",
+        "review-3"
+      ],
+      "settings": {
+        "meta": "11 / Reviews",
+        "heading": "From people who built one",
+        "demo_note": true
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "question-1": {
+          "type": "question",
+          "settings": {
+            "question": "Do boards ship assembled?",
+            "answer": "<p>Yes. Every board ships built with the switches and keycaps you picked, and tested key by key. The build guide is there for when you want to swap parts later.</p>"
+          }
+        },
+        "question-2": {
+          "type": "question",
+          "settings": {
+            "question": "Will other switches fit?",
+            "answer": "<p>Any 3- or 5-pin MX-style switch fits the hot-swap sockets. No soldering.</p>"
+          }
+        },
+        "question-3": {
+          "type": "question",
+          "settings": {
+            "question": "Which layout should I pick?",
+            "answer": "<p>If you use arrow keys every day, start at 65%. If you also use F-keys, take the 75%. The TKL suits people coming from a full-size board.</p>"
+          }
+        },
+        "question-4": {
+          "type": "question",
+          "settings": {
+            "question": "Does it work with a Mac?",
+            "answer": "<p>Yes. A switch on the back swaps the Mac and Windows modifier keys, and the keycap sets include both.</p>"
+          }
+        },
+        "question-5": {
+          "type": "question",
+          "settings": {
+            "question": "Is this a real shop?",
+            "answer": "<p>No. Tilde Works is a demo store for the Actuate theme. Checkout is switched off and nothing ships.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question-1",
+        "question-2",
+        "question-3",
+        "question-4",
+        "question-5"
+      ],
+      "settings": {
+        "meta": "12 / Questions",
+        "heading": "Before you build"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "boards",
+    "configurator",
+    "type-test",
+    "cutaway",
+    "sound",
+    "layouts",
+    "compare",
+    "profiles",
+    "parts",
+    "reviews",
+    "faq"
+  ]
+}

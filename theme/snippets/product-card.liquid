@@ -1,0 +1,87 @@
+{%- doc -%}
+  Product card: plate image, name, a monospace spec line and price, with an optional quick add.
+
+  @param {object} product - the product
+  @param {boolean} [quick_add] - show an add button for the first available variant
+  @param {boolean} [eager] - load the image eagerly (first row on screen)
+  @param {boolean} [priority] - fetch the image at high priority (the first card, usually the LCP)
+  @param {string} [sizes] - image sizes attribute
+  @param {string} [heading_tag] - h2, h3 (default) or h4
+  @param {string} [form_prefix] - makes the quick add form id unique on the page (pass section.id)
+{%- enddoc -%}
+{%- liquid
+  assign keeb = product.metafields.keeb
+  assign kind = product.type
+  assign spec = blank
+  if keeb.layout != blank
+    assign spec = keeb.layout.value | append: ' · ' | append: keeb.mount.value | append: ' · ' | append: keeb.key_count.value | append: ' keys'
+  endif
+  assign first = product.selected_or_first_available_variant
+  assign image_sizes = sizes | default: '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 46vw'
+  assign tag = heading_tag | default: 'h3'
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign fetch_priority = 'auto'
+  if priority
+    assign fetch_priority = 'high'
+  endif
+-%}
+<article class="card{% if product.media.size > 0 and product.media[0].media_type == 'model' %} card--model{% endif %}">
+  <a href="{{ product.url }}" class="card__media media" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 960
+        | image_tag:
+          sizes: image_sizes,
+          widths: '240, 360, 480, 640, 800, 960',
+          loading: loading,
+          fetchpriority: fetch_priority,
+          alt: ''
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+    {%- endif -%}
+  </a>
+  {%- unless product.available -%}
+    <span class="card__badge">{{ 'products.product.sold_out' | t }}</span>
+  {%- endunless -%}
+  <div class="card__body">
+    <{{ tag }} class="card__title"><a href="{{ product.url }}">{{ product.title }}</a></{{ tag }}>
+    {%- if kind != blank -%}
+      <p class="card__kind">{{ kind }}</p>
+    {%- endif -%}
+    {%- if spec != blank -%}
+      <p class="card__spec">{{ spec }}</p>
+    {%- endif -%}
+    <div class="card__foot">
+      {% render 'price', product: product %}
+      {%- if quick_add and product.options.size > 1 -%}
+        {%- comment -%} A board has several options to choose, so the card leads to them instead of adding a guess. {%- endcomment -%}
+        <a class="link card__quick" href="{{ product.url }}">
+          {{- 'products.card.configure' | t -}}
+          <span class="visually-hidden">: {{ product.title }}</span>
+        </a>
+      {%- elsif quick_add and first.available -%}
+        <product-form class="card__quick">
+          {%- assign form_id = 'QuickAdd-' | append: form_prefix | append: '-' | append: product.id -%}
+          {%- form 'product', product, id: form_id -%}
+            <input type="hidden" name="id" value="{{ first.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="link">
+              {%- if product.variants.size > 1 -%}
+                {%- assign option_label = first.options.first | split: ' (' | first | split: ' —' | first | downcase -%}
+                {{ 'products.card.add_option' | t: option: option_label }}
+              {%- else -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- endif -%}
+              <span class="visually-hidden">, {{ product.title }}</span>
+            </button>
+          {%- endform -%}
+        </product-form>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

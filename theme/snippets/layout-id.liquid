@@ -1,0 +1,7 @@
+{%- doc -%}
+  The 3D layout id of a board: "65%" -> 65, "75%" -> 75, "TKL" -> tkl.
+
+  @param {object} product - the board
+{%- enddoc -%}
+{%- assign raw = product.metafields.keeb.layout.value | default: '' -%}
+{{- raw | remove: '%' | strip | downcase -}}

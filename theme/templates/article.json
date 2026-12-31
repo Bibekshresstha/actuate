@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {}
+    },
+    "parts": {
+      "type": "featured-collection",
+      "settings": {
+        "meta": "Mentioned here",
+        "heading": "Parts from this note",
+        "collection": "switches",
+        "products_to_show": 3,
+        "columns": 3
+      }
+    }
+  },
+  "order": [
+    "main",
+    "parts"
+  ]
+}

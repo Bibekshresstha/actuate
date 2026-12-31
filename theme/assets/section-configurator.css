@@ -1,0 +1,33 @@
+.configurator__grid {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+.configurator__stage {
+  min-width: 0;
+}
+.configurator__sheet {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  min-width: 0;
+}
+.configurator__title {
+  display: grid;
+  gap: 0.35rem;
+}
+.configurator__title .eyebrow {
+  color: var(--color-muted);
+}
+.configurator .board-stage__box {
+  background: var(--color-bg);
+}
+@media (min-width: 990px) {
+  .configurator__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: start;
+  }
+  .configurator__stage {
+    position: sticky;
+    top: calc(var(--header-height) + 1rem);
+  }
+}

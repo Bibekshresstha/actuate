@@ -1,0 +1,293 @@
+{
+  "general": {
+    "meta": {
+      "page": "Page {{ page }}"
+    },
+    "close": "Close",
+    "header": {
+      "menu": "Menu",
+      "primary_nav": "Main"
+    },
+    "search": {
+      "open": "Search the shop",
+      "title": "Search",
+      "placeholder": "Search boards, keycaps or switches",
+      "no_results": "Nothing matches “{{ terms }}”. Try a layout, such as 75%, or a switch type, such as tactile.",
+      "suggestions": "Suggestions",
+      "pages": "Pages and build notes",
+      "products": "Boards and parts",
+      "see_all": "See every result for “{{ terms }}”",
+      "submit": "Search"
+    },
+    "cart": {
+      "title": "Cart",
+      "count": {
+        "zero": "Your cart is empty",
+        "one": "1 item in your cart",
+        "other": "{{ count }} items in your cart"
+      }
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {{ number }}"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "home": "Home"
+    }
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content"
+  },
+  "newsletter": {
+    "label": "Email address",
+    "button": "Subscribe",
+    "success": "Thanks. The next letter goes out with the next production run.",
+    "error": "Enter a full email address, with an @ and a domain.",
+    "note": "No spam, no sharing. Unsubscribe from any letter."
+  },
+  "products": {
+    "price": {
+      "from": "From",
+      "regular": "Regular price"
+    },
+    "product": {
+      "add_to_cart": "Add to cart",
+      "added": "Added to your cart",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity",
+      "in_stock": "In stock, ships in 2–3 days",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "variant_live": "Selected: {{ options }}. {{ price }}, {{ availability }}.",
+      "apply": "Update build",
+      "view_3d": "Rotate in 3D",
+      "view_ar": "View in your space",
+      "spec_sheet": "Spec sheet",
+      "drag_hint": "Drag to turn it",
+      "in_stock_short": "in stock",
+      "more_views": "More views",
+      "jump_to_model": "Open the 3D model"
+    },
+    "card": {
+      "add_option": "Add {{ option }}",
+      "configure": "Configure"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your cart",
+      "empty": "Your cart is empty",
+      "empty_hint": "Start with a board, or a switch tester if you are still choosing.",
+      "continue": "Browse the boards",
+      "subtotal": "Subtotal",
+      "taxes": "Taxes and shipping are worked out at checkout.",
+      "checkout": "Check out",
+      "view_cart": "View cart",
+      "summary": "Order summary",
+      "error": "That change did not go through. Refresh the page and try again."
+    },
+    "note": {
+      "toggle": "Add an order note",
+      "label": "Order note",
+      "placeholder": "Anything we should know, such as a lube preference.",
+      "saved": "Note saved"
+    },
+    "line": {
+      "quantity": "Quantity of {{ title }}",
+      "increase": "One more {{ title }}",
+      "decrease": "One fewer {{ title }}",
+      "remove": "Remove"
+    },
+    "shipping": {
+      "label": "Progress to free shipping",
+      "remaining_html": "<strong>{{ amount }}</strong> more for free shipping",
+      "reached": "Your order ships free"
+    }
+  },
+  "sections": {
+    "featured_collection": {
+      "count": {
+        "one": "1 product",
+        "other": "{{ count }} products"
+      },
+      "view_all": "Shop the collection",
+      "placeholder": "Your product"
+    },
+    "exploded": {
+      "scroll_hint": "Scroll to take it apart"
+    },
+    "configurator": {
+      "empty": "Pick a board in the theme editor to show the configurator."
+    },
+    "type_test": {
+      "switch_legend": "Switch",
+      "linear": "Linear",
+      "linear_note": "Smooth all the way down",
+      "tactile": "Tactile",
+      "tactile_note": "A bump where it fires",
+      "clicky": "Clicky",
+      "clicky_note": "A bump and a click",
+      "field_label": "Type here to press the keys",
+      "field_hint": "Each key you press goes down on the board above. Nothing you type is saved or sent.",
+      "last_key": "Last key",
+      "not_on_board": "Not on this layout",
+      "sound": "Switch sound",
+      "empty": "Pick a board with a layout metafield to show the type test."
+    },
+    "sound_test": {
+      "play": "Play",
+      "note": "Sounds are made in your browser to show the difference, not recordings of the switches."
+    },
+    "cutaway": {
+      "choose": "Choose a switch",
+      "press": "Press depth",
+      "depth_on": "[mm] mm: actuated",
+      "depth_off": "[mm] mm: not yet",
+      "axis_mm": "travel (mm)",
+      "axis_g": "force (g)",
+      "actuation_at": "fires at {{ mm }} mm",
+      "bump": "bump",
+      "click": "click",
+      "missing": "Pick a switch product with travel, actuation and force metafields.",
+      "shop": "Shop {{ title }}"
+    },
+    "compare": {
+      "none": "Not listed",
+      "price": "Price",
+      "empty": "Pick products in the theme editor to compare them."
+    },
+    "layout_picker": {
+      "legend": "Layout size",
+      "scale": "Drawn to scale. One key is 19.05 mm."
+    },
+    "build_guide": {
+      "step": "Step {{ number }} of {{ total }}",
+      "tool": "Tool: "
+    },
+    "keycap_profiles": {
+      "note": "Side views, back of the board on the left. Heights are typical for each profile and vary a little by maker."
+    },
+    "reviews": {
+      "demo": "Demo content: these reviews show the layout and are not from real customers.",
+      "rating": "Rated {{ rating }} out of 5"
+    }
+  },
+  "collections": {
+    "general": {
+      "count": {
+        "one": "1 product",
+        "other": "{{ count }} products"
+      },
+      "showing": {
+        "zero": "No products",
+        "one": "Showing 1 product",
+        "other": "Showing {{ count }} products"
+      },
+      "no_matches": "Nothing matches these filters.",
+      "collections_count": {
+        "one": "1 collection",
+        "other": "{{ count }} collections"
+      }
+    },
+    "filters": {
+      "title": "Filter",
+      "apply": "Apply filters",
+      "show_results": {
+        "zero": "No results",
+        "one": "Show 1 result",
+        "other": "Show {{ count }} results"
+      },
+      "count": {
+        "zero": "no products",
+        "one": "1 product",
+        "other": "{{ count }} products"
+      },
+      "active": "Active filters",
+      "remove": "Remove filter: {{ filter }}",
+      "clear_all": "Clear all",
+      "price_min": "Lowest price",
+      "price_max": "Highest price",
+      "price_desc": "Prices on this track run from $0 to {{ max }}.",
+      "from": "From",
+      "to": "To"
+    },
+    "sorting": {
+      "label": "Sort by"
+    },
+    "view": {
+      "label": "View",
+      "grid": "Grid view",
+      "list": "List view"
+    }
+  },
+  "blogs": {
+    "general": {
+      "by": "By {{ author }}",
+      "tagged": "Posts tagged {{ tag }}",
+      "all": "All posts",
+      "back": "Back to the build notes",
+      "count": {
+        "one": "1 post",
+        "other": "{{ count }} posts"
+      }
+    }
+  },
+  "contact": {
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "send": "Send message",
+      "success": "Thanks. Your message was received.",
+      "error": "Enter a full email address, with an @ and a domain."
+    }
+  },
+  "templates": {
+    "404": {
+      "title": "This key isn't mapped",
+      "subtext": "The link may be old, or the part is between production runs. Search the shop or browse everything.",
+      "link": "Browse every board and part"
+    },
+    "search": {
+      "results_count": {
+        "zero": "No results",
+        "one": "1 result",
+        "other": "{{ count }} results"
+      },
+      "title_terms": "Results for “{{ terms }}”",
+      "page": "Page"
+    }
+  },
+  "specs": {
+    "layout": "Layout",
+    "keys_value": "{{ count }} keys",
+    "mount": "Mount",
+    "plate": "Plate",
+    "case": "Case",
+    "weight": "Weight",
+    "grams": "{{ value }} g",
+    "typing_angle": "Typing angle",
+    "degrees": "{{ value }}°",
+    "connectivity": "Connection",
+    "hot_swap": "Hot-swap",
+    "yes": "Yes",
+    "no": "No",
+    "type": "Type",
+    "travel": "Travel",
+    "mm": "{{ value }} mm",
+    "actuation": "Actuation point",
+    "force": "Actuation force",
+    "bottom_out": "Bottom-out force",
+    "sound": "Sound",
+    "pins": "Pins",
+    "spring": "Spring",
+    "profile": "Profile",
+    "material": "Material",
+    "legends": "Legends",
+    "fits": "Fits"
+  }
+}

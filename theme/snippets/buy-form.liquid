@@ -1,0 +1,41 @@
+{%- doc -%}
+  Quantity and add to cart, posted with fetch by product-form (global.js), or as a plain form without JavaScript.
+
+  @param {object} product - the product
+  @param {object} variant - the selected variant
+  @param {string} form_id - the form id (the sticky bar submits it)
+  @param {string} section_id - the section id
+  @param {boolean} [sticky_source] - the sticky add bar appears once this has scrolled away
+  @param {string} [attributes] - block.shopify_attributes
+{%- enddoc -%}
+<product-form class="product__buy" {% if sticky_source %}data-sticky-source{% endif %} {{ attributes }}>
+  {%- form 'product', product, id: form_id, novalidate: 'novalidate' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}" data-variant-id>
+    <div class="product__buy-row">
+      <div class="quantity">
+        <button type="button" data-qty-step="-1">
+          {% render 'icon', name: 'minus' %}
+          <span class="visually-hidden">{{ 'products.product.decrease' | t }}</span>
+        </button>
+        <label class="visually-hidden" for="Quantity-{{ section_id }}">{{ 'products.product.quantity' | t }}</label>
+        <input id="Quantity-{{ section_id }}" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric">
+        <button type="button" data-qty-step="1">
+          {% render 'icon', name: 'plus' %}
+          <span class="visually-hidden">{{ 'products.product.increase' | t }}</span>
+        </button>
+      </div>
+      <button type="submit" class="button product__add" {% unless variant.available %}aria-disabled="true"{% endunless %} data-add-button>
+        <span data-add-label>
+          {%- if variant.available -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </span>
+      </button>
+    </div>
+  {%- endform -%}
+  <p class="product__stock text-sm muted" data-stock>
+    {%- if variant.available -%}{{ 'products.product.in_stock' | t }}{%- endif -%}
+  </p>
+</product-form>

@@ -1,0 +1,178 @@
+{{ 'section-keycap-profiles.css' | asset_url | stylesheet_tag }}
+<div class="section color-{{ section.settings.color_scheme }}" style="{% render 'section-padding', settings: section.settings %}">
+  <div class="page-width">
+    {%- render 'section-head', meta: section.settings.meta, heading: section.settings.heading, text: section.settings.text -%}
+    <ul class="keycap-profile__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="keycap-profile" {{ block.shopify_attributes }}>
+          <div class="keycap-profile__figure">
+            {%- render 'keycap-profile', profile: block.settings.profile -%}
+          </div>
+          <div class="keycap-profile__copy">
+            <h3 class="h4">{{ block.settings.title }}</h3>
+            {%- if block.settings.shape != blank -%}
+              <p class="mono text-xs muted">{{ block.settings.shape }}</p>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="text-sm">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.product -%}
+              <p class="text-sm"><a class="link" href="{{ block.settings.product.url }}">{{ block.settings.product.title }}</a></p>
+            {%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <p class="keycap-profile__note text-xs muted">{{ 'sections.keycap_profiles.note' | t }}</p>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.keycap_profiles.name",
+  "tag": "section",
+  "class": "section-keycap-profiles",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.keycap_profiles.settings.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:sections.keycap_profiles.settings.meta.label",
+      "default": "09 / Keycap profiles"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.keycap_profiles.settings.heading.label",
+      "default": "Same keys, different shapes"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.keycap_profiles.settings.text.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.keycap_profiles.settings.header__1.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.keycap_profiles.settings.padding_top.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.keycap_profiles.settings.padding_bottom.label",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "profile",
+      "name": "t:sections.keycap_profiles.blocks.profile.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "profile",
+          "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.label",
+          "options": [
+            {
+              "value": "cherry",
+              "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.options__1.label"
+            },
+            {
+              "value": "oem",
+              "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.options__2.label"
+            },
+            {
+              "value": "sa",
+              "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.options__3.label"
+            },
+            {
+              "value": "dsa",
+              "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.options__4.label"
+            },
+            {
+              "value": "xda",
+              "label": "t:sections.keycap_profiles.blocks.profile.settings.profile.options__5.label"
+            }
+          ],
+          "default": "cherry"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.keycap_profiles.blocks.profile.settings.title.label",
+          "default": "Cherry"
+        },
+        {
+          "type": "text",
+          "id": "shape",
+          "label": "t:sections.keycap_profiles.blocks.profile.settings.shape.label",
+          "default": "Sculpted, low"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.keycap_profiles.blocks.profile.settings.text.label"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.keycap_profiles.blocks.profile.settings.product.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.keycap_profiles.presets.name",
+      "blocks": [
+        {
+          "type": "profile",
+          "settings": {
+            "profile": "cherry",
+            "title": "Cherry",
+            "shape": "Sculpted, low",
+            "text": "<p>Each row leans toward your fingers and sits low. Quick to type on and easy to get used to.</p>"
+          }
+        },
+        {
+          "type": "profile",
+          "settings": {
+            "profile": "sa",
+            "title": "SA",
+            "shape": "Sculpted, tall, round dish",
+            "text": "<p>Tall and rounded, like an old terminal. Louder and deeper, and it needs a wrist rest.</p>"
+          }
+        },
+        {
+          "type": "profile",
+          "settings": {
+            "profile": "xda",
+            "title": "XDA",
+            "shape": "Uniform, flat, wide top",
+            "text": "<p>Every row the same height, so any cap fits anywhere. Wide tops, gentle on the eyes.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

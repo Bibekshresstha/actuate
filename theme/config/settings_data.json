@@ -1,0 +1,78 @@
+/*
+ * Actuate theme settings for the Tilde Works demo store.
+ */
+{
+  "current": {
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background": "#F1EEE7",
+          "surface": "#E4E0D6",
+          "text": "#1B1712",
+          "muted": "#57524A",
+          "accent": "#E8590C",
+          "on_accent": "#1B1712",
+          "accent_text": "#B3410A",
+          "rule": "#CDC8BD"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background": "#DCD8CE",
+          "surface": "#EAE7DF",
+          "text": "#1B1712",
+          "muted": "#4F4A43",
+          "accent": "#E8590C",
+          "on_accent": "#1B1712",
+          "accent_text": "#9E3907",
+          "rule": "#BDB7AB"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background": "#262522",
+          "surface": "#33312D",
+          "text": "#EEEAE1",
+          "muted": "#B5AFA4",
+          "accent": "#F26B1D",
+          "on_accent": "#1B1712",
+          "accent_text": "#FF8A45",
+          "rule": "#4A4740"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "background": "#E8590C",
+          "surface": "#F0742E",
+          "text": "#1B1712",
+          "muted": "#231C16",
+          "accent": "#1B1712",
+          "on_accent": "#F1EEE7",
+          "accent_text": "#1B1712",
+          "rule": "#B8460A"
+        }
+      }
+    },
+    "type_display_font": "archivo_n6",
+    "display_scale": 100,
+    "type_body_font": "archivo_n4",
+    "type_mono_font": "azeret_mono_n4",
+    "page_width": 1440,
+    "button_shape": "crisp",
+    "enable_3d": true,
+    "motion_enabled": true,
+    "cart_type": "drawer",
+    "free_shipping_threshold": 150,
+    "cart_gift_note": true,
+    "predictive_search_enabled": true,
+    "social_instagram": "",
+    "social_youtube": ""
+  },
+  "presets": {
+    "Default": {
+      "type_display_font": "archivo_n6",
+      "type_body_font": "archivo_n4",
+      "type_mono_font": "azeret_mono_n4"
+    }
+  }
+}
