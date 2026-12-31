@@ -1,12 +1,16 @@
 {%- doc -%}
   Storefront filters (collection.filters / search.filters) as a form: list filters as
-  checkboxes with counts, the price filter as a two-thumb range slider.
+  checkboxes with counts, the price filter as a two-thumb range slider. On the search page the
+  search terms ride along in a hidden field, so filtering keeps the query.
 
   @param {object} results - the collection or search object
   @param {string} section_id - the section rendering this, for the Section Rendering API
 {%- enddoc -%}
 <facet-form class="facets" data-facets-part="filters" data-section="{{ section_id }}" data-module="{{ 'facets.js' | asset_url }}" data-module-eager>
   <form class="facets__form" id="FacetsForm-{{ section_id }}" action="{{ request.path }}" method="get">
+    {%- if results.terms != blank -%}
+      <input type="hidden" name="q" value="{{ results.terms | escape }}">
+    {%- endif -%}
     {%- for filter in results.filters -%}
       {%- assign filter_open = true -%}
       {%- if forloop.index > 3 and filter.active_values.size == 0 -%}

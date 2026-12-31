@@ -289,3 +289,12 @@
     transform: translateY(calc(100% + 1.5rem));
   }
 }
+
+/* Shopify's accelerated checkout buttons: spacing only, their colours stay Shopify's. */
+.product__dynamic-checkout {
+  margin-top: 0.75rem;
+}
+.product__dynamic-checkout:empty,
+.product__custom-liquid:empty {
+  display: none;
+}

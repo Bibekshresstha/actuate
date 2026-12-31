@@ -48,3 +48,29 @@ export function demoHead({ preloads, shopName, currency, cartPage }: HeadOptions
 export function demoBar(): string {
   return `<div class="actuate-demo" role="note"><span>Theme demo rendered outside Shopify</span><span aria-hidden="true">·</span><a href="${ZIP_PATH}" download>Download Actuate</a><span aria-hidden="true">·</span><a href="${GITHUB_URL}" rel="noopener">GitHub</a></div>`;
 }
+
+/** A sample gift card for /gift_cards/demo (Shopify's gift card object; money in cents). */
+export function demoGiftCard(currency: string) {
+  const issued = new Date(Date.UTC(2026, 11, 1));
+  const expires = new Date(Date.UTC(2027, 11, 1));
+  return {
+    balance: 6500,
+    code: 'TILDE7Q4M2XW8K3R',
+    currency,
+    customer: null,
+    enabled: true,
+    expired: false,
+    expires_on: expires.toISOString(),
+    initial_value: 10000,
+    last_four_characters: '8K3R',
+    message: null,
+    pass_url: null,
+    product: null,
+    properties: {},
+    qr_identifier: 'demo-gift-card',
+    recipient: null,
+    send_on: null,
+    template_suffix: null,
+    created_at: issued.toISOString(),
+  };
+}

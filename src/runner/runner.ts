@@ -25,8 +25,8 @@ import {
   type AddItem,
   type CartState,
 } from './cart.js';
-import { demoBar, demoHead } from './demo.js';
-import { applyFilters, buildFilters, parseFilters, SORT_OPTIONS, sortProducts } from './listing.js';
+import { demoBar, demoGiftCard, demoHead } from './demo.js';
+import { applyFilters, buildFilters, parseFilters, SEARCH_SORT_OPTIONS, SORT_OPTIONS, sortProducts } from './listing.js';
 import {
   AllProductsDrop,
   ArticleDrop,
@@ -310,7 +310,17 @@ export class Runner {
         const productHits = hits.flatMap((hit) => (hit.kind === 'product' ? [hit.product] : []));
         const filters = parseFilters(params);
         const filteredProducts = new Set(applyFilters(productHits, filters).map((product) => product.handle));
-        const results = hits.flatMap<unknown>((hit) => {
+        // Shopify's search sorts by relevance or by price; sorted by price, products lead and pages and articles follow.
+        const requestedSort = params.get('sort_by') ?? '';
+        const sortBy = SEARCH_SORT_OPTIONS.some((option) => option.value === requestedSort) ? requestedSort : 'relevance';
+        const ordered =
+          sortBy === 'relevance'
+            ? hits
+            : [
+                ...sortProducts(productHits, sortBy).map((product) => ({ kind: 'product' as const, score: 0, product })),
+                ...hits.filter((hit) => hit.kind !== 'product'),
+              ];
+        const results = ordered.flatMap<unknown>((hit) => {
           if (hit.kind === 'product') return filteredProducts.has(hit.product.handle) ? [factory.product(hit.product.handle)] : [];
           if (hit.kind === 'page') return [{ ...pageDrop(hit.page), object_type: 'page' }];
           const blog = new BlogDrop(factory, hit.blog);
@@ -323,9 +333,9 @@ export class Runner {
           results_count: results.length,
           types,
           filters: query.trim() ? buildFilters(productHits, filters, url.pathname, params) : [],
-          sort_by: 'relevance',
+          sort_by: sortBy,
           default_sort_by: 'relevance',
-          sort_options: [{ value: 'relevance', name: 'Relevance' }],
+          sort_options: SEARCH_SORT_OPTIONS,
         };
         title = query ? `Search: ${query}` : 'Search';
         description = null;
@@ -378,6 +388,12 @@ export class Runner {
       case 'password':
         template = pageType = 'password';
         title = shop.name;
+        break;
+      case 'gift-card':
+        template = pageType = 'gift_card';
+        objects.gift_card = demoGiftCard(shop.currency);
+        title = shop.name;
+        description = null;
         break;
       case 'not-found':
         notFound();
@@ -602,6 +618,24 @@ export class Runner {
     if (template?.layout === false) context.layout = null;
     else if (typeof template?.layout === 'string') context.layout = template.layout;
 
+    const head = () =>
+      demoHead({
+        preloads: context.state.preloads,
+        shopName: this.store.catalog.shop.name,
+        currency: this.store.catalog.shop.currency,
+        cartPage: context.route.kind === 'cart',
+      });
+    // A Liquid template (gift_card.liquid) renders whole; with {% layout none %} it is the full page.
+    const liquidSource = template ? undefined : this.theme.file(`templates/${context.templateName}.liquid`);
+    if (liquidSource !== undefined) {
+      const page = await this.engine.render(this.parse(liquidSource), {}, { globals: { ...context.globals, content_for_header: head() } });
+      if (!context.layout) return page.replace(/<body([^>]*)>/, (tag: string) => `${tag}${demoBar()}`);
+      const layout = this.theme.layout(context.layout);
+      if (!layout) return page;
+      const html = await this.engine.render(this.parse(layout), {}, { globals: { ...context.globals, content_for_layout: page, content_for_header: head() } });
+      return html.replace(/<body([^>]*)>/, (tag: string) => `${tag}${demoBar()}`);
+    }
+
     const parts: string[] = [];
     for (const item of this.templateEntries(context)) {
       parts.push(await this.renderSectionInstance(context, item.entry.type, item.id, item.entry, item.index, 'template'));
@@ -610,14 +644,8 @@ export class Runner {
     if (!context.layout) return content;
     const layout = this.theme.layout(context.layout);
     if (!layout) return content;
-    const head = demoHead({
-      preloads: context.state.preloads,
-      shopName: this.store.catalog.shop.name,
-      currency: this.store.catalog.shop.currency,
-      cartPage: context.route.kind === 'cart',
-    });
     const html = await this.engine.render(this.parse(layout), {}, {
-      globals: { ...context.globals, content_for_layout: content, content_for_header: head },
+      globals: { ...context.globals, content_for_layout: content, content_for_header: head() },
     });
     return html.replace(/<body([^>]*)>/, (tag: string) => `${tag}${demoBar()}`);
   }

@@ -34,7 +34,15 @@
             <div data-product-price>{% render 'price', product: board, variant: variant, class: 'price--large' %}</div>
           </div>
           {%- render 'product-options', product: board, variant: variant, section_id: section.id -%}
-          {%- render 'buy-form', product: board, variant: variant, form_id: form_id, section_id: section.id -%}
+          {%- render 'buy-form', product: board, variant: variant, form_id: form_id, section_id: section.id, show_dynamic_checkout: section.settings.show_dynamic_checkout -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+              {%- when 'custom_liquid' -%}
+                <div class="product__custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {%- endcase -%}
+          {%- endfor -%}
           {%- if section.settings.show_specs -%}
             <details class="product__tab">
               <summary>{{ 'products.product.spec_sheet' | t }}{% render 'icon', name: 'plus' %}</summary>
@@ -99,6 +107,13 @@
       "default": true
     },
     {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:sections.configurator.settings.show_dynamic_checkout.label",
+      "info": "t:sections.configurator.settings.show_dynamic_checkout.info",
+      "default": true
+    },
+    {
       "type": "header",
       "content": "t:sections.configurator.settings.header__1.content"
     },
@@ -126,6 +141,23 @@
   "presets": [
     {
       "name": "t:sections.configurator.presets.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.configurator.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.configurator.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.configurator.blocks.custom_liquid.settings.custom_liquid.info"
+        }
+      ]
     }
   ]
 }

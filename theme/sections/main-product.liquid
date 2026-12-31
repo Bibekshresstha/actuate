@@ -113,7 +113,7 @@
             {%- render 'product-options', product: product, variant: current_variant, section_id: section.id, attributes: block.shopify_attributes -%}
 
           {%- when 'buy_buttons' -%}
-            {%- render 'buy-form', product: product, variant: current_variant, form_id: form_id, section_id: section.id, sticky_source: true, attributes: block.shopify_attributes -%}
+            {%- render 'buy-form', product: product, variant: current_variant, form_id: form_id, section_id: section.id, sticky_source: true, show_dynamic_checkout: block.settings.show_dynamic_checkout, attributes: block.shopify_attributes -%}
 
           {%- when 'specs' -%}
             <div class="product__specs" {{ block.shopify_attributes }}>
@@ -136,6 +136,9 @@
 
           {%- when 'text' -%}
             <div class="product__text {{ block.settings.style }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+
+          {%- when 'custom_liquid' -%}
+            <div class="product__custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -316,7 +319,16 @@
     {
       "type": "buy_buttons",
       "name": "t:sections.main_product.blocks.buy_buttons.name",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:sections.main_product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "info": "t:sections.main_product.blocks.buy_buttons.settings.show_dynamic_checkout.info",
+          "default": true
+        }
+      ]
     },
     {
       "type": "specs",
@@ -377,6 +389,18 @@
             }
           ],
           "default": "text-sm muted"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.main_product.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.main_product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.main_product.blocks.custom_liquid.settings.custom_liquid.info"
         }
       ]
     }

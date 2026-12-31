@@ -289,5 +289,23 @@
     "material": "Material",
     "legends": "Legends",
     "fits": "Fits"
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "Your {{ value }} gift card for {{ shop }}",
+      "subtext": "Gift card",
+      "balance": "Balance",
+      "expires": "Expires",
+      "expired": "This gift card has expired",
+      "disabled": "This gift card is no longer active",
+      "code": "Gift card code",
+      "copy_code": "Copy code",
+      "copied": "Code copied",
+      "qr_image_alt": "QR code: scan it to redeem the gift card",
+      "how_to_use": "Enter the code at checkout, or show the QR code in store.",
+      "add_to_apple_wallet": "Add to Apple Wallet",
+      "shop_link": "Start shopping",
+      "print": "Print"
+    }
   }
 }

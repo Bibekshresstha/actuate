@@ -246,6 +246,13 @@ a:hover {
 .link--quiet:hover {
   text-decoration: underline;
 }
+/* Target size (WCAG 2.5.8): text links get vertical padding up to a 24 px tap box. On an inline link
+   the padding grows the tap area without moving the text around it. */
+a.link,
+.breadcrumbs a,
+.footer__credit a {
+  padding-block: max(0px, calc((24px - 1em) / 2));
+}
 
 :focus-visible {
   outline: 2px solid currentColor;

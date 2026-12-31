@@ -1,0 +1,28 @@
+{%- doc -%}
+  The sort menu of a collection or search page. With the filters form on the page it joins that
+  form; without it, it is a small form of its own, so sorting still works with JavaScript off.
+
+  @param {object} results - the collection or search object
+  @param {string} section_id - the section rendering this
+  @param {boolean} [in_form] - true when the filters form (FacetsForm-section_id) is on the page
+{%- enddoc -%}
+{%- assign current_sort = results.sort_by | default: results.default_sort_by -%}
+{%- capture sort_select -%}
+  <label for="SortBy-{{ section_id }}" class="text-sm muted">{{ 'collections.sorting.label' | t }}</label>
+  <select id="SortBy-{{ section_id }}" name="sort_by" class="select toolbar__select"{% if in_form %} form="FacetsForm-{{ section_id }}"{% endif %} data-sort data-default="{{ results.default_sort_by | escape }}">
+    {%- for option in results.sort_options -%}
+      <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>{{ option.name | escape }}</option>
+    {%- endfor -%}
+  </select>
+{%- endcapture -%}
+{%- if in_form -%}
+  <div class="toolbar__sort">{{ sort_select }}</div>
+{%- else -%}
+  <form class="toolbar__sort" action="{{ request.path }}" method="get">
+    {%- if results.terms != blank -%}
+      <input type="hidden" name="q" value="{{ results.terms | escape }}">
+    {%- endif -%}
+    {{ sort_select }}
+    <noscript><button type="submit" class="button button--secondary button--small">{{ 'collections.filters.apply' | t }}</button></noscript>
+  </form>
+{%- endif -%}

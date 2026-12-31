@@ -72,6 +72,30 @@ describe('rendering the theme', () => {
     expect(json.nope).toBeNull();
   });
 
+  it('renders the Custom Liquid section from its defaults', async () => {
+    const json = (await (await get('/?sections=custom-liquid')).json()) as Record<string, string | null>;
+    expect(json['custom-liquid']).toContain('class="section custom-liquid color-scheme-1"');
+  });
+
+  it('renders the gift card template on its own, without the theme layout', async () => {
+    const html = await (await get('/gift_cards/demo')).text();
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).toContain('value="TILD E7Q4 M2XW 8K3R"');
+    expect(html).toContain('data-identifier="demo-gift-card"');
+    expect(html).toContain('src="/vendor/shopify/vendor/qrcode.js" defer');
+    expect(html).toContain('Your $100 gift card for Tilde Works');
+    expect(html).not.toContain('<header class="header');
+    expect(html).not.toMatch(/Translation missing|Liquid error/);
+  });
+
+  it('sorts search results like Shopify and keeps the query in the forms', async () => {
+    const html = await (await get('/search?q=board&sort_by=price-ascending')).text();
+    const titles = [...html.matchAll(/card__title"><a href="\/products\/([^"]+)"/g)].map((match) => match[1]);
+    expect(titles.slice(0, 3)).toEqual(['stabilizer-set', 'signal-keycaps', 'datum-65']);
+    expect(html).toMatch(/<option value="price-ascending"[^>]*selected/);
+    expect(html).toContain('<input type="hidden" name="q" value="board">');
+  });
+
   it('renders cart sections with the real cart, privately', async () => {
     const added = await postJson('/cart/add.js', { id: sampleVariant('puller-pair'), quantity: 1 });
     const response = await get('/?sections=cart-drawer', cookieOf(added));

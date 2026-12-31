@@ -379,6 +379,22 @@
         },
         "padding_bottom": {
           "label": "Bottom padding"
+        },
+        "results_per_page": {
+          "label": "Results per page"
+        },
+        "columns": {
+          "label": "Columns on desktop"
+        },
+        "enable_filtering": {
+          "label": "Show filters",
+          "info": "Set up filters with the Shopify Search & Discovery app."
+        },
+        "enable_sorting": {
+          "label": "Show sorting"
+        },
+        "quick_add": {
+          "label": "Show quick add"
         }
       }
     },
@@ -629,10 +645,25 @@
         },
         "padding_bottom": {
           "label": "Bottom padding"
+        },
+        "show_dynamic_checkout": {
+          "label": "Show dynamic checkout buttons",
+          "info": "Shows the payment methods the shop offers, such as Shop Pay or Apple Pay, as quick checkout buttons."
         }
       },
       "presets": {
         "name": "Build your board"
+      },
+      "blocks": {
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": {
+              "label": "Liquid code",
+              "info": "Add app snippets or other code to make advanced changes."
+            }
+          }
+        }
       }
     },
     "hero_exploded": {
@@ -897,7 +928,13 @@
           "name": "Build options"
         },
         "buy_buttons": {
-          "name": "Buy buttons"
+          "name": "Buy buttons",
+          "settings": {
+            "show_dynamic_checkout": {
+              "label": "Show dynamic checkout buttons",
+              "info": "Shows the payment methods the shop offers, such as Shop Pay or Apple Pay, as quick checkout buttons."
+            }
+          }
         },
         "specs": {
           "name": "Spec sheet",
@@ -935,6 +972,15 @@
               "options__2": {
                 "label": "Small, muted"
               }
+            }
+          }
+        },
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": {
+              "label": "Liquid code",
+              "info": "Add app snippets or other code to make advanced changes."
             }
           }
         }
@@ -1175,6 +1221,33 @@
       },
       "presets": {
         "name": "Type to test"
+      }
+    },
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "settings": {
+        "custom_liquid": {
+          "label": "Liquid code",
+          "info": "Add app snippets or other code to make advanced changes."
+        },
+        "full_width": {
+          "label": "Full page width"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
+        },
+        "header__1": {
+          "content": "Section padding"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "presets": {
+        "name": "Custom Liquid"
       }
     }
   }

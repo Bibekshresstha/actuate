@@ -25,16 +25,35 @@ class FacetForm extends HTMLElement {
     for (const [key, value] of new FormData(this.form)) {
       if (value !== '') params.append(key, String(value));
     }
-    const sort = document.querySelector('[data-sort]');
-    if (sort && sort.value && sort.value !== 'manual') params.set('sort_by', sort.value);
-    else params.delete('sort_by');
+    applySort(params);
     const query = params.toString();
     navigate(`${window.location.pathname}${query ? `?${query}` : ''}`, this.sectionId);
   }
 }
 
+/* The sort menu adds sort_by unless it shows the default order. */
+function applySort(params) {
+  const sort = document.querySelector('[data-sort]');
+  if (sort && sort.value && sort.value !== (sort.dataset.default || 'manual')) params.set('sort_by', sort.value);
+  else params.delete('sort_by');
+}
+
+/* A sort change re-runs the filters form, or, on a page without filters, the current query. */
+function submitSort() {
+  const facetForm = document.querySelector('facet-form');
+  if (facetForm) {
+    facetForm.submit();
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  params.delete('page');
+  applySort(params);
+  const query = params.toString();
+  navigate(`${window.location.pathname}${query ? `?${query}` : ''}`);
+}
+
 function sectionIdOnPage() {
-  return document.querySelector('facet-form')?.dataset.section;
+  return document.querySelector('facet-form')?.dataset.section ?? document.querySelector('[data-facets-section]')?.dataset.facetsSection;
 }
 
 async function navigate(url, sectionId = sectionIdOnPage(), push = true) {
@@ -107,7 +126,7 @@ function wireDocument() {
     }
   });
   document.addEventListener('change', (event) => {
-    if (event.target.matches('[data-sort]')) document.querySelector('facet-form')?.submit();
+    if (event.target.matches('[data-sort]')) submitSort();
   });
   window.addEventListener('popstate', () => navigate(window.location.href, undefined, false));
 
@@ -135,3 +154,5 @@ function wireDocument() {
 }
 
 defineElement('facet-form', FacetForm);
+// Pages without filters still sort, page and switch views here.
+if (!FacetForm.wired) wireDocument();

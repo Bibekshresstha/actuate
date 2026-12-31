@@ -212,3 +212,28 @@ test('cached pages pick up the cart from the cookie', async ({ page }) => {
   await page.locator('#CartLink').click();
   await expect(page.locator('#CartDrawer').getByRole('link', { name: 'Ferrule Linear', exact: true })).toBeVisible();
 });
+
+test('search results can be sorted by price', async ({ page }) => {
+  await page.goto('/search?q=board');
+  await expect(page.getByRole('status').filter({ hasText: /results?/ }).first()).toBeVisible();
+  await page.getByLabel('Sort by').selectOption('price-ascending');
+  await expect(page).toHaveURL(/sort_by=price-ascending/);
+  await expect(page).toHaveURL(/q=board/);
+  const titles = page.locator('[data-product-grid] .card__title a');
+  await expect(titles.first()).toHaveText('Plate Stabilizer Set');
+  await page.getByLabel('Sort by').selectOption('relevance');
+  await expect(page).not.toHaveURL(/sort_by=/);
+});
+
+test('the gift card page shows the code, the QR code and the balance', async ({ page }) => {
+  await page.goto('/gift_cards/demo');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/gift card for/);
+  await expect(page.getByLabel('Gift card code')).toHaveValue('TILD E7Q4 M2XW 8K3R');
+  const qr = page.getByRole('img', { name: /QR code/ });
+  await expect(qr).toBeVisible();
+  const box = await qr.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(120);
+  await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
+  await expect(page.getByText('$65.00')).toBeVisible();
+});

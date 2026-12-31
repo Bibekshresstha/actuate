@@ -6,6 +6,7 @@
   @param {string} form_id - the form id (the sticky bar submits it)
   @param {string} section_id - the section id
   @param {boolean} [sticky_source] - the sticky add bar appears once this has scrolled away
+  @param {boolean} [show_dynamic_checkout] - show Shopify's accelerated checkout buttons (Shop Pay, Apple Pay ...)
   @param {string} [attributes] - block.shopify_attributes
 {%- enddoc -%}
 <product-form class="product__buy" {% if sticky_source %}data-sticky-source{% endif %} {{ attributes }}>
@@ -34,6 +35,10 @@
         </span>
       </button>
     </div>
+    {%- if show_dynamic_checkout -%}
+      {%- comment -%} Shopify draws and styles these buttons; the theme leaves their colours alone. {%- endcomment -%}
+      <div class="product__dynamic-checkout">{{ form | payment_button }}</div>
+    {%- endif -%}
   {%- endform -%}
   <p class="product__stock text-sm muted" data-stock>
     {%- if variant.available -%}{{ 'products.product.in_stock' | t }}{%- endif -%}

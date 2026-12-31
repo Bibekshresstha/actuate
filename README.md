@@ -12,11 +12,11 @@ The demo is the real `theme/` folder rendered outside Shopify by a small Liquid 
 
 ## What it is
 
-- A complete theme: `layout/`, JSON templates for every storefront page, header and footer section groups, 32 sections, 24 snippets, `en.default.json` plus schema translations, four colour schemes and three font settings from Shopify's font library.
+- A complete theme: `layout/`, JSON templates for every storefront page, a `gift_card.liquid` page with the code, a QR code and Apple Wallet, header and footer section groups, 33 sections (including Custom Liquid), 26 snippets, `en.default.json` plus schema translations, four colour schemes and three font settings from Shopify's font library.
 - Keyboard data comes from product metafields in the `keeb` namespace (layout, key count, mount, plate, case, weight, typing angle, connectivity, hot-swap; keycap profile and material; switch type, travel, actuation point and force, bottom-out force, bump position, sound profile). Every section falls back cleanly when a product has none, so desk mats, cables and tools look right too.
 - Real 3D, and only where it helps. Every board, keycap set and switch is a procedural model written in TypeScript (`src/three/`). The same code renders the product photos, so the poster a shopper sees first and the live scene behind it are the same camera and the same look.
 - Real OS 2.0 patterns: Section Rendering API for the cart drawer, the header count and the filters; `{% form 'product' %}`; `collection.filters` with Shopify filter URLs; predictive search through `/search/suggest`; `selected_or_first_available_variant`; product recommendations; `model_viewer_tag` and Shopify XR for 3D product media and AR.
-- No jQuery, no GSAP and no storefront libraries. Interactive pieces are small custom elements. three.js (159 KB gzipped) is one esbuild bundle that loads by dynamic import, and only after the first scroll, touch or key press, near a stage.
+- No jQuery, no GSAP and no storefront libraries. Interactive pieces are small custom elements. The 3D is two ES modules built by esbuild: our scenes (`actuate-3d.js`, readable, 13 KB gzipped) and only the parts of three.js they use (`three.min.js`, 149 KB gzipped, named `@theme/three` in an import map). Both load in parallel by dynamic import, and only after the first scroll, touch or key press, near a stage.
 
 ## Sections
 
@@ -31,10 +31,12 @@ The demo is the real `theme/` folder rendered outside Shopify by a small Liquid 
 | Compare boards | A real table: layout, mount, plate, case, weight, typing angle, connectivity, hot-swap and price |
 | Keycap profiles | Cherry, SA and XDA side views row by row |
 | Build guide | Numbered steps; the step on screen lights its layer on the board |
-| Product information | Gallery with 3D model media ("Rotate in 3D", "View in your space" where AR works), option swatches, spec sheet from metafields, pairs-with products, sticky add bar |
-| Product grid | Filters (availability, price slider, layout, switch type, product type), sort, grid/list, chips, pagination, all without reloads |
-| Cart drawer, cart page | Free-shipping progress, cart note, quantity steppers, "small things people add" |
+| Product information | Gallery with 3D model media ("Rotate in 3D", "View in your space" where AR works), option swatches, accelerated checkout buttons, spec sheet from metafields, pairs-with products, app and Custom Liquid blocks, sticky add bar |
+| Product grid and search results | Filters (availability, price slider, layout, switch type, product type), sort, grid/list, chips, pagination, all without reloads, on collections and on search |
+| Cart drawer, cart page | Free-shipping progress, cart note, quantity steppers, "small things people add"; accelerated checkout on the cart page |
 | Predictive search | Combobox with keyboard navigation: suggestions, products, pages and articles |
+| Gift card | Balance and expiry, the code with a copy button, Shopify's QR code at 120 px, Apple Wallet when there is a pass, print |
+| Custom Liquid | A section and a block for merchants' own Liquid, like an app block |
 | Also | Featured collection, reviews (with a demo note), FAQ (with FAQPage data), rich text, newsletter, announcement bar, recommendations, search, blog, article, page, contact, 404, collections list, password |
 
 ### The 3D rules
@@ -73,7 +75,8 @@ flowchart LR
 - `{% stylesheet %}` and `{% javascript %}` print nothing (the theme ships asset files instead). `{% section %}`, `{% sections %}`, `{% form %}`, `{% paginate %}`, `{% style %}` and `{% layout %}` are implemented; theme blocks (`content_for`) are not, and the theme uses section blocks.
 - Fonts: only Archivo and Azeret Mono are bundled, as variable fonts pinned to weights 400–700; other `font_picker` choices fall back to the generic family.
 - Filters, search relevance and recommendations are simple stand-ins for Search & Discovery and Shopify's recommendation engine.
-- No checkout, customer accounts, discounts or shipping rates. "Check out" lands on a page that says so.
+- No checkout, customer accounts, discounts or shipping rates. "Check out" lands on a page that says so, and `payment_button` and `content_for_additional_checkout_buttons` print nothing, as on a store with no accelerated payment methods.
+- The gift card lives at `/gift_cards/demo` with a demo card. `shopify_asset_url` points at `/vendor/shopify/`, where a stand-in `vendor/qrcode.js` draws a labelled 120 px box instead of a real QR code.
 
 ## Install on a store
 
@@ -117,9 +120,11 @@ Lighthouse 13.4, mobile, on a local production build served over https, December
 | Build guide | 99 | 100 | 100 | 100 | 2.0 s | 0 ms | 0 |
 | Article | 98 | 100 | 100 | 100 | 2.3 s | 0 ms | 0 |
 
-- Cart and search score 99/100/100 with SEO 66, only because `robots.txt` keeps crawlers off `/cart` and `/search`, as Shopify's default does.
+- Cart and search score 98–99/100/100 with SEO 66, only because `robots.txt` keeps crawlers off `/cart` and `/search`, as Shopify's default does. The gift card scores 99/100/100 with SEO 63 because it is `noindex` on purpose.
+- Desktop (Lighthouse desktop preset): home, collection and product all 100/100/100/100, CLS 0, TBT 0.
+- Every tap target is at least 24 × 24 px at 390 px wide (WCAG 2.5.8), checked on home, collection, product, search, cart, gift card and the build guide.
 - Theme Check: no offenses.
-- Playwright on desktop Chrome and a Pixel 7: the buy journey, sold-out builds, the sticky add bar, type-to-test, the price slider, predictive search, the cookie cart, and three 3D passes (reduced motion never loads three.js, no WebGL keeps every poster, WebGL mounts after the first interaction and follows the picker). Every test fails on any console error.
+- Playwright on desktop Chrome and a Pixel 7: the buy journey, sold-out builds, the sticky add bar, type-to-test, the price slider, predictive search, sorting search results, the gift card, the cookie cart, and three 3D passes (reduced motion never loads three.js, no WebGL keeps every poster, WebGL mounts after the first interaction and follows the picker). Every test fails on any console error.
 - No sideways scroll from 320 to 1920 px. Motion only animates transforms and opacity and is off with `prefers-reduced-motion`.
 - CI (`.github/workflows/ci.yml`, Node 24): lint, typecheck, unit tests, build, Playwright, and Theme Check on a pinned CLI.
 
@@ -135,10 +140,10 @@ Lighthouse 13.4, mobile, on a local production build served over https, December
 
 ## What I'd do next
 
-Theme blocks (`blocks/`) for the product page, customer account and gift card templates, more locales, a Theme Store review pass, real switch recordings with permission, and visual regression tests.
+Theme blocks (`blocks/`) for the product page, customer account templates, more locales, a Theme Store review pass, real switch recordings with permission, and visual regression tests.
 
 ## Credits
 
-Every model, render and GLB is made by this project's code. three.js (MIT) is bundled in `theme/assets/actuate-3d.js`. The demo runner vendors Google's `<model-viewer>` (Apache 2.0, `public/vendor/`); Shopify loads its own. Fonts: Archivo and Azeret Mono, SIL Open Font License (`public/fonts/`).
+Every model, render and GLB is made by this project's code. three.js (MIT, licence banner kept) is bundled in `theme/assets/three.min.js`. The demo runner vendors Google's `<model-viewer>` (Apache 2.0, `public/vendor/`); Shopify loads its own. Fonts: Archivo and Azeret Mono, SIL Open Font License (`public/fonts/`).
 
 MIT licensed. © 2026 Bibek Shrestha. https://sthbibek.com.np

@@ -65,6 +65,13 @@ export const SORT_OPTIONS = [
   { value: 'created-descending', name: 'Date, new to old' },
 ];
 
+/** The orders Shopify offers on the search page (search.sort_options). */
+export const SEARCH_SORT_OPTIONS = [
+  { value: 'relevance', name: 'Relevance' },
+  { value: 'price-ascending', name: 'Price, low to high' },
+  { value: 'price-descending', name: 'Price, high to low' },
+];
+
 export type ActiveFilters = {
   lists: Record<string, string[]>;
   /** Cents, or null for no limit. */

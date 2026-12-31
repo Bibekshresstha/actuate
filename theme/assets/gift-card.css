@@ -1,0 +1,101 @@
+/* Gift card page: one card on paper, the code large and copyable, the QR code at 120 px. */
+.gift-card {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(1.5rem, 6vw, 4rem);
+}
+.gift-card__brand {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: var(--font-display-weight);
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.gift-card__brand img {
+  display: block;
+  max-width: min(10rem, 100%);
+  height: auto;
+}
+.gift-card__card {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.gift-card__title {
+  overflow-wrap: anywhere;
+}
+.gift-card__state {
+  justify-self: start;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-text);
+}
+.gift-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+}
+.gift-card__facts dd {
+  margin-top: 0.25rem;
+}
+.gift-card__balance {
+  font-size: var(--step-2);
+}
+.gift-card__code {
+  display: grid;
+  gap: 0.5rem;
+}
+.gift-card__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.gift-card__code-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: var(--step-0);
+  letter-spacing: 0.08em;
+}
+.gift-card__qr {
+  justify-self: start;
+  box-sizing: content-box;
+  width: 120px;
+  height: 120px;
+  padding: 0.5rem;
+  background: #fff;
+  color: #1d1c1a;
+}
+.gift-card__qr img,
+.gift-card__qr canvas {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+.gift-card__wallet {
+  justify-self: start;
+}
+.gift-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.no-js [data-copy-code],
+.no-js [data-print] {
+  display: none;
+}
+
+@media print {
+  .gift-card__actions,
+  [data-copy-code],
+  [data-copy-status] {
+    display: none !important;
+  }
+  .gift-card__card {
+    border-color: #000;
+  }
+}

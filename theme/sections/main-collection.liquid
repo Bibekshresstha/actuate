@@ -3,6 +3,10 @@
   assign per_page = section.settings.products_per_page
   assign view = section.settings.default_view
   assign active_count = 0
+  assign has_filters = false
+  if section.settings.enable_filtering and collection.filters.size > 0
+    assign has_filters = true
+  endif
   for filter in collection.filters
     if filter.type == 'price_range'
       if filter.min_value.value or filter.max_value.value
@@ -27,8 +31,8 @@
       </div>
     </header>
 
-    <div class="collection" data-collection>
-      {%- if section.settings.enable_filtering and collection.filters.size > 0 -%}
+    <div class="collection{% if has_filters %} has-filters{% endif %}" data-collection data-facets-section="{{ section.id }}" data-module="{{ 'facets.js' | asset_url }}" data-module-eager>
+      {%- if has_filters -%}
         <dialog class="drawer collection__filters-drawer" id="FiltersDrawer-{{ section.id }}" aria-labelledby="FiltersTitle-{{ section.id }}">
           <div class="drawer__head">
             <h2 class="drawer__title" id="FiltersTitle-{{ section.id }}">{{ 'collections.filters.title' | t }}</h2>
@@ -51,7 +55,7 @@
 
       <div class="collection__main">
         <div class="toolbar" data-facets-part="toolbar">
-          {%- if section.settings.enable_filtering and collection.filters.size > 0 -%}
+          {%- if has_filters -%}
             <button type="button" class="button button--secondary button--small toolbar__filter" data-open-dialog="FiltersDrawer-{{ section.id }}" aria-haspopup="dialog">
               {% render 'icon', name: 'filter' %}
               {{ 'collections.filters.title' | t }}
@@ -60,14 +64,7 @@
           {%- endif -%}
           <p class="toolbar__count" role="status">{{ 'collections.general.showing' | t: count: collection.products_count }}</p>
           {%- if section.settings.enable_sorting -%}
-            <div class="toolbar__sort">
-              <label for="SortBy-{{ section.id }}" class="text-sm muted">{{ 'collections.sorting.label' | t }}</label>
-              <select id="SortBy-{{ section.id }}" name="sort_by" class="select toolbar__select" form="FacetsForm-{{ section.id }}" data-sort>
-                {%- for option in collection.sort_options -%}
-                  <option value="{{ option.value }}"{% if option.value == collection.sort_by %} selected{% endif %}>{{ option.name }}</option>
-                {%- endfor -%}
-              </select>
-            </div>
+            {% render 'sort-by', results: collection, section_id: section.id, in_form: has_filters %}
           {%- endif -%}
           <div class="toolbar__view" role="group" aria-label="{{ 'collections.view.label' | t }}">
             <button type="button" class="icon-button" data-view="grid" aria-pressed="{% if view == 'grid' %}true{% else %}false{% endif %}">

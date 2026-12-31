@@ -373,6 +373,13 @@ export function registerShopifyFilters(engine: Liquid, environment: ShimEnvironm
   reg('money_without_trailing_zeros', (input) => stripTrailingZeros(formatMoney(input, environment.moneyFormat)));
   reg('t', (key, ...args) => translate(environment, key, splitArgs(args).named));
   reg('asset_url', (filename) => environment.assetUrl(String(filename ?? '')));
+  // Files Shopify hosts for every theme (vendor/qrcode.js for gift cards). The demo serves
+  // stand-ins under /vendor/shopify/, because Shopify's copies only load on a real store.
+  reg('shopify_asset_url', (path) => `/vendor/shopify/${String(path ?? '').replace(/^\/+/, '').replace(/[^a-z0-9._/-]/gi, '')}`);
+  // Gift card codes print in groups of four: "ABCD EFGH IJKL MNOP".
+  reg('format_code', (code) => String(code ?? '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '));
+  // Dynamic checkout buttons come from Shopify's checkout; outside Shopify there are none.
+  reg('payment_button', () => '');
   reg('inline_asset_content', (filename) => environment.assetContent(String(filename ?? '')) ?? '');
   reg('stylesheet_tag', (url, ...args) => {
     const media = splitArgs(args).named.media ?? 'all';
