@@ -553,6 +553,41 @@ test('search results can be sorted by price', async ({ page }) => {
   await expect(page).not.toHaveURL(/sort_by=/);
 });
 
+for (const [path, first] of [
+  ['/search?q=board', 'Plate Stabilizer Set'],
+  ['/collections/keycaps', 'Graphite keycap set'],
+] as const) {
+  test(`on ${path} a sort picked while the filters script is still loading is applied once it arrives @engines`, async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(
+      (url) => /\/facets\.js$/.test(url.pathname),
+      async (route) => {
+        await held;
+        await route.continue().catch(() => undefined);
+      },
+    );
+    // Some engines hold the load event for the module, so don't wait for it.
+    await page.goto(path, { waitUntil: 'commit' });
+    await page.getByLabel('Sort by').selectOption('price-ascending');
+    expect(page.url()).not.toMatch(/sort_by=/);
+    release();
+    await expect(page).toHaveURL(/sort_by=price-ascending/);
+    await expect(page.locator('[data-product-grid] .card__title a').first()).toHaveText(first);
+    await expect(page.getByLabel('Sort by')).toHaveValue('price-ascending');
+  });
+}
+
+test('a page opened with its sort already in the address is not sent again', async ({ page }) => {
+  const sections: string[] = [];
+  page.on('request', (request) => request.url().includes('section_id=') && sections.push(request.url()));
+  await page.goto('/collections/keycaps?sort_by=price-descending');
+  await expect(page.getByLabel('Sort by')).toHaveValue('price-descending');
+  await page.waitForLoadState('networkidle');
+  expect(sections).toEqual([]);
+  await expect(page).toHaveURL(/sort_by=price-descending/);
+});
+
 test('the gift card page shows the code, the QR code and the balance', async ({ page }) => {
   await page.goto('/gift_cards/demo');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/gift card for/);

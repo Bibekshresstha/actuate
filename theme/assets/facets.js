@@ -154,6 +154,28 @@ function wireDocument() {
   }
 }
 
+/* A control whose shown value is no longer the one the page was rendered with. The price thumbs
+   are left out: price-range.js places them itself, and they stay disabled until it has. */
+function changedSinceRender(control) {
+  if (control.disabled || control.matches('[data-thumb]')) return false;
+  if (control instanceof HTMLSelectElement) {
+    const rendered = [...control.options].find((option) => option.defaultSelected) ?? control.options[0];
+    return Boolean(rendered) && control.value !== rendered.value;
+  }
+  if (!(control instanceof HTMLInputElement) || control.type === 'hidden') return false;
+  if (control.type === 'checkbox' || control.type === 'radio') return control.checked !== control.defaultChecked;
+  return control.value !== control.defaultValue;
+}
+
 defineElement('facet-form', FacetForm);
 // Pages without filters still sort, page and switch views here.
 if (!FacetForm.wired) wireDocument();
+
+// A sort or filter picked while this module was still loading fired its change event before
+// anyone listened: the menu shows it, the results don't. Apply it now. (A browser that restores
+// form state on reload lands here too, and the results then match what the controls show.)
+{
+  const form = document.querySelector('facet-form')?.form;
+  const controls = form ? [...form.elements] : [...document.querySelectorAll('[data-sort]')];
+  if (controls.some(changedSinceRender)) submitSort();
+}
