@@ -32,6 +32,12 @@ describe('Shopify Liquid shim', () => {
     expect(html).toContain('alt="Pouch"');
   });
 
+  it("gives a media's preview_image no id, as Shopify does", async () => {
+    // A theme that keyed pictures on preview_image.id matched every variant on the real store.
+    const image = new ImageDrop({ id: 7, src: '//cdn/a.png', width: 10, height: 20, alt: '' });
+    expect(await render('[{{ image.id }}][{{ image.preview_image.id }}][{{ image.preview_image.height }}]', { image })).toBe('[7][][20]');
+  });
+
   it('keeps objects in default and json-escapes for script tags', async () => {
     const image = new ImageDrop({ id: 1, src: '//cdn/a.png', width: 10, height: 20, alt: '' });
     expect(await render("{% assign x = nothing | default: image %}{{ x.height }}", { image })).toBe('20');

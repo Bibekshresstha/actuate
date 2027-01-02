@@ -3,7 +3,7 @@ import type { CatalogImage, CatalogModel } from '../catalog/types.js';
 
 /** Liquid `image` (and image `media`) object. Outputs its URL, like Shopify's image drop. */
 export class ImageDrop extends Drop {
-  readonly id: number;
+  readonly id: number | null;
   readonly src: string;
   readonly width: number;
   readonly height: number;
@@ -24,9 +24,14 @@ export class ImageDrop extends Drop {
     this.aspect_ratio = image.height > 0 ? Number((image.width / image.height).toFixed(4)) : 1;
   }
 
-  /** Media objects expose their image as preview_image; an image is its own preview. */
+  #preview?: ImageDrop;
+
+  /** Media objects expose their image as preview_image. Shopify leaves that image's id blank (its
+      products.js JSON has none either), so the preview here is a copy without one. */
   get preview_image(): ImageDrop {
-    return this;
+    if (this.id === null) return this;
+    this.#preview ??= Object.assign(Object.create(ImageDrop.prototype) as ImageDrop, { ...this, id: null });
+    return this.#preview;
   }
 
   override valueOf(): string {
@@ -53,7 +58,7 @@ export class ModelDrop extends Drop {
     this.id = model.id;
     this.alt = model.alt;
     this.position = position;
-    this.preview_image = new ImageDrop(model.preview, position);
+    this.preview_image = new ImageDrop(model.preview, position).preview_image;
     this.aspect_ratio = this.preview_image.aspect_ratio;
     this.sources = [{ format: 'glb', mime_type: 'model/gltf-binary', url: model.src }];
   }

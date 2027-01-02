@@ -69,7 +69,8 @@
       Written without spaces, and each picture once: a variant whose picture an earlier one already
       carries gives that variant's index instead (product.js fills it in). Many variants share a
       picture, and this keeps the page small enough to arrive in one round trip.
-      `seen` lists ",<image id>=<variant index>," for the pictures written so far.
+      `seen` lists ",<picture URL>=<variant index>," for the pictures written so far. It keys on the
+      URL because Shopify leaves a media preview_image's id blank, so an id key matched every variant.
     {%- endcomment -%}
     {%- assign seen = ',' -%}
     <script type="application/json" data-variants>
@@ -80,13 +81,14 @@
         {%- if item.compare_at_price > item.price -%}{{ item.compare_at_price | money | json }}{%- else -%}null{%- endif -%}
         ,"look":{% render 'variant-look', product: product, variant: item, layout_id: layout_id %},"image":
         {%- if image -%}
-          {%- assign key = ',' | append: image.id | append: '=' -%}
+          {%- assign src = image | image_url: width: 1600 -%}
+          {%- assign key = ',' | append: src | append: '=' -%}
           {%- if seen contains key -%}
             {{- seen | split: key | last | split: ',' | first -}}
           {%- else -%}
             {%- capture srcset -%}{% render 'srcset', image: image %}{%- endcapture -%}
-            {"src":{{ image | image_url: width: 1600 | json }},"srcset":{{ srcset | strip | json }},"alt":{{ image.alt | json }}}
-            {%- assign seen = seen | append: image.id | append: '=' | append: forloop.index0 | append: ',' -%}
+            {"src":{{ src | json }},"srcset":{{ srcset | strip | json }},"alt":{{ image.alt | json }}}
+            {%- assign seen = seen | append: src | append: '=' | append: forloop.index0 | append: ',' -%}
           {%- endif -%}
         {%- else -%}
           null
