@@ -403,12 +403,15 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
     };
   });
   const model = page.locator('.product__views product-model');
+  // model-viewer can take seconds to start on a busy phone, so wait for the UI to ask for its styles.
+  const asked = page.waitForRequest('**/model-viewer-ui.css');
   await model.getByRole('button', { name: /3D/ }).click();
   await expect(model.locator('model-viewer')).toHaveCount(1);
+  await asked;
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
   release();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { built?: number }).built ?? 0), { timeout: 15_000 }).toBe(1);
   // Shopify's UI starts paused behind its own poster button; the tap already asked for the model.
   expect(await page.evaluate(() => (window as unknown as { played?: number }).played ?? 0)).toBe(1);
 
@@ -422,8 +425,10 @@ test("Shopify's model viewer controls wait for their stylesheet, and stay off if
       this.play = () => ((w as { played?: number }).played = ((w as { played?: number }).played ?? 0) + 1);
     };
   });
+  const refused = page.waitForEvent('requestfailed', (request) => request.url().includes('model-viewer-ui.css'));
   await model.getByRole('button', { name: /3D/ }).click();
   await expect(model.locator('model-viewer')).toHaveCount(1);
+  await refused;
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => (window as unknown as { built?: number }).built ?? 0)).toBe(0);
   // The refused stylesheet is this test's own doing, not a page error.
