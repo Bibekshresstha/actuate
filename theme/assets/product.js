@@ -172,6 +172,20 @@ const nearScreen =
       )
     : null;
 
+/* The keyboard ring on the model. model-viewer keeps the focused control in its shadow root, with
+   its own 1 px line (in the browser's blue in Chrome); page CSS can't reach it, and the host never
+   matches :focus-visible, so the theme's ring goes into that shadow root. Keyboard focus only;
+   drawn inside the tile, whose rounded edge clips anything outside it. */
+const MODEL_RING = '.userInput:focus-visible{outline:2px solid var(--color-text);outline-offset:-2px;border-radius:var(--radius)}';
+function addModelRing(viewer) {
+  const root = viewer.shadowRoot;
+  if (!root || root.querySelector('style[data-theme-ring]')) return;
+  const style = document.createElement('style');
+  style.dataset.themeRing = '';
+  style.textContent = MODEL_RING;
+  root.append(style);
+}
+
 class ProductModel extends HTMLElement {
   connectedCallback() {
     this.button = this.querySelector('[data-model-load]');
@@ -250,6 +264,7 @@ class ProductModel extends HTMLElement {
         this.unavailable(refocus);
         return;
       }
+      customElements.whenDefined('model-viewer').then(() => addModelRing(viewer));
       /* The button click is the request for the model, so skip model-viewer's own
          poster step (reveal="interaction" otherwise waits for a second click). */
       viewer.dismissPoster?.();

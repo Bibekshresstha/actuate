@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShopifyEngine } from '../src/shim/engine';
-import { ImageDrop } from '../src/shim/drops';
+import { ImageDrop, ModelDrop } from '../src/shim/drops';
 import { formatMoney } from '../src/shim/money';
 
 const engine = createShopifyEngine({
@@ -36,6 +36,13 @@ describe('Shopify Liquid shim', () => {
     // A theme that keyed pictures on preview_image.id matched every variant on the real store.
     const image = new ImageDrop({ id: 7, src: '//cdn/a.png', width: 10, height: 20, alt: '' });
     expect(await render('[{{ image.id }}][{{ image.preview_image.id }}][{{ image.preview_image.height }}]', { image })).toBe('[7][][20]');
+  });
+
+  it("gives a model's preview_image the model's alt, as Shopify does", async () => {
+    // Shopify's generated preview says "3D model", so a theme can't use it to describe a photo.
+    const preview = { id: 8, src: '//cdn/p.png', width: 10, height: 10, alt: 'Board in grey, three-quarter view' };
+    const model = new ModelDrop({ id: 9, src: '//cdn/m.glb', alt: 'Rotatable 3D model of the board', size: 1, preview }, 2);
+    expect(await render('{{ model.preview_image.alt }}|{{ model.preview_image.id }}', { model })).toBe('Rotatable 3D model of the board|');
   });
 
   it('keeps objects in default and json-escapes for script tags', async () => {

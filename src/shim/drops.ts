@@ -58,7 +58,8 @@ export class ModelDrop extends Drop {
     this.id = model.id;
     this.alt = model.alt;
     this.position = position;
-    this.preview_image = new ImageDrop(model.preview, position).preview_image;
+    // Shopify renders its own preview of the model and gives it the model's alt, not a photo's.
+    this.preview_image = new ImageDrop({ ...model.preview, alt: model.alt }, position).preview_image;
     this.aspect_ratio = this.preview_image.aspect_ratio;
     this.sources = [{ format: 'glb', mime_type: 'model/gltf-binary', url: model.src }];
   }

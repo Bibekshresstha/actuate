@@ -172,10 +172,11 @@ for (const [width, height, label, addIn] of firstScreens) {
  * Each picture's sizes must give its shown width (up to 10% over, never under), so a screen
  * fetches the file it shows. With w descriptors a loaded picture's naturalWidth is the width its
  * sizes attribute gave. WebGL is off here: the scroll wakes the 3D stages, and the test browser's
- * software WebGL then stops frames for up to 10 s (Pixel 7 project at 1366 and 1920 px). Lazy
+ * software WebGL then stops frames for up to 10 s (Pixel 7 project at 1024 to 1920 px). Lazy
  * pictures can't start or finish without frames. On a real GPU the tiles landed within 0.75 s.
  * Without 3D each picture keeps the same box and sizes (checked at these five widths); the
- * stages have their own tests.
+ * stages have their own tests. The load wait is 15 s because this checks sizes, not speed: a cold
+ * Vercel file on a busy machine took up to 2.8 s. A timeout names the pictures still loading.
  */
 async function expectPicturesSizedToFit(page: Page, path: string, selector: string, count: number) {
   await page.addInitScript(NO_WEBGL);
@@ -185,8 +186,16 @@ async function expectPicturesSizedToFit(page: Page, path: string, selector: stri
   await expect(images).toHaveCount(count);
   for (let index = 0; index < count; index++) await images.nth(index).scrollIntoViewIfNeeded();
   await expect
-    .poll(() => images.evaluateAll((list) => (list as HTMLImageElement[]).every((image) => image.complete && image.naturalWidth > 0)))
-    .toBe(true);
+    .poll(
+      () =>
+        images.evaluateAll((list) =>
+          (list as HTMLImageElement[])
+            .filter((image) => !(image.complete && image.naturalWidth > 0))
+            .map((image) => `${(image.currentSrc || image.src).split('/').pop()} complete=${image.complete} naturalWidth=${image.naturalWidth}`),
+        ),
+      { message: 'pictures still loading', timeout: 15_000 },
+    )
+    .toEqual([]);
   const measured = await images.evaluateAll((list) =>
     (list as HTMLImageElement[]).map((image) => ({ sizes: image.naturalWidth, shown: image.getBoundingClientRect().width })),
   );
@@ -521,6 +530,8 @@ for (const [path, name, tile] of modelTiles) {
     await expect(model.getByText("3D isn't available on this device")).toBeVisible();
     await expect(model.getByRole('button', { name: /Rotate in 3D/ })).toHaveCount(0);
     await expect(model.locator('img')).toBeVisible();
+    // The photo is named for what it shows, not for the 3D model that can't open here.
+    await expect(model.locator('img')).toHaveAttribute('alt', name);
     await expect(model.locator('model-viewer')).toHaveCount(0);
     expect(viewer).toEqual([]);
     if (path !== '/') {
@@ -545,6 +556,7 @@ test('WebGL gone by the time of the tap: the photo stays and the note takes the 
   await expect(note).toBeVisible();
   await expect(note).toBeFocused();
   await expect(model.locator('img')).toBeVisible();
+  await expect(model.locator('img')).toHaveAttribute('alt', 'Datum 65');
   await expect(model.locator('model-viewer')).toHaveCount(0);
 });
 
@@ -565,9 +577,67 @@ test('no WebGL context once the model viewer has loaded: the photo comes back wi
   await expect(model.getByText("3D isn't available on this device")).toBeVisible();
   await expect(model.locator('model-viewer')).toHaveCount(0);
   await expect(model.locator('img')).toBeVisible();
+  await expect(model.locator('img')).toHaveAttribute('alt', 'Datum 65');
   // three.js reports the failed context itself; that is the case under test, not a page error.
   errors.splice(0, errors.length, ...errors.filter((message) => !/WebGL/.test(message)));
 });
+
+/** A 3D tile's outline, or that of the control focused inside its model viewer, next to the
+    theme's text colour (the colour of every other focus ring in the theme). */
+async function tileRing(page: Page, tile: string, inViewer: boolean) {
+  return page.evaluate(
+    ([selector, inside]) => {
+      const host = document.querySelector(selector) as HTMLElement;
+      const focused = inside ? host.querySelector('model-viewer')?.shadowRoot?.activeElement : document.activeElement === host ? host : null;
+      if (!focused) return null;
+      const probe = host.appendChild(document.createElement('span'));
+      probe.style.color = 'var(--color-text)';
+      const theme = getComputedStyle(probe).color;
+      probe.remove();
+      const { outlineStyle, outlineWidth, outlineColor, outlineOffset } = getComputedStyle(focused);
+      // A ring drawn inside the tile: the gallery row and the tile's own edge clip anything outside.
+      return { style: outlineStyle, width: outlineWidth, color: outlineColor, theme, inside: parseFloat(outlineOffset) <= -parseFloat(outlineWidth) };
+    },
+    [tile, inViewer] as const,
+  );
+}
+
+for (const [path, name, tile] of modelTiles) {
+  test(`Rotate in 3D by keyboard puts the theme's focus ring on the ${name} model, and a mouse click doesn't @engines`, async ({ page }) => {
+    test.setTimeout(120_000);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/model-viewer.min.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(path);
+    test.skip(!(await page.evaluate(WEBGL2)), 'this browser has no WebGL 2');
+    const model = page.locator(tile);
+    await model.getByRole('button', { name: /Rotate in 3D/ }).focus();
+    await page.keyboard.press('Enter');
+    // While the model loads, the tile holds the focus and shows the ring.
+    await expect.poll(() => tileRing(page, tile, false)).not.toBeNull();
+    const loading = (await tileRing(page, tile, false))!;
+    expect(loading).toMatchObject({ style: 'solid', width: '2px', color: loading.theme, inside: true });
+    release();
+    // Then model-viewer's own control (in its shadow root) takes the focus, where the arrow keys turn the model.
+    await expect.poll(() => tileRing(page, tile, true), { timeout: 60_000 }).not.toBeNull();
+    const shown = (await tileRing(page, tile, true))!;
+    expect(shown).toMatchObject({ style: 'solid', width: '2px', color: shown.theme, inside: true });
+
+    // By mouse: no ring, after the button nor after a click on the model itself.
+    await page.unroute('**/model-viewer.min.js');
+    await page.goto(path);
+    await model.getByRole('button', { name: /Rotate in 3D/ }).click();
+    const loaded = () => page.evaluate((selector) => Boolean((document.querySelector(`${selector} model-viewer`) as { loaded?: boolean } | null)?.loaded), tile);
+    await expect.poll(loaded, { timeout: 60_000 }).toBe(true);
+    // Off centre: the phone layout keeps model-viewer's pan-target dot in the middle, outside its control.
+    await model.locator('model-viewer').click({ position: { x: 40, y: 40 } });
+    await expect.poll(() => tileRing(page, tile, true)).not.toBeNull();
+    expect((await tileRing(page, tile, true))!.style).toBe('none');
+  });
+}
 
 test('cached pages pick up the cart from the cookie', async ({ page }) => {
   await page.goto('/products/ferrule-linear');

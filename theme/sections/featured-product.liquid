@@ -82,12 +82,20 @@
               <div class="featured-product__view">
                 {%- case side_media.media_type -%}
                   {%- when 'model' -%}
+                    {%- liquid
+                      # A photo until the model loads (and where there's no 3D): Shopify gives the model's preview
+                      # the model's own alt, so the photo is named by the product unless it has an alt of its own.
+                      assign photo_alt = side_media.preview_image.alt
+                      if photo_alt == blank or photo_alt == side_media.alt
+                        assign photo_alt = featured.title
+                      endif
+                    -%}
                     <product-model class="product-model media">
                       <div class="product-model__slot" data-model-slot>
                         {{
                           side_media.preview_image
                           | image_url: width: 1200
-                          | image_tag: loading: 'lazy', sizes: view_sizes, widths: '352, 540, 720, 960, 1200', alt: side_media.alt
+                          | image_tag: loading: 'lazy', sizes: view_sizes, widths: '352, 540, 720, 960, 1200', alt: photo_alt
                         }}
                       </div>
                       <button type="button" class="button button--secondary button--small product-model__load" data-model-load aria-label="{{ 'products.product.view_3d_named' | t: product: featured.title }}">
