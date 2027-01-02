@@ -1,10 +1,11 @@
 {{ 'section-cart.css' | asset_url | stylesheet_tag }}
 <div class="section color-{{ section.settings.color_scheme }}" style="--pad-top: {{ section.settings.padding_top }}px; --pad-bottom: {{ section.settings.padding_bottom }}px">
   <div class="page-width">
-    <header class="section-head">
-      {%- if cart.item_count > 0 -%}
-        <p class="section-head__meta">{{ 'general.cart.count' | t: count: cart.item_count }}</p>
-      {%- endif -%}
+    {%- comment -%} A cart target of its own, so the count above the heading follows + − and Remove. {%- endcomment -%}
+    <header class="section-head" data-cart-section="{{ section.id }}">
+      <p class="section-head__meta" data-cart-part="page-count"{% if cart.item_count == 0 %} hidden{% endif %}>
+        {%- if cart.item_count > 0 %}{{ 'general.cart.count' | t: count: cart.item_count }}{% endif -%}
+      </p>
       <h1 class="section-head__title h2" id="CartPageTitle" tabindex="-1" data-cart-heading>{{ 'cart.general.title' | t }}</h1>
     </header>
 

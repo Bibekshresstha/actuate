@@ -999,3 +999,21 @@ test('+ tapped at once on the cart page counts, with the cart script still on it
   await expect.poll(() => serverCart(page), { timeout: 10_000 }).toEqual(['Puller Pair x2']);
   await expect(page.locator('.header .cart-count')).toHaveText('2');
 });
+
+test('the item count above the cart page heading follows + − and Remove', async ({ page }) => {
+  const product = (await (await page.request.get('/products/puller-pair.js')).json()) as { variants: Array<{ id: number }> };
+  await page.request.post('/cart/add.js', { data: { id: product.variants[0].id, quantity: 1 } });
+  await page.goto('/cart');
+  const main = page.getByRole('main');
+  const count = main.locator('.section-head', { has: page.locator('#CartPageTitle') }).locator('.section-head__meta');
+  await expect(count).toHaveText('1 item in your cart');
+  await main.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await main.getByRole('button', { name: 'One more Puller Pair' }).click();
+  await expect(count).toHaveText('3 items in your cart');
+  await main.getByRole('button', { name: 'One fewer Puller Pair' }).click();
+  await expect(count).toHaveText('2 items in your cart');
+  await expect.poll(() => serverCart(page)).toEqual(['Puller Pair x2']);
+  await main.getByRole('link', { name: 'Remove Puller Pair', exact: true }).click();
+  await expect(main.getByText('Your cart is empty')).toBeVisible();
+  await expect(count).toBeHidden();
+});
