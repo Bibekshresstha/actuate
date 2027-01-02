@@ -3,7 +3,7 @@
  * there (static files from public/, theme assets, gzip). Theme edits show up on reload.
  */
 import { readFileSync, watch } from 'node:fs';
-import { createServer } from 'node:https';
+import { createSecureServer } from 'node:http2';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
@@ -12,7 +12,8 @@ import { loadStoreFromDisk, loadThemeFromDisk, ROOT, THEME_DIR } from './runner/
 import { Runner } from './runner/runner.js';
 
 const PORT = Number(process.env.PORT ?? 3104);
-// DEV_HTTPS=key.pem,cert.pem serves https (for local Lighthouse runs that mirror production).
+// DEV_HTTPS=key.pem,cert.pem serves https over HTTP/2, as Vercel does, so local Lighthouse runs
+// mirror production (over HTTP/1.1 it would model six connections and score their accidents).
 const tls = process.env.DEV_HTTPS?.split(',');
 const origin = `${tls ? 'https' : 'http'}://localhost:${PORT}`;
 const runner = new Runner({ bundle: loadThemeFromDisk(), store: loadStoreFromDisk(), site: origin });
@@ -37,6 +38,6 @@ app.use('/favicon.svg', serveStatic({ root: `${ROOT}public` }));
 app.all('*', (c) => runner.handle(c.req.raw));
 
 const options = tls
-  ? { createServer, serverOptions: { key: readFileSync(tls[0]), cert: readFileSync(tls[1]) } }
+  ? { createServer: createSecureServer, serverOptions: { key: readFileSync(tls[0]), cert: readFileSync(tls[1]), allowHTTP1: true } }
   : {};
 serve({ fetch: app.fetch, port: PORT, ...options }, () => console.log(`Actuate demo on ${origin}`));
