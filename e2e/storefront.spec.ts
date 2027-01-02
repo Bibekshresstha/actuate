@@ -168,6 +168,35 @@ for (const [width, height, label, addIn] of firstScreens) {
   });
 }
 
+for (const [width, height] of [
+  [390, 844],
+  [768, 1024],
+  [1024, 768],
+  [1366, 900],
+  [1920, 1080],
+] as const) {
+  test(`at ${width} px the "more views" tiles fetch a picture sized for the tile, not for a phone row @engines`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const pictures = watchPictures(page);
+    await page.goto('/products/datum-65');
+    const tiles = page.locator('.product__views-list img');
+    await expect(tiles).toHaveCount(3);
+    await page.locator('.product__views-list').scrollIntoViewIfNeeded();
+    // With w descriptors a loaded picture's naturalWidth is the width its sizes attribute gave.
+    await expect
+      .poll(() => tiles.evaluateAll((images) => (images as HTMLImageElement[]).every((image) => image.complete && image.naturalWidth > 0)))
+      .toBe(true);
+    const measured = await tiles.evaluateAll((images) =>
+      (images as HTMLImageElement[]).map((image) => ({ sizes: image.naturalWidth, shown: image.getBoundingClientRect().width })),
+    );
+    for (const { sizes, shown } of measured) {
+      expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px tile`).toBeGreaterThanOrEqual(shown - 1);
+      expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px tile`).toBeLessThanOrEqual(shown * 1.1);
+    }
+    await pictures.arrived();
+  });
+}
+
 test('on a phone on its side the add bar is up from the start, follows the picker and adds the build @engines', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/products/datum-65');

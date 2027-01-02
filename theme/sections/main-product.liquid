@@ -159,6 +159,20 @@
     endfor
   -%}
   {%- if extra > 0 -%}
+    {%- comment -%}
+      The tiles' real width, so a tablet doesn't fetch a phone-row-sized picture for a third of the
+      row. Three columns from 750 px (gutters 4vw, then 3rem from 1200 px, 0.75rem gaps), capped
+      by the page width. Below 750 px the swipe row has no room to spare with three tiles, so each
+      stays at its 16rem minimum; one or two tiles grow towards 85% of the row.
+    {%- endcomment -%}
+    {%- assign views_cap = settings.page_width | plus: 96 -%}
+    {%- assign views_max = settings.page_width | minus: 24 | divided_by: 3 -%}
+    {%- if extra >= 3 %}{% assign views_phone = '16rem' %}{% else %}{% assign views_phone = '80vw' %}{% endif -%}
+    {%- capture views_sizes -%}
+      (min-width: {{ views_cap }}px) {{ views_max }}px, (min-width: 1200px) calc((100vw - 7.5rem) / 3), (min-width: 750px) calc((92vw - 1.5rem) / 3), {{ views_phone }}
+    {%- endcapture -%}
+    {%- comment -%} Shopify keeps a newline before endcapture even with the dash. {%- endcomment -%}
+    {%- assign views_sizes = views_sizes | strip -%}
     <div class="page-width product__views">
       <h2 class="label">{{ 'products.product.more_views' | t }}</h2>
       <ul class="product__views-list" role="list">
@@ -174,7 +188,7 @@
                     {{
                       media.preview_image
                       | image_url: width: 1200
-                      | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 85vw', widths: '540, 720, 960, 1200', alt: media.alt
+                      | image_tag: loading: 'lazy', sizes: views_sizes, widths: '540, 720, 960, 1200', alt: media.alt
                     }}
                   </div>
                   <button type="button" class="button button--secondary button--small product-model__load" data-model-load aria-label="{{ 'products.product.view_3d_named' | t: product: product.title }}">
@@ -189,7 +203,7 @@
                   {{
                     media.preview_image
                     | image_url: width: 1200
-                    | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 85vw', widths: '540, 720, 960, 1200', alt: media.alt
+                    | image_tag: loading: 'lazy', sizes: views_sizes, widths: '540, 720, 960, 1200', alt: media.alt
                   }}
                 </figure>
               {%- else -%}
