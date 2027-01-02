@@ -1,4 +1,5 @@
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+<link href="{{ 'section-main-product-wide.css' | asset_url }}" rel="stylesheet" media="(min-width: 600px)">
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign keeb = product.metafields.keeb
@@ -29,7 +30,7 @@
             product: product,
             variant: current_variant,
             section_id: section.id,
-            sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, 100vw',
+            sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, calc(100vw - 2rem)',
             preload: true,
             loading: 'eager'
           -%}
@@ -41,7 +42,7 @@
                 | image_url: width: 1600
                 | image_tag:
                   class: 'variant-poster',
-                  sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, 100vw',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 750px) 48vw, calc(100vw - 2rem)',
                   widths: '352, 540, 720, 960, 1200, 1600',
                   loading: 'eager',
                   preload: true,

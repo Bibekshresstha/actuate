@@ -7,6 +7,10 @@ import { defineElement, hasWebGL2 } from '@theme/global';
 class VariantPicker extends HTMLElement {
   connectedCallback() {
     this.variants = JSON.parse(this.querySelector('[data-variants]')?.textContent || '[]');
+    // A picture is written once: later variants with the same one give the index that has it.
+    for (const variant of this.variants) {
+      if (typeof variant.image === 'number') variant.image = this.variants[variant.image]?.image ?? null;
+    }
     this.section = this.closest('.shopify-section') || document;
     this.live = this.querySelector('[data-variant-live]');
     const id = Number(this.dataset.current);

@@ -69,6 +69,19 @@ test('home → product → configure → add to cart → cart', async ({ page })
   await expect(page.getByRole('button', { name: /Check out/i })).toBeVisible();
 });
 
+test('a build that shares its picture with another still shows that picture', async ({ page }) => {
+  // The variant data writes each picture once; Bone + Clicky + Signal points at Bone + Linear + Signal.
+  await page.goto('/products/datum-65');
+  const poster = page.locator('.product__media img.variant-poster').first();
+  await choose(page, 'Case finish', 'Bone');
+  await choose(page, 'Switches', 'Clicky');
+  await choose(page, 'Keycaps', 'Signal');
+  await expect(poster).toHaveAttribute('src', /datum-65-bone-signal/);
+  await expect(poster).toHaveAttribute('srcset', /datum-65-bone-signal.*\d+w/);
+  await choose(page, 'Case finish', 'Graphite');
+  await expect(poster).toHaveAttribute('src', /datum-65-graphite-signal/);
+});
+
 test('a sold-out build says so and cannot be added', async ({ page }) => {
   await page.goto('/products/datum-65');
   const info = page.locator('.product__info');

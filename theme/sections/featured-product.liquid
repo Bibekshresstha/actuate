@@ -1,4 +1,5 @@
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+<link href="{{ 'section-main-product-wide.css' | asset_url }}" rel="stylesheet" media="(min-width: 600px)">
 {{ 'section-featured-product.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign featured = section.settings.product
