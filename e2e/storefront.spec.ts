@@ -171,9 +171,16 @@ for (const [width, height, label, addIn] of firstScreens) {
 /**
  * Each picture's sizes must give its shown width (up to 10% over, never under), so a screen
  * fetches the file it shows. With w descriptors a loaded picture's naturalWidth is the width its
- * sizes attribute gave.
+ * sizes attribute gave. WebGL is off here: the scroll wakes the 3D stages, and the test browser's
+ * software WebGL then stops frames for up to 10 s (Pixel 7 project at 1366 and 1920 px). Lazy
+ * pictures can't start or finish without frames. On a real GPU the tiles landed within 0.75 s.
+ * Without 3D each picture keeps the same box and sizes (checked at these five widths); the
+ * stages have their own tests.
  */
-async function expectPicturesSizedToFit(page: Page, selector: string, count: number) {
+async function expectPicturesSizedToFit(page: Page, path: string, selector: string, count: number) {
+  await page.addInitScript(NO_WEBGL);
+  const pictures = watchPictures(page);
+  await page.goto(path);
   const images = page.locator(selector);
   await expect(images).toHaveCount(count);
   for (let index = 0; index < count; index++) await images.nth(index).scrollIntoViewIfNeeded();
@@ -187,6 +194,7 @@ async function expectPicturesSizedToFit(page: Page, selector: string, count: num
     expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px picture`).toBeGreaterThanOrEqual(shown - 1);
     expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px picture`).toBeLessThanOrEqual(shown * 1.1);
   }
+  await pictures.arrived();
 }
 
 for (const [width, height] of [
@@ -198,18 +206,12 @@ for (const [width, height] of [
 ] as const) {
   test(`at ${width} px the "more views" tiles fetch a picture sized for the tile, not for a phone row @engines`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const pictures = watchPictures(page);
-    await page.goto('/products/datum-65');
-    await expectPicturesSizedToFit(page, '.product__views-list img', 3);
-    await pictures.arrived();
+    await expectPicturesSizedToFit(page, '/products/datum-65', '.product__views-list img', 3);
   });
 
   test(`at ${width} px the featured product's photo and side tile fetch pictures sized for what they show @engines`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const pictures = watchPictures(page);
-    await page.goto('/');
-    await expectPicturesSizedToFit(page, '.featured-product__gallery img', 2);
-    await pictures.arrived();
+    await expectPicturesSizedToFit(page, '/', '.featured-product__gallery img', 2);
   });
 }
 
