@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 const errors: string[] = [];
 test.beforeEach(({ page }) => {
@@ -127,6 +127,26 @@ async function firstScreen(page: Page, addIn: 'form' | 'form or bar') {
   }, addIn);
 }
 
+/**
+ * Keeps count of the pictures a page is downloading. arrived() waits for a quiet network with none
+ * still on its way, so the next page.goto or resize never cuts one off midway (Firefox logs a
+ * cut-off picture as "Image corrupt or truncated.").
+ */
+function watchPictures(page: Page) {
+  const loading = new Set<Request>();
+  page.on('request', (request) => {
+    if (request.resourceType() === 'image') loading.add(request);
+  });
+  page.on('requestfinished', (request) => loading.delete(request));
+  page.on('requestfailed', (request) => loading.delete(request));
+  return {
+    async arrived() {
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => [...loading].map((request) => request.url())).toEqual([]);
+    },
+  };
+}
+
 const firstScreens = [
   [750, 342, 'iPhone 13 on its side', 'form or bar'],
   [863, 360, 'Pixel 7 on its side', 'form or bar'],
@@ -138,9 +158,12 @@ const firstScreens = [
 for (const [width, height, label, addIn] of firstScreens) {
   test(`at ${width}×${height} (${label}) the name, price and Add to cart are on a product's first screen @engines`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    const pictures = watchPictures(page);
     for (const handle of ['datum-65', 'detent-tactile', 'workstation-keycaps', 'puller-pair']) {
       await page.goto(`/products/${handle}`);
       await expect.poll(() => firstScreen(page, addIn), { message: handle }).toEqual({ name: true, price: true, addToCart: true, sideways: false });
+      // The lazy "more views" tiles start just after load on tall screens; let them land before leaving.
+      await pictures.arrived();
     }
   });
 }
