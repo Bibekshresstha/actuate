@@ -168,6 +168,27 @@ for (const [width, height, label, addIn] of firstScreens) {
   });
 }
 
+/**
+ * Each picture's sizes must give its shown width (up to 10% over, never under), so a screen
+ * fetches the file it shows. With w descriptors a loaded picture's naturalWidth is the width its
+ * sizes attribute gave.
+ */
+async function expectPicturesSizedToFit(page: Page, selector: string, count: number) {
+  const images = page.locator(selector);
+  await expect(images).toHaveCount(count);
+  for (let index = 0; index < count; index++) await images.nth(index).scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => images.evaluateAll((list) => (list as HTMLImageElement[]).every((image) => image.complete && image.naturalWidth > 0)))
+    .toBe(true);
+  const measured = await images.evaluateAll((list) =>
+    (list as HTMLImageElement[]).map((image) => ({ sizes: image.naturalWidth, shown: image.getBoundingClientRect().width })),
+  );
+  for (const { sizes, shown } of measured) {
+    expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px picture`).toBeGreaterThanOrEqual(shown - 1);
+    expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px picture`).toBeLessThanOrEqual(shown * 1.1);
+  }
+}
+
 for (const [width, height] of [
   [390, 844],
   [768, 1024],
@@ -179,20 +200,15 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     const pictures = watchPictures(page);
     await page.goto('/products/datum-65');
-    const tiles = page.locator('.product__views-list img');
-    await expect(tiles).toHaveCount(3);
-    await page.locator('.product__views-list').scrollIntoViewIfNeeded();
-    // With w descriptors a loaded picture's naturalWidth is the width its sizes attribute gave.
-    await expect
-      .poll(() => tiles.evaluateAll((images) => (images as HTMLImageElement[]).every((image) => image.complete && image.naturalWidth > 0)))
-      .toBe(true);
-    const measured = await tiles.evaluateAll((images) =>
-      (images as HTMLImageElement[]).map((image) => ({ sizes: image.naturalWidth, shown: image.getBoundingClientRect().width })),
-    );
-    for (const { sizes, shown } of measured) {
-      expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px tile`).toBeGreaterThanOrEqual(shown - 1);
-      expect(sizes, `sizes gave ${sizes}px for a ${shown.toFixed(1)}px tile`).toBeLessThanOrEqual(shown * 1.1);
-    }
+    await expectPicturesSizedToFit(page, '.product__views-list img', 3);
+    await pictures.arrived();
+  });
+
+  test(`at ${width} px the featured product's photo and side tile fetch pictures sized for what they show @engines`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const pictures = watchPictures(page);
+    await page.goto('/');
+    await expectPicturesSizedToFit(page, '.featured-product__gallery img', 2);
     await pictures.arrived();
   });
 }

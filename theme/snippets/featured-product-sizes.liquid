@@ -1,0 +1,57 @@
+{%- comment -%}
+  The sizes attribute for a picture in the featured product's gallery: its real width on screen, so
+  each screen fetches the file it shows (checked by e2e at 390, 768, 1024, 1366 and 1920 px).
+
+  Layout (section-featured-product.css, base.css): the row is the page width inside 1rem/4vw/3rem
+  gutters. From 990 px the media column is 7/12 of the row after a 3vw gap (3rem from 1600 px);
+  below that it is the whole row. With a side tile, from 750 px the photo takes 3/5 and the tile
+  2/5 after a 0.75rem gap; phones show both as 85% tiles in a swipe row. The row stops growing at
+  the page width plus the two 3rem gutters. Each band below is "min width:vw part:px part" of the
+  media column; the px part is rounded up, so a picture is never fetched smaller than it shows.
+
+  Accepts:
+  - share: {Number} 1 for a photo alone, 0.6 for the photo beside a tile, 0.4 for the tile
+  Usage: {% capture sizes %}{% render 'featured-product-sizes', share: 0.6 %}{% endcapture %}
+{%- endcomment -%}
+{%- liquid
+  assign share = share | default: 1
+  assign gap = 0
+  if share < 1
+    assign gap = 12
+  endif
+  assign pw = settings.page_width
+  assign cap = pw | plus: 96
+
+  assign fixed = pw | minus: 48 | times: 7.0 | divided_by: 12
+  assign grown = pw | times: 7.0 | divided_by: 12
+  if cap < 1600
+    assign bands = '1600:0:' | append: fixed | append: '|' | append: cap | append: ':-1.75:' | append: grown
+  else
+    assign bands = cap | append: ':0:' | append: fixed | append: '|1600:58.3333:-84'
+  endif
+  assign bands = bands | append: '|1200:56.5833:-56|990:51.9167:0|750:92:0' | split: '|'
+
+  for band in bands
+    assign parts = band | split: ':'
+    assign vw = parts[1] | times: share | times: 100 | ceil | divided_by: 100.0
+    assign px = parts[2] | minus: gap | times: share | ceil
+    echo '(min-width: ' | append: parts[0] | append: 'px) '
+    if vw == 0
+      echo px | append: 'px'
+    elsif px == 0
+      echo vw | append: 'vw'
+    elsif px < 0
+      assign px = px | abs
+      echo 'calc(' | append: vw | append: 'vw - ' | append: px | append: 'px)'
+    else
+      echo 'calc(' | append: vw | append: 'vw + ' | append: px | append: 'px)'
+    endif
+    echo ', '
+  endfor
+
+  if share < 1
+    echo '(min-width: 400px) 78.2vw, calc(85vw - 1.7rem)'
+  else
+    echo '(min-width: 400px) 92vw, calc(100vw - 2rem)'
+  endif
+-%}
